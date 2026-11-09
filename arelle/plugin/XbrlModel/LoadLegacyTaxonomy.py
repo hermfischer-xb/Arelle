@@ -264,6 +264,79 @@ def _builtInRelationshipTypesByUri():
     return _builtInRelTypeCache
 
 
+_builtInLabelTypeCache = None
+
+
+def _builtInLabelTypesByUri():
+    """{label role URI: labelType QName string} for every label type the built-in models declare
+    with a uri (core.json declares the XBRL 2.1 and LRR label roles, xbrl:label, xbrl:totalLabel,
+    xbrl:periodStartLabel and so on). Read from the shipped resources, as for relationship types."""
+    global _builtInLabelTypeCache
+    if _builtInLabelTypeCache is None:
+        import json as _json
+        _builtInLabelTypeCache = {}
+        resourcesDir = os.path.join(os.path.dirname(__file__), "resources")
+        for name, resource in builtInPrefixTaxonomies.items():
+            if not resource.endswith(".json"):
+                continue
+            try:
+                with io.open(os.path.join(resourcesDir, resource), "rt", encoding="utf-8") as fh:
+                    doc = _json.load(fh)
+            except (IOError, OSError, ValueError):
+                continue
+            for labelType in (doc.get("xbrlModel") or {}).get("labelTypes") or ():
+                uri, typeName = labelType.get("uri"), labelType.get("name")
+                if uri and typeName:
+                    _builtInLabelTypeCache.setdefault(uri, typeName)
+    return _builtInLabelTypeCache
+
+
+class _LabelTypes:
+    """Label role URI -> labelType QName string, declaring a labelType object for a role no
+    built-in model knows (an issuer's or a regulator's custom label role), named in a namespace
+    derived from the role URI as custom arcroles are."""
+    def __init__(self, pfx):
+        self.pfx = pfx
+        self.byUri = dict(_builtInLabelTypesByUri())
+        self.declared: dict[str, dict] = {}
+
+    def name(self, roleUri):
+        known = self.byUri.get(roleUri)
+        if known:
+            return known
+        base, _, local = roleUri.rpartition("/")
+        typeName = "{}:{}".format(self.pfx.prefixFor(base or roleUri), _safeLocal(local or roleUri))
+        self.declared[typeName] = {"name": typeName, "uri": roleUri, "formatType": "text"}
+        self.byUri[roleUri] = typeName
+        return typeName
+
+
+def _conceptLabels(modelXbrl, emitted, labelTypes, pfx) -> list:
+    """Every label of every translated object, with its own role and language.
+
+    A legacy DTS gives an object one label per role and language in each label linkbase that
+    labels it; all of them are carried, so a regulator's rules can check the labels themselves
+    (ESEF: labels in the report's language, no custom roles, standard labels of core elements
+    not replaced). An extension that adds a second label of the same role and language to a
+    concept is carried as it is and meets oimte:duplicateLabelObject, the Tavi counterpart of the
+    legacy duplicate-label checks.
+    """
+    out = []
+    for rel in modelXbrl.relationshipSet(XbrlConst.conceptLabel).modelRelationships:
+        concept, lbl = rel.fromModelObject, rel.toModelObject
+        if concept is None or lbl is None or getattr(concept, "qname", None) is None:
+            continue
+        name = pfx.pn(concept.qname)
+        if name not in emitted:
+            continue  # hypercubes and built-ins are not translated objects
+        value = lbl.textValue
+        if not value:
+            continue
+        out.append({"forObject": name, "labelType": labelTypes.name(lbl.role or XbrlConst.standardLabel),
+                    "language": lbl.xmlLang, "value": value})
+    return out
+
+
 #: Arcroles the translation handles elsewhere (presentation, calculation, and the XDT arcroles
 #: consumed by cube inference), so the generic custom-arcrole pass must not re-emit them.
 _TRANSLATED_ARCROLES = frozenset((
@@ -463,6 +536,7 @@ def legacyTaxonomyToOimModule(modelXbrl, moduleName: Optional[str] = None,
     relationshipTypes: list[dict] = []
     labels: list[dict] = []
     emit = _Emit(concepts, dimensions, members, domainClasses, dataTypes)
+    labelTypes = _LabelTypes(pfx)
 
     # domain roots = dimension-domain targets: these MUST be emitted as domainClass
     # objects (a dimension's domainClass and its domain network's root reference them),
@@ -481,7 +555,6 @@ def legacyTaxonomyToOimModule(modelXbrl, moduleName: Optional[str] = None,
             continue  # don't re-declare xbrli/xbrl built-ins
         name = pfx.pn(concept.qname)
         kind = _classify(concept)
-        lbl = concept.label(fallbackToQname=False) if hasattr(concept, "label") else None
         if concept.qname in domainRootQNs:
             domainClasses[name] = {"name": name, "allowedDomainItem": "xbrl:memberObject"}
         elif kind == "dimension":
@@ -494,9 +567,6 @@ def legacyTaxonomyToOimModule(modelXbrl, moduleName: Optional[str] = None,
             concepts[name] = {"name": name,
                               "dataType": _conceptDataType(concept, pfx, emit),
                               "periodType": getattr(concept, "periodType", None) or "duration"}
-        if lbl:
-            labels.append({"forObject": name, "language": "en",
-                           "value": lbl, "labelType": "xbrl:label"})
 
     # ---- 2. one group + cube + network per linkrole ----
     # A linkrole is inferred from its DEFINITION (xbrldt) arcs when it declares a
@@ -568,7 +638,14 @@ def legacyTaxonomyToOimModule(modelXbrl, moduleName: Optional[str] = None,
                 # XbrlRelationship.order is Decimal (spec), so take the 2.1 arc's orderDecimal
                 # (default 1.0) rather than .order, which is a float. It serializes as a JSON
                 # number -- a whole order as an int (1, not "1.0") -- via saveableValue.
-                frels.append({"source": s, "target": t, "order": r.orderDecimal})
+                rel = {"source": s, "target": t, "order": r.orderDecimal}
+                # the arc's preferredLabel role becomes xbrl:preferredLabel, naming the label type
+                # (which _conceptLabels carries for the target: tavi.md requires the target to
+                # have a label of that type)
+                if r.preferredLabel:
+                    rel["properties"] = [{"property": "xbrl:preferredLabel",
+                                          "value": labelTypes.name(r.preferredLabel)}]
+                frels.append(rel)
                 srcs.add(s); tgts.add(t)
         if frels:
             netName = grpName + "_PreNet"
@@ -631,6 +708,8 @@ def legacyTaxonomyToOimModule(modelXbrl, moduleName: Optional[str] = None,
     # ---- 2e. XDT dimension-domain / domain-member / dimension-default arcs -> networks ----
     _dimensionalNetworks(modelXbrl, pfx, emit, relationshipTypes, networks, groups,
                          groupContents, labels)
+    # ---- 2f. labels, once every object's kind is settled ----
+    labels.extend(_conceptLabels(modelXbrl, emit.emitted(), labelTypes, pfx))
 
     m = oim["xbrlModel"] = OrderedDict()
     m["name"] = modelName
@@ -647,6 +726,7 @@ def legacyTaxonomyToOimModule(modelXbrl, moduleName: Optional[str] = None,
     if groupTree:     m["groupTree"] = groupTree
     if networks:      m["networks"] = networks
     if relationshipTypes: m["relationshipTypes"] = relationshipTypes
+    if labelTypes.declared: m["labelTypes"] = list(labelTypes.declared.values())
     if labels:        m["labels"] = labels
     if inlineBase:
         _inlineBaseSpecObjects(oim)
