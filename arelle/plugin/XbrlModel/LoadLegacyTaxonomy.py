@@ -200,19 +200,24 @@ class _Emit:
     """Shared view over the object collections, so inference helpers can (re)classify a
     concept as member vs. domainClass and link a dimension to its discovered domain root
     without every collection being threaded through every call."""
-    def __init__(self, concepts, dimensions, members, domainClasses, dataTypes):
+    def __init__(self, concepts, dimensions, members, domainClasses, dataTypes, headings):
         self.concepts, self.dimensions = concepts, dimensions
         self.members, self.domainClasses, self.dataTypes = members, domainClasses, dataTypes
+        self.headings = headings
 
     def dataType(self, name, factory):
         if name not in self.dataTypes:
             self.dataTypes[name] = factory()
 
     def member(self, name):
+        # An abstract concept first taken for a heading is a member once a dimension's domain
+        # reaches it: the domain is what gives it that role.
         if name not in self.domainClasses:
+            self.headings.pop(name, None)
             self.members.setdefault(name, {"name": name})
 
     def domainClass(self, name):
+        self.headings.pop(name, None)
         self.members.pop(name, None)
         self.concepts.pop(name, None)
         self.domainClasses.setdefault(name, {"name": name, "allowedDomainItem": "xbrl:memberObject"})
@@ -220,6 +225,7 @@ class _Emit:
     def domainClassTyped(self, name, allowedDataType):
         # a typed dimension's domain class allows a data type rather than members; its
         # allowedDomainItem MUST equal (or be a supertype of) the cube's domainDataType.
+        self.headings.pop(name, None)
         self.members.pop(name, None)
         self.concepts.pop(name, None)
         self.domainClasses[name] = {"name": name, "allowedDomainItem": allowedDataType}
@@ -230,7 +236,8 @@ class _Emit:
             dim["domainClass"] = domName
 
     def emitted(self):
-        return set(self.concepts) | set(self.dimensions) | set(self.members) | set(self.domainClasses)
+        return (set(self.concepts) | set(self.dimensions) | set(self.members) |
+                set(self.domainClasses) | set(self.headings))
 
 
 _builtInRelTypeCache = None
@@ -535,7 +542,8 @@ def legacyTaxonomyToOimModule(modelXbrl, moduleName: Optional[str] = None,
     cubeTypes: list[dict] = []
     relationshipTypes: list[dict] = []
     labels: list[dict] = []
-    emit = _Emit(concepts, dimensions, members, domainClasses, dataTypes)
+    headings: dict[str, dict] = {}
+    emit = _Emit(concepts, dimensions, members, domainClasses, dataTypes, headings)
     labelTypes = _LabelTypes(pfx)
 
     # domain roots = dimension-domain targets: these MUST be emitted as domainClass
@@ -559,6 +567,12 @@ def legacyTaxonomyToOimModule(modelXbrl, moduleName: Optional[str] = None,
             domainClasses[name] = {"name": name, "allowedDomainItem": "xbrl:memberObject"}
         elif kind == "dimension":
             dimensions[name] = {"name": name}  # domainClass filled in below
+        elif kind == "member" and getattr(concept, "isAbstract", False) and not getattr(
+                getattr(concept, "type", None), "isDomainItemType", False):
+            # An abstract line item (IFRS "...Abstract", SEC "...[Abstract]") only organises a
+            # presentation tree: in Tavi it is a heading, not a member. emit.member() and
+            # emit.domainClass() reclaim it if a dimension's domain turns out to use it.
+            headings[name] = {"name": name}
         elif kind == "member":
             members[name] = {"name": name}
         elif kind == "hypercube":
@@ -729,6 +743,7 @@ def legacyTaxonomyToOimModule(modelXbrl, moduleName: Optional[str] = None,
     if dimensions:    m["dimensions"] = list(dimensions.values())
     if domainClasses: m["domainClasses"] = list(domainClasses.values())
     if members:       m["members"] = list(members.values())
+    if headings:      m["headings"] = list(headings.values())
     if domainNetworks: m["domainNetworks"] = domainNetworks
     if cubes:         m["cubes"] = cubes
     if cubeTypes:     m["cubeTypes"] = cubeTypes
