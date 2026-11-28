@@ -1169,11 +1169,19 @@ def _walkDomain(modelXbrl, node, elr, pfx, emit, edges, seen) -> None:
     heading -- it shapes the domain subtree but its target is not assignable as a fact's
     dimension member -- so the edge is emitted with the spec's ``xbrl:usable`` relationship
     property (see isUsableRelationship in XbrlCube). Usability rides on the RELATIONSHIP, not
-    the member, so a heading that is unusable on one branch stays usable on another."""
+    the member, so a heading that is unusable on one branch stays usable on another.
+
+    A member reached a second time keeps its edge but is not descended again: the domain
+    network then shows the member under both parents, as the directed relationship set has it.
+    Dropping the edge made a tangled domain (an undirected cycle, which XDT permits and EDGAR
+    rejects) look like a tree."""
     for rel in sorted(modelXbrl.relationshipSet(XbrlConst.domainMember, elr).fromModelObject(node),
                       key=lambda r: r.order or 0):
         c = rel.toModelObject
-        if c is None or c in seen:
+        if c is None:
+            continue
+        if c in seen:
+            edges.append((pfx.pn(node.qname), pfx.pn(c.qname), rel.isUsable))
             continue
         seen.add(c)
         cn = pfx.pn(c.qname)
