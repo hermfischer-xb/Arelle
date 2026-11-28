@@ -568,6 +568,17 @@ def legacyTaxonomyToOimModule(modelXbrl, moduleName: Optional[str] = None,
                               "dataType": _conceptDataType(concept, pfx, emit),
                               "periodType": getattr(concept, "periodType", None) or "duration"}
 
+    # A hypercube ([Table]) in a presentation tree is a node of that tree, though not an object
+    # otherwise (its link role's cube stands for it). Dropping it from the presentation network cut
+    # the tree under it loose: its axes and line items became separate roots, so a single-rooted
+    # statement compiled as a forest (EDGAR counts roots: EXG 10.4 "Multiple Root Nodes"). It is
+    # carried as a member, as the other abstract presentation nodes are (_classify).
+    for rel in modelXbrl.relationshipSet(XbrlConst.parentChild).modelRelationships:
+        for node in (rel.fromModelObject, rel.toModelObject):
+            if (getattr(node, "isHypercubeItem", False)
+                    and node.qname.namespaceURI not in _OIM_NAMESPACES.values()):
+                emit.member(pfx.pn(node.qname))
+
     # ---- 2. one group + cube + network per linkrole ----
     # A linkrole is inferred from its DEFINITION (xbrldt) arcs when it declares a
     # hasHypercube; otherwise it falls back to the PRESENTATION tree (the common SEC case
