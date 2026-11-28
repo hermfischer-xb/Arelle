@@ -586,12 +586,12 @@ def legacyTaxonomyToOimModule(modelXbrl, moduleName: Optional[str] = None,
     # otherwise (its link role's cube stands for it). Dropping it from the presentation network cut
     # the tree under it loose: its axes and line items became separate roots, so a single-rooted
     # statement compiled as a forest (EDGAR counts roots: EXG 10.4 "Multiple Root Nodes"). It is
-    # carried as a member, as the other abstract presentation nodes are (_classify).
+    # carried as a heading, as abstract line items are.
     for rel in modelXbrl.relationshipSet(XbrlConst.parentChild).modelRelationships:
         for node in (rel.fromModelObject, rel.toModelObject):
             if (getattr(node, "isHypercubeItem", False)
                     and node.qname.namespaceURI not in _OIM_NAMESPACES.values()):
-                emit.member(pfx.pn(node.qname))
+                headings.setdefault(pfx.pn(node.qname), {"name": pfx.pn(node.qname)})
 
     # ---- 2. one group + cube + network per linkrole ----
     # A linkrole is inferred from its DEFINITION (xbrldt) arcs when it declares a
