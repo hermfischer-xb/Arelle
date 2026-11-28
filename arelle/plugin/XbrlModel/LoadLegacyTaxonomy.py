@@ -356,6 +356,26 @@ def _customArcroleNetworks(modelXbrl, pfx, emit, relationshipTypes, networks, la
                                  "relationships": rels})
 
 
+def _groupForRole(modelXbrl, pfx, roleUri, groups, groupForRole, labels) -> str:
+    """The group of a link role, created (without a cube, outside the inferred group tree) when the role has none:
+    a role that carries only calculation or definition arcs. ``groupForRole`` maps role URI to group name and is
+    updated. A rule finds a network's link role as ``$network.group.groupURI``."""
+    grpName = groupForRole.get(roleUri)
+    if grpName is None:
+        grpName = pfx.prefixFor(_documentNs(modelXbrl)) + ":group_" + _safeLocal(roleUri)
+        if grpName in groupForRole.values():
+            # two role URIs ending alike (us-gaap's and srt's .../ExtensibleEnumerationLists)
+            import hashlib
+            grpName += "_" + hashlib.sha1(roleUri.encode("utf-8")).hexdigest()[:6]
+        groupForRole[roleUri] = grpName
+        groups.append({"name": grpName, "groupURI": roleUri})
+        roleDefn = roleLabel(_roleDefinition(modelXbrl, roleUri))
+        if roleDefn:
+            labels.append({"forObject": grpName, "language": "en", "value": roleDefn,
+                           "labelType": "xbrl:label"})
+    return grpName
+
+
 #: The XDT arcroles carried as networks as well as read by cube inference. hypercube-dimension,
 #: all and notAll are not carried: a hypercube is not an object in the model (cubes replace it).
 _DIMENSIONAL_NETWORK_ARCROLES = (XbrlConst.dimensionDomain, XbrlConst.domainMember,
@@ -382,7 +402,6 @@ def _dimensionalNetworks(modelXbrl, pfx, emit, relationshipTypes, networks, grou
     declared = {rt["name"] for rt in relationshipTypes}
     groupForRole = {g["groupURI"]: g["name"] for g in groups if g.get("groupURI")}
     emitted = emit.emitted()
-    docPfx = pfx.prefixFor(_documentNs(modelXbrl))
     for arcroleUri in _DIMENSIONAL_NETWORK_ARCROLES:
         relSet = modelXbrl.relationshipSet(arcroleUri)
         if not relSet.modelRelationships:
@@ -409,19 +428,7 @@ def _dimensionalNetworks(modelXbrl, pfx, emit, relationshipTypes, networks, grou
                     rtDict["cycles"] = cycles
                 relationshipTypes.append(rtDict)
                 declared.add(typeName)
-            grpName = groupForRole.get(roleUri)
-            if grpName is None:
-                grpName = docPfx + ":group_" + _safeLocal(roleUri)
-                if grpName in groupForRole.values():
-                    # two role URIs ending alike (us-gaap's and srt's .../ExtensibleEnumerationLists)
-                    import hashlib
-                    grpName += "_" + hashlib.sha1(roleUri.encode("utf-8")).hexdigest()[:6]
-                groupForRole[roleUri] = grpName
-                groups.append({"name": grpName, "groupURI": roleUri})
-                roleDefn = roleLabel(_roleDefinition(modelXbrl, roleUri))
-                if roleDefn:
-                    labels.append({"forObject": grpName, "language": "en", "value": roleDefn,
-                                   "labelType": "xbrl:label"})
+            grpName = _groupForRole(modelXbrl, pfx, roleUri, groups, groupForRole, labels)
             # roots (sources that are never targets) from the virtual xbrl:rootSource origin, as
             # for the presentation networks; sorted, since set order is hash-randomised per run
             rels = [{"source": "xbrl:rootSource", "target": n} for n in sorted(srcs - tgts)] + rels
@@ -583,7 +590,7 @@ def legacyTaxonomyToOimModule(modelXbrl, moduleName: Optional[str] = None,
     # requires a cube admitting every fact of the report, which the calculations are
     # associated with; see _legacyAccommodationCube.
     calcNetNames = _calculationNetworks(modelXbrl, pfx, emit, networks, groupContents,
-                                        roleGroups, calcError)
+                                        roleGroups, calcError, groups, labels)
     # The cube is built whether or not the taxonomy defines any calculations. An XBRL 2.1
     # instance has no notion of cube membership as a condition of fact validity, and the
     # per-linkrole cubes above do not claim every fact of most reports, so without it a
@@ -674,7 +681,7 @@ _LEGACY_ACCOMMODATION_SUFFIX = ":" + _LEGACY_ACCOMMODATION_LOCAL
 
 
 def _calculationNetworks(modelXbrl, pfx, emit, networks, groupContents, roleGroups,
-                         calcError=None) -> list:
+                         calcError=None, groups=None, labels=None) -> list:
     """Translate the DTS's calculation linkbases into summation-concept networks.
 
     Appendix B of the calculation proposal: a calculation extended link role becomes one
@@ -722,6 +729,9 @@ def _calculationNetworks(modelXbrl, pfx, emit, networks, groupContents, roleGrou
         if not frels:
             continue
         grpName = groupForRole.get(roleUri)
+        if grpName is None and groups is not None:
+            # a role with calculation arcs only: a group of its own, so the network's role is known
+            grpName = _groupForRole(modelXbrl, pfx, roleUri, groups, groupForRole, labels)
         netName = (grpName or (pfx.prefixFor(_documentNs(modelXbrl)) + ":group_" + _safeLocal(roleUri))) + "_CalcNet"
         # sorted: see the note in the presentation-network builder -- a set's iteration order
         # is hash-randomised per process, and these relationships are emitted in that order
