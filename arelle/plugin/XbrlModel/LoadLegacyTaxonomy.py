@@ -356,6 +356,81 @@ def _customArcroleNetworks(modelXbrl, pfx, emit, relationshipTypes, networks, la
                                  "relationships": rels})
 
 
+#: The XDT arcroles carried as networks as well as read by cube inference. hypercube-dimension,
+#: all and notAll are not carried: a hypercube is not an object in the model (cubes replace it).
+_DIMENSIONAL_NETWORK_ARCROLES = (XbrlConst.dimensionDomain, XbrlConst.domainMember,
+                                 XbrlConst.dimensionDefault)
+
+
+def _dimensionalNetworks(modelXbrl, pfx, emit, relationshipTypes, networks, groups,
+                         groupContents, labels):
+    """Carry the definition linkbase's dimension-domain, domain-member and dimension-default
+    relationships as networks, one per link role and arcrole, each in its link role's group.
+
+    Cube inference reads these arcs but keeps only what a hypercube reaches, inside the cube's
+    own domain networks. A link role with no hasHypercube arc and no presentation arcs was not
+    emitted at all: the SEC taxonomies' "...Only" roles (cef/role/RiskOnly, rxp/role/ProjectsOnly)
+    list the members a filer may add under a domain, and EDGAR's namespace-specific rules (EXG
+    10.8) are about exactly those arcs. A rule finds a network's link role as
+    ``$network.group.groupURI``; a role that has no group yet gets one, without a cube and outside
+    the inferred group tree.
+
+    Not carried: an arc's xbrldt:targetRole (no property type holds it). Prohibited and overridden
+    arcs are already resolved: relationshipSet() returns the effective relationship set.
+    """
+    knownByUri = dict(_builtInRelationshipTypesByUri())
+    declared = {rt["name"] for rt in relationshipTypes}
+    groupForRole = {g["groupURI"]: g["name"] for g in groups if g.get("groupURI")}
+    emitted = emit.emitted()
+    docPfx = pfx.prefixFor(_documentNs(modelXbrl))
+    for arcroleUri in _DIMENSIONAL_NETWORK_ARCROLES:
+        relSet = modelXbrl.relationshipSet(arcroleUri)
+        if not relSet.modelRelationships:
+            continue
+        typeName = _arcroleRelationshipTypeName(arcroleUri, pfx, knownByUri)
+        arcroleLocal = _safeLocal(arcroleUri.rpartition("/")[2])
+        for roleUri in sorted(relSet.linkRoleUris):
+            rels, srcs, tgts = [], set(), set()
+            for r in modelXbrl.relationshipSet(arcroleUri, roleUri).modelRelationships:
+                if r.fromModelObject is None or r.toModelObject is None:
+                    continue
+                src, tgt = pfx.pn(r.fromModelObject.qname), pfx.pn(r.toModelObject.qname)
+                if src in emitted and tgt in emitted:
+                    rels.append({"source": src, "target": tgt, "order": r.orderDecimal})
+                    srcs.add(src); tgts.add(tgt)
+            if not rels:
+                continue
+            if typeName not in knownByUri.values() and typeName not in declared:
+                arcroleTypes = (getattr(modelXbrl, "arcroleTypes", None) or {}).get(arcroleUri, ())
+                rtDict = OrderedDict((("name", typeName), ("uri", arcroleUri)))
+                cycles = next((c for c in (getattr(at, "cyclesAllowed", None) for at in arcroleTypes)
+                               if c), None)
+                if cycles:
+                    rtDict["cycles"] = cycles
+                relationshipTypes.append(rtDict)
+                declared.add(typeName)
+            grpName = groupForRole.get(roleUri)
+            if grpName is None:
+                grpName = docPfx + ":group_" + _safeLocal(roleUri)
+                if grpName in groupForRole.values():
+                    # two role URIs ending alike (us-gaap's and srt's .../ExtensibleEnumerationLists)
+                    import hashlib
+                    grpName += "_" + hashlib.sha1(roleUri.encode("utf-8")).hexdigest()[:6]
+                groupForRole[roleUri] = grpName
+                groups.append({"name": grpName, "groupURI": roleUri})
+                roleDefn = roleLabel(_roleDefinition(modelXbrl, roleUri))
+                if roleDefn:
+                    labels.append({"forObject": grpName, "language": "en", "value": roleDefn,
+                                   "labelType": "xbrl:label"})
+            # roots (sources that are never targets) from the virtual xbrl:rootSource origin, as
+            # for the presentation networks; sorted, since set order is hash-randomised per run
+            rels = [{"source": "xbrl:rootSource", "target": n} for n in sorted(srcs - tgts)] + rels
+            netName = "{}_{}Net".format(grpName, arcroleLocal)
+            networks.append({"name": netName, "relationshipTypeName": typeName,
+                             "relationships": rels})
+            groupContents.append({"groupName": grpName, "forObject": netName})
+
+
 def legacyTaxonomyToOimModule(modelXbrl, moduleName: Optional[str] = None,
                               inlineBase: bool = True, calcError=None) -> OrderedDict:
     """Transform a loaded legacy DTS ``modelXbrl`` into an OIM Taxonomy module dict.
@@ -546,6 +621,9 @@ def legacyTaxonomyToOimModule(modelXbrl, moduleName: Optional[str] = None,
                            "namespaces": pfx.namespaces}
     # ---- 2d. custom arcroles -> relationshipType objects + their networks ----
     _customArcroleNetworks(modelXbrl, pfx, emit, relationshipTypes, networks, labels)
+    # ---- 2e. XDT dimension-domain / domain-member / dimension-default arcs -> networks ----
+    _dimensionalNetworks(modelXbrl, pfx, emit, relationshipTypes, networks, groups,
+                         groupContents, labels)
 
     m = oim["xbrlModel"] = OrderedDict()
     m["name"] = modelName
