@@ -1,0 +1,221 @@
+{
+    "$schema": "../schemas/tavi-schema.json",
+    "documentInfo": {
+        "documentType": "https://xbrl.org/2026/module",
+        "namespaces": {
+            "xs": "http://www.w3.org/2001/XMLSchema"
+        },
+        "documentNamespacePrefix": "xs"
+    },
+    "xbrlModel": {
+        "name": "xs:XMLSchemaTypes",
+        "frameworkName": "Core",
+        "version": "2026",
+        "dataTypes": [
+            {
+                "name": "xs:anySimpleType",
+                "baseType": "xs:anySimpleType"
+            },
+            {
+                "name": "xs:string",
+                "baseType": "xs:anySimpleType"
+            },
+            {
+                "name": "xs:boolean",
+                "baseType": "xs:anySimpleType"
+            },
+            {
+                "name": "xs:decimal",
+                "baseType": "xs:anySimpleType"
+            },
+            {
+                "name": "xs:float",
+                "baseType": "xs:anySimpleType"
+            },
+            {
+                "name": "xs:double",
+                "baseType": "xs:anySimpleType"
+            },
+            {
+                "name": "xs:duration",
+                "baseType": "xs:anySimpleType"
+            },
+            {
+                "name": "xs:dateTime",
+                "baseType": "xs:anySimpleType"
+            },
+            {
+                "name": "xs:time",
+                "baseType": "xs:anySimpleType"
+            },
+            {
+                "name": "xs:date",
+                "baseType": "xs:anySimpleType"
+            },
+            {
+                "name": "xs:gYearMonth",
+                "baseType": "xs:anySimpleType"
+            },
+            {
+                "name": "xs:gYear",
+                "baseType": "xs:anySimpleType"
+            },
+            {
+                "name": "xs:gMonthDay",
+                "baseType": "xs:anySimpleType"
+            },
+            {
+                "name": "xs:gDay",
+                "baseType": "xs:anySimpleType"
+            },
+            {
+                "name": "xs:gMonth",
+                "baseType": "xs:anySimpleType"
+            },
+            {
+                "name": "xs:hexBinary",
+                "baseType": "xs:anySimpleType"
+            },
+            {
+                "name": "xs:base64Binary",
+                "baseType": "xs:anySimpleType"
+            },
+            {
+                "name": "xs:anyURI",
+                "baseType": "xs:anySimpleType"
+            },
+            {
+                "name": "xs:QName",
+                "baseType": "xs:anySimpleType"
+            },
+            {
+                "name": "xs:NOTATION",
+                "baseType": "xs:anySimpleType"
+            },
+            {
+                "name": "xs:normalizedString",
+                "baseType": "xs:string"
+            },
+            {
+                "name": "xs:token",
+                "baseType": "xs:normalizedString"
+            },
+            {
+                "name": "xs:language",
+                "baseType": "xs:token"
+            },
+            {
+                "name": "xs:NMTOKEN",
+                "baseType": "xs:token"
+            },
+            {
+                "name": "xs:NMTOKENS",
+                "baseType": "xs:NMTOKEN"
+            },
+            {
+                "name": "xs:Name",
+                "baseType": "xs:token"
+            },
+            {
+                "name": "xs:NCName",
+                "baseType": "xs:Name"
+            },
+            {
+                "name": "xs:ID",
+                "baseType": "xs:NCName"
+            },
+            {
+                "name": "xs:IDREF",
+                "baseType": "xs:NCName"
+            },
+            {
+                "name": "xs:IDREFS",
+                "baseType": "xs:IDREF"
+            },
+            {
+                "name": "xs:ENTITY",
+                "baseType": "xs:NCName"
+            },
+            {
+                "name": "xs:ENTITIES",
+                "baseType": "xs:ENTITY"
+            },
+            {
+                "name": "xs:integer",
+                "baseType": "xs:decimal"
+            },
+            {
+                "name": "xs:nonPositiveInteger",
+                "baseType": "xs:integer",
+                "maxInclusive": 0
+            },
+            {
+                "name": "xs:negativeInteger",
+                "baseType": "xs:nonPositiveInteger",
+                "maxInclusive": -1
+            },
+            {
+                "name": "xs:long",
+                "baseType": "xs:integer",
+                "minInclusive": -9223372036854775808,
+                "maxInclusive": 9223372036854775807
+            },
+            {
+                "name": "xs:int",
+                "baseType": "xs:long",
+                "minInclusive": -2147483648,
+                "maxInclusive": 2147483647
+            },
+            {
+                "name": "xs:short",
+                "baseType": "xs:int",
+                "minInclusive": -32768,
+                "maxInclusive": 32767
+            },
+            {
+                "name": "xs:byte",
+                "baseType": "xs:short",
+                "minInclusive": -128,
+                "maxInclusive": 127
+            },
+            {
+                "name": "xs:nonNegativeInteger",
+                "baseType": "xs:integer",
+                "minInclusive": 0
+            },
+            {
+                "name": "xs:unsignedLong",
+                "baseType": "xs:nonNegativeInteger",
+                "minInclusive": 0,
+                "maxInclusive": 18446744073709551615
+            },
+            {
+                "name": "xs:unsignedInt",
+                "baseType": "xs:unsignedLong",
+                "minInclusive": 0,
+                "maxInclusive": 4294967295
+            },
+            {
+                "name": "xs:unsignedShort",
+                "baseType": "xs:unsignedInt",
+                "minInclusive": 0,
+                "maxInclusive": 65535
+            },
+            {
+                "name": "xs:unsignedByte",
+                "baseType": "xs:unsignedShort",
+                "minInclusive": 0,
+                "maxInclusive": 255
+            },
+            {
+                "name": "xs:positiveInteger",
+                "baseType": "xs:nonNegativeInteger",
+                "minInclusive": 1
+            },
+            {
+                "name": "xs:dateTimeStamp",
+                "baseType": "xs:dateTime"
+            }
+        ]
+    }
+}

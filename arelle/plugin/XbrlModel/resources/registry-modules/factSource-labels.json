@@ -1,0 +1,98 @@
+{
+    "$schema": "../schemas/tavi-schema.json",
+    "documentInfo": {
+        "documentType": "https://xbrl.org/2026/resourceBundle",
+        "namespaces": {
+            "xbrl": "https://xbrl.org/2026",
+            "xbrlfs": "https://xbrl.org/2026/factSource",
+            "xbrlfs-labels": "https://xbrl.org/2026/factSourceLabels"
+        },
+        "documentNamespacePrefix": "xbrlfs-labels"
+    },
+    "xbrlModel": {
+        "name": "xbrlfs-labels:factSourceLabels",
+        "frameworkName": "Core",
+        "version": "2026",
+        "referenceModel": "xbrlfs:factSource",
+        "labels": [
+            {
+                "labelType": "xbrl:label",
+                "language": "en",
+                "forObject": "xbrlfs:xBRL-JSON",
+                "value": "OIM JSON Fact Map"
+            },
+            {
+                "labelType": "xbrl:documentation",
+                "language": "en",
+                "forObject": "xbrlfs:xBRL-JSON",
+                "value": "Standard fact map for mapping facts from OIM JSON format to the XBRL model format. This map handles the transformation of JSON-based XBRL data into the Open Information Model structure."
+            },
+            {
+                "labelType": "xbrl:label",
+                "language": "en",
+                "forObject": "xbrlfs:xBRL-XML",
+                "value": "xBRL-XML Fact Map"
+            },
+            {
+                "labelType": "xbrl:documentation",
+                "language": "en",
+                "forObject": "xbrlfs:xBRL-XML",
+                "value": "Standard fact map for mapping facts from traditional XBRL 2.1 XML format to the XBRL model format. This map handles the transformation of XML-based XBRL v2.1 instance documents into the Open Information Model structure."
+            },
+            {
+                "labelType": "xbrl:documentation",
+                "language": "en",
+                "forObject": "xbrlfs:htmlElementId",
+                "value": "The HTML id attribute value of the span element whose inner text content contributes to the fact value."
+            },
+            {
+                "labelType": "xbrl:documentation",
+                "language": "en",
+                "forObject": "xbrlfs:htmlEscape",
+                "value": "If true, the value is the escaped markup representation; otherwise the concatenated descendant text content is used. Defaults to false."
+            },
+            {
+                "labelType": "xbrl:documentation",
+                "language": "en",
+                "forObject": "xbrlfs:htmlDataAttribute",
+                "value": "The name of a data-* HTML attribute on an element whose value contributes to the fact value (e.g. data-xbrl-ref)."
+            },
+            {
+                "labelType": "xbrl:documentation",
+                "language": "en",
+                "forObject": "xbrlfs:pdfFormField",
+                "value": "The field name of a PDF form field whose content contributes to the fact value."
+            },
+            {
+                "labelType": "xbrl:documentation",
+                "language": "en",
+                "forObject": "xbrlfs:pdfPage",
+                "value": "The 1-based page number within the PDF document."
+            },
+            {
+                "labelType": "xbrl:documentation",
+                "language": "en",
+                "forObject": "xbrlfs:pdfMcid",
+                "value": "The Marked Content Identifier (MCID) of a PDF content item."
+            },
+            {
+                "labelType": "xbrl:documentation",
+                "language": "en",
+                "forObject": "xbrlfs:pdfElementId",
+                "value": "The structure element identifier within the PDF document's logical structure tree."
+            },
+            {
+                "labelType": "xbrl:documentation",
+                "language": "en",
+                "forObject": "xbrlfs:pdfEscape",
+                "value": "If true, the value is the escaped representation of PDF content. Defaults to false."
+            },
+            {
+                "labelType": "xbrl:documentation",
+                "language": "en",
+                "forObject": "xbrlfs:tabularPath",
+                "value": "A tabularPath expression identifying a row, column, or cell in a tabular data source (CSV, spreadsheet). See the tabular path grammar appendix."
+            }
+        ]
+    }
+}

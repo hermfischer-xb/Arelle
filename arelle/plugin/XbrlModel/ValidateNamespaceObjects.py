@@ -49,7 +49,7 @@ def validateNamespaceFamily(compMdl, module, oimFile, *, assertObjectType, valid
     # _documentNamespaceURI is None and we skip the per-object mismatch check.
     documentNamespaceURI = getattr(module, "_documentNamespaceURI", None) or txmyNamespace
     hasDefinedDocumentNamespace = getattr(module, "_documentNamespaceURI", None) is not None
-    # A bundle module (labelBundle / referenceBundle) is an overlay that annotates objects of ANOTHER
+    # A resource bundle module is an overlay that annotates objects of ANOTHER
     # model; its labels are nameless and its references are named in the target model's namespace, so the
     # "objects MUST be in the documentNamespacePrefix namespace" rule (stated only for module documentType)
     # does not apply. Skip the per-object namespace-mismatch check for bundle modules.

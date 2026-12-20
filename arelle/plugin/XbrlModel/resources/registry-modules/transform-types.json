@@ -1,23 +1,21 @@
 {
-  "$schema": "../oim-taxonomy-schema.json",
+  "$schema": "../schemas/tavi-schema.json",
   "documentInfo": {
       "documentType": "https://xbrl.org/2026/module",
         "namespaces": {
             "xbrl": "https://xbrl.org/2026",
-            "xbrlr":"https://xbrl.org/2026/report",
             "xs": "http://www.w3.org/2001/XMLSchema",
-            "xbrltt":"https://xbrl.org/2026/transform-types",
-            "xbrlm":"https://xbrl.org/2026/model"  
-            },
+            "xbrltt":"https://xbrl.org/2026/transform-types"
+        },
         "documentNamespacePrefix":"xbrltt"
   },
   "xbrlModel": {
       "name": "xbrltt:transforms",
-      "frameworkName": "transforms",
+      "frameworkName": "Core",
       "version": "2026",
       "importedTaxonomies": [
             {
-                "xbrlModelName": "xbrlm:base"
+                "xbrlModelName": "xbrl:base"
             }
             ],
       "dataTypes": [
@@ -26,96 +24,84 @@
           "baseType": "xs:string",
           "patterns": [
             "[0-9]{1,2}[^0-9]+(ян|фев|мар|апр|май|маи|юни|юли|авг|сеп|окт|ное|дек|ЯН|ФЕВ|МАР|АПР|МАЙ|МАИ|ЮНИ|ЮЛИ|АВГ|СЕП|ОКТ|НОЕ|ДЕК|Ян|Фев|Мар|Апр|Май|Маи|Юни|Юли|Авг|Сеп|Окт|Ное|Дек)[^0-9]{0,6}"
-          ],
-          "whiteSpace": "collapse"
+          ]
         },
         {
           "name": "xbrltt:dateDayMonthnameYearBgType",
           "baseType": "xs:string",
           "patterns": [
             "[0-9]{1,2}[^0-9]+(ян|фев|мар|апр|май|маи|юни|юли|авг|сеп|окт|ное|дек|ЯН|ФЕВ|МАР|АПР|МАЙ|МАИ|ЮНИ|ЮЛИ|АВГ|СЕП|ОКТ|НОЕ|ДЕК|Ян|Фев|Мар|Апр|Май|Маи|Юни|Юли|Авг|Сеп|Окт|Ное|Дек)[^0-9]+([0-9]{1,2}|[0-9]{4})[^0-9]*"
-          ],
-          "whiteSpace": "collapse"
+          ]
         },
         {
           "name": "xbrltt:dateMonthnameYearBgType",
           "baseType": "xs:string",
           "patterns": [
             "(ян|фев|мар|апр|май|маи|юни|юли|авг|сеп|окт|ное|дек|ЯН|ФЕВ|МАР|АПР|МАЙ|МАИ|ЮНИ|ЮЛИ|АВГ|СЕП|ОКТ|НОЕ|ДЕК|Ян|Фев|Мар|Апр|Май|Маи|Юни|Юли|Авг|Сеп|Окт|Ное|Дек)[^0-9]+([0-9]{1,2}|[0-9]{4})[^0-9]*"
-          ],
-          "whiteSpace": "collapse"
+          ]
         },
         {
           "name": "xbrltt:dateDayMonthnameCsType",
           "baseType": "xs:string",
           "patterns": [
             "[0-9]{1,2}[^0-9]+(ledna|února|unora|března|brezna|dubna|května|kvetna|června|cervna|července|cervence|srpna|září|zari|října|rijna|listopadu|prosince|led|úno|uno|bře|bre|dub|kvě|kve|čvn|cvn|čvc|cvc|srp|zář|zar|říj|rij|lis|pro|LEDNA|ÚNORA|UNORA|BŘEZNA|BREZNA|DUBNA|KVĚTNA|KVETNA|ČERVNA|CERVNA|ČERVENCE|CERVENCE|SRPNA|ZÁŘÍ|ZARI|ŘÍJNA|RIJNA|LISTOPADU|PROSINCE|LED|ÚNO|UNO|BŘE|BRE|DUB|KVĚ|KVE|ČVN|CVN|ČVC|CVC|SRP|ZÁŘ|ZAR|ŘÍJ|RIJ|LIS|PRO|Ledna|Února|Unora|Března|Brezna|Dubna|Května|Kvetna|Června|Cervna|Července|Cervence|Srpna|Září|Zari|Října|Rijna|Listopadu|Prosince|Led|Úno|Uno|Bře|Bre|Dub|Kvě|Kve|Čvn|Cvn|Čvc|Cvc|Srp|Zář|Zar|Říj|Rij|Lis|Pro)\\.?"
-          ],
-          "whiteSpace": "collapse"
+          ]
         },
         {
           "name": "xbrltt:dateDayMonthnameYearCsType",
           "baseType": "xs:string",
           "patterns": [
             "[0-9]{1,2}[^0-9]+(ledna|února|unora|března|brezna|dubna|května|kvetna|června|cervna|července|cervence|srpna|září|zari|října|rijna|listopadu|prosince|led|úno|uno|bře|bre|dub|kvě|kve|čvn|cvn|čvc|cvc|srp|zář|zar|říj|rij|lis|pro|LEDNA|ÚNORA|UNORA|BŘEZNA|BREZNA|DUBNA|KVĚTNA|KVETNA|ČERVNA|CERVNA|ČERVENCE|CERVENCE|SRPNA|ZÁŘÍ|ZARI|ŘÍJNA|RIJNA|LISTOPADU|PROSINCE|LED|ÚNO|UNO|BŘE|BRE|DUB|KVĚ|KVE|ČVN|CVN|ČVC|CVC|SRP|ZÁŘ|ZAR|ŘÍJ|RIJ|LIS|PRO|Ledna|Února|Unora|Března|Brezna|Dubna|Května|Kvetna|Června|Cervna|Července|Cervence|Srpna|Září|Zari|Října|Rijna|Listopadu|Prosince|Led|Úno|Uno|Bře|Bre|Dub|Kvě|Kve|Čvn|Cvn|Čvc|Cvc|Srp|Zář|Zar|Říj|Rij|Lis|Pro)[^0-9a-zA-Z]+[^0-9]*([0-9]{1,2}|[0-9]{4})"
-          ],
-          "whiteSpace": "collapse"
+          ]
         },
         {
             "name": "xbrltt:dateMonthnameYearCsType",
             "baseType": "xs:string",
             "patterns": [
                 "(leden|ledna|lednu|únor|unor|února|unora|únoru|unoru|březen|brezen|března|brezna|březnu|breznu|duben|dubna|dubnu|květen|kveten|května|kvetna|květnu|kvetnu|červen|cerven|června|cervna|červnu|cervnu|červenec|cervenec|července|cervence|červenci|cervenci|srpen|srpna|srpnu|září|zari|říjen|rijen|října|rijna|říjnu|rijnu|listopad|listopadu|prosinec|prosince|prosinci|led|úno|uno|bře|bre|dub|kvě|kve|čvn|cvn|čvc|cvc|srp|zář|zar|říj|rij|lis|pro|LEDEN|LEDNA|LEDNU|ÚNOR|UNOR|ÚNORA|UNORA|ÚNORU|UNORU|BŘEZEN|BREZEN|BŘEZNA|BREZNA|BŘEZNU|BREZNU|DUBEN|DUBNA|DUBNU|KVĚTEN|KVETEN|KVĚTNA|KVETNA|KVĚTNU|KVETNU|ČERVEN|CERVEN|ČERVNA|CERVNA|ČERVNU|CERVNU|ČERVENEC|CERVENEC|ČERVENCE|CERVENCE|ČERVENCI|CERVENCI|SRPEN|SRPNA|SRPNU|ZÁŘÍ|ZARI|ŘÍJEN|RIJEN|ŘÍJNA|RIJNA|ŘÍJNU|RIJNU|LISTOPAD|LISTOPADU|PROSINEC|PROSINCE|PROSINCI|LED|ÚNO|UNO|BŘE|BRE|DUB|KVĚ|KVE|ČVN|CVN|ČVC|CVC|SRP|ZÁŘ|ZAR|ŘÍJ|RIJ|LIS|PRO|Leden|Ledna|Lednu|Únor|Unor|Února|Unora|Únoru|Unoru|Březen|Brezen|Března|Brezna|Březnu|Breznu|Duben|Dubna|Dubnu|Květen|Kveten|Května|Kvetna|Květnu|Kvetnu|Červen|Cerven|Června|Cervna|Červnu|Cervnu|Červenec|Cervenec|Července|Cervence|Červenci|Cervenci|Srpen|Srpna|Srpnu|Září|Zari|Říjen|Rijen|Října|Rijna|Říjnu|Rijnu|Listopad|Listopadu|Prosinec|Prosince|Prosinci|Led|Úno|Uno|Bře|Bre|Dub|Kvě|Kve|Čvn|Cvn|Čvc|Cvc|Srp|Zář|Zar|Říj|Rij|Lis|Pro)[^0-9a-zA-Z]+[^0-9]*([0-9]{1,2}|[0-9]{4})"
-            ],
-            "whiteSpace": "collapse"
+            ]
         },
         {
             "name": "xbrltt:dateDayMonthnameCyType",
             "baseType": "xs:string",
             "patterns": [
               "[0-9]{1,2}[^0-9]*[^0-9a-zA-Z]+(ion|chwe|maw|ebr|mai|meh|gor|aws|med|hyd|tach|rhag|ION|CHWE|MAW|EBR|MAI|MEH|GOR|AWS|MED|HYD|TACH|RHAG|Ion|Chwe|Maw|Ebr|Mai|Meh|Gor|Aws|Med|Hyd|Tach|Rhag)[^0-9]{0,7}"
-            ],
-            "whiteSpace": "collapse"
+            ]
           },
           {
             "name": "xbrltt:dateDayMonthnameYearCyType",
             "baseType": "xs:string",
             "patterns": [
               "[0-9]{1,2}[^0-9]*[^0-9a-zA-Z]+(ion|chwe|maw|ebr|mai|meh|gor|aws|med|hyd|tach|rhag|ION|CHWE|MAW|EBR|MAI|MEH|GOR|AWS|MED|HYD|TACH|RHAG|Ion|Chwe|Maw|Ebr|Mai|Meh|Gor|Aws|Med|Hyd|Tach|Rhag)[^0-9]+([0-9]{1,2}|[0-9]{4})"
-            ],
-            "whiteSpace": "collapse"
+            ]
           },
           {
             "name": "xbrltt:dateMonthnameYearCyType",
             "baseType": "xs:string",
             "patterns": [
               "(ion|chwe|maw|faw|ebr|mai|fai|meh|feh|gor|ngor|aws|med|fed|hyd|tach|dach|nhach|thach|rhag|rag|ION|CHWE|MAW|FAW|EBR|MAI|FAI|MEH|FEH|GOR|NGOR|AWS|MED|FED|HYD|TACH|DACH|NHACH|THACH|RHAG|RAG|Ion|Chwe|Maw|Faw|Ebr|Mai|Fai|Meh|Feh|Gor|Ngor|Aws|Med|Fedi|Hyd|Tach|Dach|Nhach|Thach|Rhag|Rag)[^0-9]+([0-9]{1,2}|[0-9]{4})"
-            ],
-            "whiteSpace": "collapse"
+            ]
           },
           {
             "name": "xbrltt:dateDayMonthnameDeType",
             "baseType": "xs:string",
             "patterns": [
               "[0-9]{1,2}[^0-9]+(jan|jän|jaen|feb|mär|maer|mar|apr|mai|jun|jul|aug|sep|okt|nov|dez|JAN|JÄN|JAEN|FEB|MÄR|MAER|MAR|APR|MAI|JUN|JUL|AUG|SEP|OKT|NOV|DEZ|Jan|Jän|Jaen|Feb|Mär|Maer|Mar|Apr|Mai|Jun|Jul|Aug|Sep|Okt|Nov|Dez)[^0-9]{0,6}"
-            ],
-            "whiteSpace": "collapse"
+            ]
           },
           {
             "name": "xbrltt:dateDayMonthnameYearDeType",
             "baseType": "xs:string",
             "patterns": [
               "[0-9]{1,2}[^0-9]+(jan|jän|jaen|feb|mär|maer|mar|apr|mai|jun|jul|aug|sep|okt|nov|dez|JAN|JÄN|JAEN|FEB|MÄR|MAER|MAR|APR|MAI|JUN|JUL|AUG|SEP|OKT|NOV|DEZ|Jan|Jän|Jaen|Feb|Mär|Maer|Mar|Apr|Mai|Jun|Jul|Aug|Sep|Okt|Nov|Dez)[^0-9]+([0-9]{1,2}|[0-9]{4})"
-            ],
-            "whiteSpace": "collapse"
+            ]
           },
           {
             "name": "xbrltt:dateMonthnameYearDeType",
             "baseType": "xs:string",
             "patterns": [
               "(jan|jän|jaen|feb|mär|maer|mar|apr|mai|jun|jul|aug|sep|okt|nov|dez|JAN|JÄN|JAEN|FEB|MÄR|MAER|MAR|APR|MAI|JUN|JUL|AUG|SEP|OKT|NOV|DEZ|Jan|Jän|Jaen|Feb|Mär|Maer|Mar|Apr|Mai|Jun|Jul|Aug|Sep|Okt|Nov|Dez)[^0-9]+([0-9]{1,2}|[0-9]{4})"
-            ],
-            "whiteSpace": "collapse"
+            ]
           },
           
             {
@@ -123,619 +109,541 @@
             "baseType": "xs:string",
             "patterns": [
                 "[0-9]{1,2}[^0-9]+(ιαν|ίαν|φεβ|μάρ|μαρ|απρ|άπρ|αρίλ|άρίλ|αριλ|άριλ|μαΐ|μαι|μάι|μαϊ|μάϊ|ιούν|ίούν|ίουν|ιουν|ιούλ|ίούλ|ίουλ|ίουλ|ιουλ|αύγ|αυγ|σεπ|οκτ|όκτ|νοέ|νοε|δεκ|ΙΑΝ|ΊΑΝ|IΑΝ|ΦΕΒ|ΜΆΡ|ΜΑΡ|ΑΠΡ|ΆΠΡ|AΠΡ|AΡΙΛ|ΆΡΙΛ|ΑΡΙΛ|ΜΑΪ́|ΜΑΙ|ΜΆΙ|ΜΑΪ|ΜΆΪ|ΙΟΎΝ|ΊΟΎΝ|ΊΟΥΝ|IΟΥΝ|ΙΟΥΝ|IΟΥΝ|ΙΟΎΛ|ΊΟΎΛ|ΊΟΥΛ|IΟΎΛ|ΙΟΥΛ|IΟΥΛ|ΑΎΓ|ΑΥΓ|ΣΕΠ|ΟΚΤ|ΌΚΤ|OΚΤ|ΝΟΈ|ΝΟΕ|ΔΕΚ|Ιαν|Ίαν|Iαν|Φεβ|Μάρ|Μαρ|Απρ|Άπρ|Aπρ|Αρίλ|Άρίλ|Aρίλ|Aριλ|Άριλ|Αριλ|Μαΐ|Μαι|Μάι|Μαϊ|Μάϊ|Ιούν|Ίούν|Ίουν|Iούν|Ιουν|Iουν|Ιούλ|Ίούλ|Ίουλ|Iούλ|Ιουλ|Iουλ|Αύγ|Αυγ|Σεπ|Οκτ|Όκτ|Oκτ|Νοέ|Νοε|Δεκ)[^0-9]{0,8}"
-            ],
-            "whiteSpace": "collapse"
+            ]
             },
             {
             "name": "xbrltt:dateDayMonthnameYearElType",
             "baseType": "xs:string",
             "patterns": [
                 "[0-9]{1,2}[^0-9]+(ιαν|ίαν|φεβ|μάρ|μαρ|απρ|άπρ|αρίλ|άρίλ|αριλ|άριλ|μαΐ|μαι|μάι|μαϊ|μάϊ|ιούν|ίούν|ίουν|ιουν|ιούλ|ίούλ|ίουλ|ίουλ|ιουλ|αύγ|αυγ|σεπ|οκτ|όκτ|νοέ|νοε|δεκ|ΙΑΝ|ΊΑΝ|IΑΝ|ΦΕΒ|ΜΆΡ|ΜΑΡ|ΑΠΡ|ΆΠΡ|AΠΡ|AΡΙΛ|ΆΡΙΛ|ΑΡΙΛ|ΜΑΪ́|ΜΑΙ|ΜΆΙ|ΜΑΪ|ΜΆΪ|ΙΟΎΝ|ΊΟΎΝ|ΊΟΥΝ|IΟΎΝ|ΙΟΥΝ|IΟΥΝ|ΙΟΎΛ|ΊΟΎΛ|ΊΟΥΛ|IΟΎΛ|ΙΟΥΛ|IΟΥΛ|ΑΎΓ|ΑΥΓ|ΣΕΠ|ΟΚΤ|ΌΚΤ|OΚΤ|ΝΟΈ|ΝΟΕ|ΔΕΚ|Ιαν|Ίαν|Iαν|Φεβ|Μάρ|Μαρ|Απρ|Άπρ|Aπρ|Αρίλ|Άρίλ|Aρίλ|Aριλ|Άριλ|Αριλ|Μαΐ|Μαι|Μάι|Μαϊ|Μάϊ|Ιούν|Ίούν|Ίουν|Iούν|Ιουν|Iουν|Ιούλ|Ίούλ|Ίουλ|Iούλ|Ιουλ|Iουλ|Αύγ|Αυγ|Σεπ|Οκτ|Όκτ|Oκτ|Νοέ|Νοε|Δεκ)[^0-9]+([0-9]{1,2}|[0-9]{4})"
-            ],
-            "whiteSpace": "collapse"
+            ]
             },
             {
             "name": "xbrltt:dateMonthnameYearElType",
             "baseType": "xs:string",
             "patterns": [
                 "(ιαν|ίαν|φεβ|μάρ|μαρ|απρ|άπρ|αρίλ|άρίλ|αριλ|άριλ|μαΐ|μαι|μάι|μαϊ|μάϊ|ιούν|ίούν|ίουν|ιουν|ιούλ|ίούλ|ίουλ|ίουλ|ιουλ|αύγ|αυγ|σεπ|οκτ|όκτ|νοέ|νοε|δεκ|ΙΑΝ|ΊΑΝ|IΑΝ|ΦΕΒ|ΜΆΡ|ΜΑΡ|ΑΠΡ|ΆΠΡ|AΠΡ|AΡΙΛ|ΆΡΙΛ|ΑΡΙΛ|ΜΑΪ́|ΜΑΙ|ΜΆΙ|ΜΑΪ|ΜΆΪ|ΙΟΎΝ|ΊΟΎΝ|ΊΟΥΝ|IΟΎΝ|ΙΟΥΝ|IΟΥΝ|ΙΟΎΛ|ΊΟΎΛ|ΊΟΥΛ|IΟΎΛ|ΙΟΥΛ|IΟΥΛ|ΑΎΓ|ΑΥΓ|ΣΕΠ|ΟΚΤ|ΌΚΤ|OΚΤ|ΝΟΈ|ΝΟΕ|ΔΕΚ|Ιαν|Ίαν|Iαν|Φεβ|Μάρ|Μαρ|Απρ|Άπρ|Aπρ|Αρίλ|Άρίλ|Aρίλ|Aριλ|Άριλ|Αριλ|Μαΐ|Μαι|Μάι|Μαϊ|Μάϊ|Ιούν|Ίούν|Ίουν|Iούν|Ιουν|Iουν|Ιούλ|Ίούλ|Ίουλ|Iούλ|Ιουλ|Iουλ|Αύγ|Αυγ|Σεπ|Οκτ|Όκτ|Oκτ|Νοέ|Νοε|Δεκ)[^0-9]+([0-9]{1,2}|[0-9]{4})"
-            ],
-            "whiteSpace": "collapse"
+            ]
             },
           {
                 "name": "xbrltt:dateDayMonthnameEsType",
                 "baseType": "xs:string",
                 "patterns": [
                   "[0-9]{1,2}[^0-9]+(ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic|ENE|FEB|MAR|ABR|MAY|JUN|JUL|AGO|SEP|OCT|NOV|DIC|Ene|Feb|Mar|Abr|May|Jun|Jul|Ago|Sep|Oct|Nov|Dic)[^0-9]{0,7}"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateDayMonthnameYearEsType",
                 "baseType": "xs:string",
                 "patterns": [
                   "[0-9]{1,2}[^0-9]+(ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic|ENE|FEB|MAR|ABR|MAY|JUN|JUL|AGO|SEP|OCT|NOV|DIC|Ene|Feb|Mar|Abr|May|Jun|Jul|Ago|Sep|Oct|Nov|Dic)[^0-9]+([0-9]{1,2}|[0-9]{4})"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateMonthnameYearEsType",
                 "baseType": "xs:string",
                 "patterns": [
                   "(ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic|ENE|FEB|MAR|ABR|MAY|JUN|JUL|AGO|SEP|OCT|NOV|DIC|Ene|Feb|Mar|Abr|May|Jun|Jul|Ago|Sep|Oct|Nov|Dic)[^0-9]+([0-9]{1,2}|[0-9]{4})"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateDayMonthnameEtType",
                 "baseType": "xs:string",
                 "patterns": [
                   "[0-9]{1,2}[^0-9]+(jaan|veebr|märts|marts|apr|mai|juuni|juuli|aug|sept|okt|nov|dets|JAAN|VEEBR|MÄRTS|MARTS|APR|MAI|JUUNI|JUULI|AUG|SEPT|OKT|NOV|DETS|Jaan|Veebr|Märts|Marts|Apr|Mai|Juuni|Juuli|Aug|Sept|Okt|Nov|Dets)[^0-9]{0,5}"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateDayMonthnameYearEtType",
                 "baseType": "xs:string",
                 "patterns": [
                   "[0-9]{1,2}[^0-9]+(jaan|veebr|märts|marts|apr|mai|juuni|juuli|aug|sept|okt|nov|dets|JAAN|VEEBR|MÄRTS|MARTS|APR|MAI|JUUNI|JUULI|AUG|SEPT|OKT|NOV|DETS|Jaan|Veebr|Märts|Marts|Apr|Mai|Juuni|Juuli|Aug|Sept|Okt|Nov|Dets)[^0-9]+([0-9]{1,2}|[0-9]{4})"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateMonthnameYearEtType",
                 "baseType": "xs:string",
                 "patterns": [
                   "(jaan|veebr|märts|marts|apr|mai|juuni|juuli|aug|sept|okt|nov|dets|JAAN|VEEBR|MÄRTS|MARTS|APR|MAI|JUUNI|JUULI|AUG|SEPT|OKT|NOV|DETS|Jaan|Veebr|Märts|Marts|Apr|Mai|Juuni|Juuli|Aug|Sept|Okt|Nov|Dets)[^0-9]+([0-9]{1,2}|[0-9]{4})"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateDayMonthnameFiType",
                 "baseType": "xs:string",
                 "patterns": [
                   "[0-9]{1,2}[^0-9]*[^0-9a-zA-Z]+(tam|hel|maa|huh|tou|kes|hei|elo|syy|lok|mar|jou|TAM|HEL|MAA|HUH|TOU|KES|HEI|ELO|SYY|LOK|MAR|JOU|Tam|Hel|Maa|Huh|Tou|Kes|Hei|Elo|Syy|Lok|Mar|Jou)[^0-9]{0,8}"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateDayMonthnameYearFiType",
                 "baseType": "xs:string",
                 "patterns": [
                   "[0-9]{1,2}[^0-9]*[^0-9a-zA-Z]+(tam|hel|maa|huh|tou|kes|hei|elo|syy|lok|mar|jou|TAM|HEL|MAA|HUH|TOU|KES|HEI|ELO|SYY|LOK|MAR|JOU|Tam|Hel|Maa|Huh|Tou|Kes|Hei|Elo|Syy|Lok|Mar|Jou)[^0-9]+([0-9]{1,2}|[0-9]{4})"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateMonthnameYearFiType",
                 "baseType": "xs:string",
                 "patterns": [
                   "(tam|hel|maa|huh|tou|kes|hei|elo|syy|lok|mar|jou|TAM|HEL|MAA|HUH|TOU|KES|HEI|ELO|SYY|LOK|MAR|JOU|Tam|Hel|Maa|Huh|Tou|Kes|Hei|Elo|Syy|Lok|Mar|Jou)[^0-9]+([0-9]{1,2}|[0-9]{4})"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateDayMonthnameFrType",
                 "baseType": "xs:string",
                 "patterns": [
                   "[0-9]{1,2}[^0-9]+(janv|févr|fevr|mars|avr|mai|juin|juil|août|aout|sept|oct|nov|déc|dec|JANV|FÉVR|FEVR|MARS|AVR|MAI|JUIN|JUIL|AOÛT|AOUT|SEPT|OCT|NOV|DÉC|DEC|Janv|Févr|Fevr|Mars|Avr|Mai|Juin|Juil|Août|Aout|Sept|Oct|Nov|Déc|Dec)[^0-9]{0,5}"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateDayMonthnameYearFrType",
                 "baseType": "xs:string",
                 "patterns": [
                   "[0-9]{1,2}[^0-9]+(janv|févr|fevr|mars|avr|mai|juin|juil|août|aout|sept|oct|nov|déc|dec|JANV|FÉVR|FEVR|MARS|AVR|MAI|JUIN|JUIL|AOÛT|AOUT|SEPT|OCT|NOV|DÉC|DEC|Janv|Févr|Fevr|Mars|Avr|Mai|Juin|Juil|Août|Aout|Sept|Oct|Nov|Déc|Dec)[^0-9]+([0-9]{1,2}|[0-9]{4})"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateMonthnameYearFrType",
                 "baseType": "xs:string",
                 "patterns": [
                   "(janv|févr|fevr|mars|avr|mai|juin|juil|août|aout|sept|oct|nov|déc|dec|JANV|FÉVR|FEVR|MARS|AVR|MAI|JUIN|JUIL|AOÛT|AOUT|SEPT|OCT|NOV|DÉC|DEC|Janv|Févr|Fevr|Mars|Avr|Mai|Juin|Juil|Août|Aout|Sept|Oct|Nov|Déc|Dec)[^0-9]+([0-9]{1,2}|[0-9]{4})"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateDayMonthnameHrType",
                 "baseType": "xs:string",
                 "patterns": [
                   "[0-9]{1,2}[^0-9]+(sij|velj|ožu|ozu|tra|svi|lip|srp|kol|ruj|lis|stu|pro|SIJ|VELJ|OŽU|OZU|TRA|SVI|LIP|SRP|KOL|RUJ|LIS|STU|PRO|Sij|Velj|Ožu|Ozu|Tra|Svi|Lip|Srp|Kol|Ruj|Lis|Stu|Pro)[^0-9]{0,6}"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateDayMonthnameYearHrType",
                 "baseType": "xs:string",
                 "patterns": [
                   "[0-9]{1,2}[^0-9]+(sij|velj|ožu|ozu|tra|svi|lip|srp|kol|ruj|lis|stu|pro|SIJ|VELJ|OŽU|OZU|TRA|SVI|LIP|SRP|KOL|RUJ|LIS|STU|PRO|Sij|Velj|Ožu|Ozu|Tra|Svi|Lip|Srp|Kol|Ruj|Lis|Stu|Pro)[^0-9]+([0-9]{1,2}|[0-9]{4})"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateMonthnameYearHrType",
                 "baseType": "xs:string",
                 "patterns": [
                   "(sij|velj|ožu|ozu|tra|svi|lip|srp|kol|ruj|lis|stu|pro|SIJ|VELJ|OŽU|OZU|TRA|SVI|LIP|SRP|KOL|RUJ|LIS|STU|PRO|Sij|Velj|Ožu|Ozu|Tra|Svi|Lip|Srp|Kol|Ruj|Lis|Stu|Pro)[^0-9]+([0-9]{1,2}|[0-9]{4})"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateMonthnameDayHuType",
                 "baseType": "xs:string",
                 "patterns": [
                   "(jan|feb|márc|marc|ápr|apr|máj|maj|jún|jun|júl|jul|aug|szept|okt|nov|dec|JAN|FEB|MÁRC|MARC|ÁPR|APR|MÁJ|MAJ|JÚN|JUN|JÚL|JUL|AUG|SZEPT|OKT|NOV|DEC|Jan|Feb|Márc|Marc|Ápr|Apr|Máj|Maj|Jún|Jun|Júl|Jul|Aug|Szept|Okt|Nov|Dec)[^0-9]{0,7}[^0-9]+[0-9]{1,2}"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateYearMonthnameDayHuType",
                 "baseType": "xs:string",
                 "patterns": [
                   "([0-9]{1,2}|[0-9]{4})[^0-9]+(jan|feb|márc|marc|ápr|apr|máj|maj|jún|jun|júl|jul|aug|szept|okt|nov|dec|JAN|FEB|MÁRC|MARC|ÁPR|APR|MÁJ|MAJ|JÚN|JUN|JÚL|JUL|AUG|SZEPT|OKT|NOV|DEC|Jan|Feb|Márc|Marc|Ápr|Apr|Máj|Maj|Jún|Jun|Júl|Jul|Aug|Szept|Okt|Nov|Dec)[^0-9]+[0-9]{1,2}"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateYearMonthnameHuType",
                 "baseType": "xs:string",
                 "patterns": [
                   "([0-9]{1,2}|[0-9]{4})[^0-9]+(jan|feb|márc|marc|ápr|apr|máj|maj|jún|jun|júl|jul|aug|szept|okt|nov|dec|JAN|FEB|MÁRC|MARC|ÁPR|APR|MÁJ|MAJ|JÚN|JUN|JÚL|JUL|AUG|SZEPT|OKT|NOV|DEC|Jan|Feb|Márc|Marc|Ápr|Apr|Máj|Maj|Jún|Jun|Júl|Jul|Aug|Szept|Okt|Nov|Dec)[^0-9]{0,7}"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateDayMonthnameItType",
                 "baseType": "xs:string",
                 "patterns": [
                   "[0-9]{1,2}[^0-9]+(gen|feb|mar|apr|mag|giu|lug|ago|set|ott|nov|dic|GEN|FEB|MAR|APR|MAG|GIU|LUG|AGO|SET|OTT|NOV|DIC|Gen|Feb|Mar|Apr|Mag|Giu|Lug|Ago|Set|Ott|Nov|Dic)[^0-9]{0,6}"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateDayMonthnameYearItType",
                 "baseType": "xs:string",
                 "patterns": [
                   "[0-9]{1,2}[^0-9]+(gen|feb|mar|apr|mag|giu|lug|ago|set|ott|nov|dic|GEN|FEB|MAR|APR|MAG|GIU|LUG|AGO|SET|OTT|NOV|DIC|Gen|Feb|Mar|Apr|Mag|Giu|Lug|Ago|Set|Ott|Nov|Dic)[^0-9]+([0-9]{1,2}|[0-9]{4})"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateMonthnameYearItType",
                 "baseType": "xs:string",
                 "patterns": [
                   "(gen|feb|mar|apr|mag|giu|lug|ago|set|ott|nov|dic|GEN|FEB|MAR|APR|MAG|GIU|LUG|AGO|SET|OTT|NOV|DIC|Gen|Feb|Mar|Apr|Mag|Giu|Lug|Ago|Set|Ott|Nov|Dic)[^0-9]+([0-9]{1,2}|[0-9]{4})"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateMonthnameDayLtType",
                 "baseType": "xs:string",
                 "patterns": [
                   "(sau|vas|kov|bal|geg|bir|lie|rugp|rgp|rugs|rgs|spa|spl|lap|gru|grd|SAU|VAS|KOV|BAL|GEG|BIR|LIE|RUGP|RGP|RUGS|RGS|SPA|SPL|LAP|GRU|GRD|Sau|Vas|Kov|Bal|Geg|Bir|Lie|Rugp|Rgp|Rugs|Rgs|Spa|Spl|Lap|Gru|Grd)[^0-9]{0,6}[^0-9]+[0-9]{1,2}[^0-9]*"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateYearMonthnameDayLtType",
                 "baseType": "xs:string",
                 "patterns": [
                   "([0-9]{1,2}|[0-9]{4})[^0-9]*[^0-9a-zA-Z]+(sau|vas|kov|bal|geg|bir|lie|rugp|rgp|rugs|rgs|spa|spl|lap|gru|grd|SAU|VAS|KOV|BAL|GEG|BIR|LIE|RUGP|RGP|RUGS|RGS|SPA|SPL|LAP|GRU|GRD|Sau|Vas|Kov|Bal|Geg|Bir|Lie|Rugp|Rgp|Rugs|Rgs|Spa|Spl|Lap|Gru|Grd)[^0-9]+[0-9]{1,2}[^0-9]*"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateYearMonthnameLtType",
                 "baseType": "xs:string",
                 "patterns": [
                   "([0-9]{1,2}|[0-9]{4})[^0-9]*[^0-9a-zA-Z]+(sau|vas|kov|bal|geg|bir|lie|rugp|rgp|rugs|rgs|spa|spl|lap|gru|grd|SAU|VAS|KOV|BAL|GEG|BIR|LIE|RUGP|RGP|RUGS|RGS|SPA|SPL|LAP|GRU|GRD|Sau|Vas|Kov|Bal|Geg|Bir|Lie|Rugp|Rgp|Rugs|Rgs|Spa|Spl|Lap|Gru|Grd)[^0-9]*"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateDayMonthnameLvType",
                 "baseType": "xs:string",
                 "patterns": [
                   "[0-9]{1,2}[^0-9]+(janv|febr|marts|apr|maijs|jūn|jun|jūl|jul|aug|sept|okt|nov|dec|JANV|FEBR|MARTS|APR|MAIJS|JŪN|JUN|JŪL|JUL|AUG|SEPT|OKT|NOV|DEC|Janv|Febr|Marts|Apr|Maijs|Jūn|Jun|Jūl|Jul|Aug|Sept|Okt|Nov|Dec)[^0-9]{0,6}"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateYearDayMonthnameLvType",
                 "baseType": "xs:string",
                 "patterns": [
                   "([0-9]{1,2}|[0-9]{4})[^0-9]+[0-9]{1,2}[^0-9]+(janv|febr|marts|apr|maijs|jūn|jun|jūl|jul|aug|sept|okt|nov|dec|JANV|FEBR|MARTS|APR|MAIJS|JŪN|JUN|JŪL|JUL|AUG|SEPT|OKT|NOV|DEC|Janv|Febr|Marts|Apr|Maijs|Jūn|Jun|Jūl|Jul|Aug|Sept|Okt|Nov|Dec)[^0-9]*"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateYearMonthnameLvType",
                 "baseType": "xs:string",
                 "patterns": [
                   "([0-9]{1,2}|[0-9]{4})[^0-9]+(janv|febr|marts|apr|maijs|jūn|jun|jūl|jul|aug|sept|okt|nov|dec|JANV|FEBR|MARTS|APR|MAIJS|JŪN|JUN|JŪL|JUL|AUG|SEPT|OKT|NOV|DEC|Janv|Febr|Marts|Apr|Maijs|Jūn|Jun|Jūl|Jul|Aug|Sept|Okt|Nov|Dec)[^0-9]{0,7}"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateDayMonthnameNlType",
                 "baseType": "xs:string",
                 "patterns": [
                   "[0-9]{1,2}[^0-9]+(jan|feb|maa|mrt|apr|mei|jun|jul|aug|sep|okt|nov|dec|JAN|FEB|MAA|MRT|APR|MEI|JUN|JUL|AUG|SEP|OKT|NOV|DEC|Jan|Feb|Maa|Mrt|Apr|Mei|Jun|Jul|Aug|Sep|Okt|Nov|Dec)[^0-9]{0,6}"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateDayMonthnameYearNlType",
                 "baseType": "xs:string",
                 "patterns": [
                   "[0-9]{1,2}[^0-9]+(jan|feb|maa|mrt|apr|mei|jun|jul|aug|sep|okt|nov|dec|JAN|FEB|MAA|MRT|APR|MEI|JUN|JUL|AUG|SEP|OKT|NOV|DEC|Jan|Feb|Maa|Mrt|Apr|Mei|Jun|Jul|Aug|Sep|Okt|Nov|Dec)[^0-9]+([0-9]{1,2}|[0-9]{4})"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateMonthnameYearNlType",
                 "baseType": "xs:string",
                 "patterns": [
                   "(jan|feb|maa|mrt|apr|mei|jun|jul|aug|sep|okt|nov|dec|JAN|FEB|MAA|MRT|APR|MEI|JUN|JUL|AUG|SEP|OKT|NOV|DEC|Jan|Feb|Maa|Mrt|Apr|Mei|Jun|Jul|Aug|Sep|Okt|Nov|Dec)[^0-9]+([0-9]{1,2}|[0-9]{4})"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateDayMonthnameNoType",
                 "baseType": "xs:string",
                 "patterns": [
                   "[0-9]{1,2}[^0-9]+(jan|feb|mar|apr|mai|jun|jul|aug|sep|okt|nov|des|JAN|FEB|MAR|APR|MAI|JUN|JUL|AUG|SEP|OKT|NOV|DES|Jan|Feb|Mar|Apr|Mai|Jun|Jul|Aug|Sep|Okt|Nov|Des)[^0-9]{0,6}"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateDayMonthnameYearNoType",
                 "baseType": "xs:string",
                 "patterns": [
                   "[0-9]{1,2}[^0-9]+(jan|feb|mar|apr|mai|jun|jul|aug|sep|okt|nov|des|JAN|FEB|MAR|APR|MAI|JUN|JUL|AUG|SEP|OKT|NOV|DES|Jan|Feb|Mar|Apr|Mai|Jun|Jul|Aug|Sep|Okt|Nov|Des)[^0-9]+([0-9]{1,2}|[0-9]{4})"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateMonthnameYearNoType",
                 "baseType": "xs:string",
                 "patterns": [
                   "(jan|feb|mar|apr|mai|jun|jul|aug|sep|okt|nov|des|JAN|FEB|MAR|APR|MAI|JUN|JUL|AUG|SEP|OKT|NOV|DES|Jan|Feb|Mar|Apr|Mai|Jun|Jul|Aug|Sep|Okt|Nov|Des)[^0-9]+([0-9]{1,2}|[0-9]{4})"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateDayMonthnamePlType",
                 "baseType": "xs:string",
                 "patterns": [
                   "[0-9]{1,2}[^0-9]*[^0-9a-zA-Z]+(sty|lut|mar|kwi|maj|cze|lip|sie|wrz|paź|paz|lis|gru|STY|LUT|MAR|KWI|MAJ|CZE|LIP|SIE|WRZ|PAŹ|PAZ|LIS|GRU|Sty|Lut|Mar|Kwi|Maj|Cze|Lip|Sie|Wrz|Paź|Paz|Lis|Gru)[^0-9]{0,9}"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateDayMonthnameYearPlType",
                 "baseType": "xs:string",
                 "patterns": [
                   "[0-9]{1,2}[^0-9]*[^0-9a-zA-Z]+(sty|lut|mar|kwi|maj|cze|lip|sie|wrz|paź|paz|lis|gru|STY|LUT|MAR|KWI|MAJ|CZE|LIP|SIE|WRZ|PAŹ|PAZ|LIS|GRU|Sty|Lut|Mar|Kwi|Maj|Cze|Lip|Sie|Wrz|Paź|Paz|Lis|Gru)[^0-9]+([0-9]{1,2}|[0-9]{4})[^0-9]*"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateMonthnameYearPlType",
                 "baseType": "xs:string",
                 "patterns": [
                   "(sty|lut|mar|kwi|maj|cze|lip|sie|wrz|paź|paz|lis|gru|STY|LUT|MAR|KWI|MAJ|CZE|LIP|SIE|WRZ|PAŹ|PAZ|LIS|GRU|Sty|Lut|Mar|Kwi|Maj|Cze|Lip|Sie|Wrz|Paź|Paz|Lis|Gru)[^0-9]+([0-9]{1,2}|[0-9]{4})[^0-9]*"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateDayMonthnamePtType",
                 "baseType": "xs:string",
                 "patterns": [
                   "[0-9]{1,2}[^0-9]+(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez|JAN|FEV|MAR|ABR|MAI|JUN|JUL|AGO|SET|OUT|NOV|DEZ|Jan|Fev|Mar|Abr|Mai|Jun|Jul|Ago|Set|Out|Nov|Dez)[^0-9]{0,6}"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateDayMonthnameYearPtType",
                 "baseType": "xs:string",
                 "patterns": [
                   "[0-9]{1,2}[^0-9]+(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez|JAN|FEV|MAR|ABR|MAI|JUN|JUL|AGO|SET|OUT|NOV|DEZ|Jan|Fev|Mar|Abr|Mai|Jun|Jul|Ago|Set|Out|Nov|Dez)[^0-9]+([0-9]{1,2}|[0-9]{4})"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateMonthnameYearPtType",
                 "baseType": "xs:string",
                 "patterns": [
                   "(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez|JAN|FEV|MAR|ABR|MAI|JUN|JUL|AGO|SET|OUT|NOV|DEZ|Jan|Fev|Mar|Abr|Mai|Jun|Jul|Ago|Set|Out|Nov|Dez)[^0-9]+([0-9]{1,2}|[0-9]{4})"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateDayMonthromanType",
                 "baseType": "xs:string",
                 "patterns": [
                   "[0-9]{1,2}[^0-9]+(I|II|III|IV|V|VI|VII|VIII|IX|X|XI|XII)"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateDayMonthromanYearType",
                 "baseType": "xs:string",
                 "patterns": [
                   "[0-9]{1,2}[^0-9]+(I|II|III|IV|V|VI|VII|VIII|IX|X|XI|XII)[^0-9]+([0-9]{1,2}|[0-9]{4})"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateMonthromanYearType",
                 "baseType": "xs:string",
                 "patterns": [
                   "(I|II|III|IV|V|VI|VII|VIII|IX|X|XI|XII)[^0-9]+([0-9]{1,2}|[0-9]{4})"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateDayMonthnameRoType",
                 "baseType": "xs:string",
                 "patterns": [
                   "[0-9]{1,2}[^0-9]+(ian|feb|mar|apr|mai|iun|iul|aug|sep|oct|noi|nov|dec|IAN|FEB|MAR|APR|MAI|IUN|IUL|AUG|SEP|OCT|NOI|NOV|DEC|Ian|Feb|Mar|Apr|Mai|Iun|Iul|Aug|Sep|Oct|Noi|Nov|Dec)[^0-9]{0,7}"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateDayMonthnameYearRoType",
                 "baseType": "xs:string",
                 "patterns": [
                   "[0-9]{1,2}[^0-9]+(ian|feb|mar|apr|mai|iun|iul|aug|sep|oct|noi|nov|dec|IAN|FEB|MAR|APR|MAI|IUN|IUL|AUG|SEP|OCT|NOI|NOV|DEC|Ian|Feb|Mar|Apr|Mai|Iun|Iul|Aug|Sep|Oct|Noi|Nov|Dec)[^0-9]+([0-9]{1,2}|[0-9]{4})"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateMonthnameYearRoType",
                 "baseType": "xs:string",
                 "patterns": [
                   "(ian|feb|mar|apr|mai|iun|iul|aug|sep|oct|noi|nov|dec|IAN|FEB|MAR|APR|MAI|IUN|IUL|AUG|SEP|OCT|NOI|NOV|DEC|Ian|Feb|Mar|Apr|Mai|Iun|Iul|Aug|Sep|Oct|Noi|Nov|Dec)[^0-9]+([0-9]{1,2}|[0-9]{4})"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateDayMonthnameSkType",
                 "baseType": "xs:string",
                 "patterns": [
                   "[0-9]{1,2}[^0-9]+(jan|feb|mar|apr|máj|maj|jún|jun|júl|jul|aug|sep|okt|nov|dec|JAN|FEB|MAR|APR|MÁJ|MAJ|JÚN|JUN|JÚL|JUL|AUG|SEP|OKT|NOV|DEC|Jan|Feb|Mar|Apr|Máj|Maj|Jún|Jun|Júl|Jul|Aug|Sep|Okt|Nov|Dec)[^0-9]{0,6}"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateDayMonthnameYearSkType",
                 "baseType": "xs:string",
                 "patterns": [
                   "[0-9]{1,2}[^0-9]+(jan|feb|mar|apr|máj|maj|jún|jun|júl|jul|aug|sep|okt|nov|dec|JAN|FEB|MAR|APR|MÁJ|MAJ|JÚN|JUN|JÚL|JUL|AUG|SEP|OKT|NOV|DEC|Jan|Feb|Mar|Apr|Máj|Maj|Jún|Jun|Júl|Jul|Aug|Sep|Okt|Nov|Dec)[^0-9]+([0-9]{1,2}|[0-9]{4})"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateMonthnameYearSkType",
                 "baseType": "xs:string",
                 "patterns": [
                   "(jan|feb|mar|apr|máj|maj|jún|jun|júl|jul|aug|sep|okt|nov|dec|JAN|FEB|MAR|APR|MÁJ|MAJ|JÚN|JUN|JÚL|JUL|AUG|SEP|OKT|NOV|DEC|Jan|Feb|Mar|Apr|Máj|Maj|Jún|Jun|Júl|Jul|Aug|Sep|Okt|Nov|Dec)[^0-9]+([0-9]{1,2}|[0-9]{4})"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateDayMonthnameSlType",
                 "baseType": "xs:string",
                 "patterns": [
                   "[0-9]{1,2}[^0-9]+(jan|feb|mar|apr|maj|jun|jul|avg|sep|okt|nov|dec|JAN|FEB|MAR|APR|MAJ|JUN|JUL|AVG|SEP|OKT|NOV|DEC|Jan|Feb|Mar|Apr|Maj|Jun|Jul|Avg|Sep|Okt|Nov|Dec)[^0-9]{0,6}"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateDayMonthnameYearSlType",
                 "baseType": "xs:string",
                 "patterns": [
                   "[0-9]{1,2}[^0-9]+(jan|feb|mar|apr|maj|jun|jul|avg|sep|okt|nov|dec|JAN|FEB|MAR|APR|MAJ|JUN|JUL|AVG|SEP|OKT|NOV|DEC|Jan|Feb|Mar|Apr|Maj|Jun|Jul|Avg|Sep|Okt|Nov|Dec)[^0-9]+([0-9]{1,2}|[0-9]{4})"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateMonthnameYearSlType",
                 "baseType": "xs:string",
                 "patterns": [
                   "(jan|feb|mar|apr|maj|jun|jul|avg|sep|okt|nov|dec|JAN|FEB|MAR|APR|MAJ|JUN|JUL|AVG|SEP|OKT|NOV|DEC|Jan|Feb|Mar|Apr|Maj|Jun|Jul|Avg|Sep|Okt|Nov|Dec)[^0-9]+([0-9]{1,2}|[0-9]{4})"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateDayMonthnameDaSvType",
                 "baseType": "xs:string",
                 "patterns": [
                   "[0-9]{1,2}[^0-9]+(jan|feb|mar|apr|maj|jun|jul|aug|sep|okt|nov|dec|JAN|FEB|MAR|APR|MAJ|JUN|JUL|AUG|SEP|OKT|NOV|DEC|Jan|Feb|Mar|Apr|Maj|Jun|Jul|Aug|Sep|Okt|Nov|Dec)[^0-9]{0,6}"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateDayMonthnameYearDaSvType",
                 "baseType": "xs:string",
                 "patterns": [
                   "[0-9]{1,2}[^0-9]+(jan|feb|mar|apr|maj|jun|jul|aug|sep|okt|nov|dec|JAN|FEB|MAR|APR|MAJ|JUN|JUL|AUG|SEP|OKT|NOV|DEC|Jan|Feb|Mar|Apr|Maj|Jun|Jul|Aug|Sep|Okt|Nov|Dec)[^0-9]+([0-9]{1,2}|[0-9]{4})"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateMonthnameYearDaSvType",
                 "baseType": "xs:string",
                 "patterns": [
                   "(jan|feb|mar|apr|maj|jun|jul|aug|sep|okt|nov|dec|JAN|FEB|MAR|APR|MAJ|JUN|JUL|AUG|SEP|OKT|NOV|DEC|Jan|Feb|Mar|Apr|Maj|Jun|Jul|Aug|Sep|Okt|Nov|Dec)[^0-9]+([0-9]{1,2}|[0-9]{4})"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateDayMonthnameEnType",
                 "baseType": "xs:string",
                 "patterns": [
                   "[0-9]{1,2}[^0-9]+(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC|JANUARY|FEBRUARY|MARCH|APRIL|MAY|JUNE|JULY|AUGUST|SEPTEMBER|OCTOBER|NOVEMBER|DECEMBER)"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateDayMonthnameYearEnType",
                 "baseType": "xs:string",
                 "patterns": [
                   "[0-9]{1,2}[^0-9]+(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC|JANUARY|FEBRUARY|MARCH|APRIL|MAY|JUNE|JULY|AUGUST|SEPTEMBER|OCTOBER|NOVEMBER|DECEMBER)[^0-9]+([0-9]{1,2}|[0-9]{4})"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateMonthnameDayEnType",
                 "baseType": "xs:string",
                 "patterns": [
                   "(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC|JANUARY|FEBRUARY|MARCH|APRIL|MAY|JUNE|JULY|AUGUST|SEPTEMBER|OCTOBER|NOVEMBER|DECEMBER)[^0-9]+[0-9]{1,2}[a-zA-Z]{0,2}"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateMonthnameDayYearEnType",
                 "baseType": "xs:string",
                 "patterns": [
                   "(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC|JANUARY|FEBRUARY|MARCH|APRIL|MAY|JUNE|JULY|AUGUST|SEPTEMBER|OCTOBER|NOVEMBER|DECEMBER)[^0-9]+[0-9]{1,2}[^0-9]+([0-9]{1,2}|[0-9]{4})"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateMonthnameYearEnType",
                 "baseType": "xs:string",
                 "patterns": [
                   "(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC|JANUARY|FEBRUARY|MARCH|APRIL|MAY|JUNE|JULY|AUGUST|SEPTEMBER|OCTOBER|NOVEMBER|DECEMBER)[^0-9]+([0-9]{1,2}|[0-9]{4})"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateYearMonthnameEnType",
                 "baseType": "xs:string",
                 "patterns": [
                   "([0-9]{1,2}|[0-9]{4})[^0-9]+(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC|JANUARY|FEBRUARY|MARCH|APRIL|MAY|JUNE|JULY|AUGUST|SEPTEMBER|OCTOBER|NOVEMBER|DECEMBER)"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateJpnEraYearMonthType",
                 "baseType": "xs:string",
                 "patterns": [
                   "(明治|明|大正|大|昭和|昭|平成|平|令和|令)[\\s ]*([0-9０-９]{1,2}|元)[\\s ]*(年)[\\s ]*([0-9０-９]{1,2})[\\s ]*(月)"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateJpnEraYearMonthDayType",
                 "baseType": "xs:string",
                 "patterns": [
                   "(明治|明|大正|大|昭和|昭|平成|平|令和|令)[\\s ]*([0-9０-９]{1,2}|元)[\\s ]*(年)[\\s ]*([0-9０-９]{1,2})[\\s ]*(月)[\\s ]*([0-9０-９]{1,2})[\\s ]*(日)"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateDayMonthType",
                 "baseType": "xs:string",
                 "patterns": [
                   "[0-9]{1,2}[^0-9]+[0-9]{1,2}"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateDayMonthYearType",
                 "baseType": "xs:string",
                 "patterns": [
                   "[0-9०-९]{1,2}[^0-9०-९]+[0-9०-९]{1,2}[^0-9०-९]+([0-9०-९]{1,2}|[0-9०-९]{4})"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateMonthDayType",
                 "baseType": "xs:string",
                 "patterns": [
                   "[0-9]{1,2}[^0-9]+[0-9]{1,2}"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateMonthDayYearType",
                 "baseType": "xs:string",
                 "patterns": [
                   "[0-9]{1,2}[^0-9]+[0-9]{1,2}[^0-9]+([0-9]{1,2}|[0-9]{4})"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateMonthYearType",
                 "baseType": "xs:string",
                 "patterns": [
                   "[0-9०-९]{1,2}[^0-9०-९]+([0-9०-९]{1,2}|[0-9०-९]{4})"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateYearMonthDayType",
                 "baseType": "xs:string",
                 "patterns": [
                   "([0-9０-९]{1,2}|[0-9０-९]{4})[^0-9०-९]+[0-9०-९]{1,2}[^0-9०-९]+[0-9०-९]{1,2}[^0-9०-९]*"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateYearMonthType",
                 "baseType": "xs:string",
                 "patterns": [
                   "([0-9०-९]{1,2}|[0-9०-९]{4})[^0-9०-९]+[0-9०-९]{1,2}[^0-9०-९]*"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateIndDayMonthnameYearHiType",
                 "baseType": "xs:string",
                 "patterns": [
                   "([0-9]{1,2}|[०-९]{1,2})[^0-9०-९]+((C\\S*ait|चैत्र)|(Vai|वैशाख|बैसाख)|(Jy|ज्येष्ठ)|(dha|ḍha|आषाढ|आषाढ़)|(vana|Śrāvaṇa|श्रावण|सावन)|(Bh\\S+dra|Proṣṭhapada|भाद्रपद|भादो)|(in|आश्विन)|(K\\S+rti|कार्तिक)|(M\\S+rga|Agra|मार्गशीर्ष|अगहन)|(Pau|पौष)|(M\\S+gh|माघ)|(Ph\\S+lg|फाल्गुन))[^0-9०-९]+([0-9]{2}|[0-9]{4}|[०-९]{2}|[०-९]{4})"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateDayMonthnameYearHiType",
                 "baseType": "xs:string",
                 "patterns": [
                   "([0-9]{1,2}|[०-९]{1,2})[^0-9०-९]+(जनवरी|फरवरी|मार्च|अप्रैल|मई|जून|जुलाई|अगस्त|सितंबर|अक्टूबर|नवंबर|दिसंबर)[^0-9०-९]+([0-9]{2}|[0-9]{4}|[०-९]{2}|[०-९]{4})"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:dateMonthnameYearHiType",
                 "baseType": "xs:string",
                 "patterns": [
                   "(जनवरी|फरवरी|मार्च|अप्रैल|मई|जून|जुलाई|अगस्त|सितंबर|अक्टूबर|नवंबर|दिसंबर)[^0-9०-९]+([0-9]{2}|[0-9]{4}|[०-९]{2}|[०-९]{4})"
-                ],
-                "whiteSpace": "collapse"
+                ]
               },
               {
                 "name": "xbrltt:fixedEmptyType",
                 "baseType": "xs:string",
-                "whiteSpace": "collapse",
                 "length": 0
                 
               },
               {
                 "name": "xbrltt:fixedFalseType",
                 "baseType": "xs:boolean",
-                "whiteSpace": "collapse",
                 "patterns": ["false"]
                 
               },
               {
                 "name": "xbrltt:fixedTrueType",
                 "baseType": "xs:boolean",
-                "whiteSpace": "collapse",
                 "patterns": ["true"]
                 
               },
@@ -752,46 +660,39 @@
               {
                 "name": "xbrltt:nonNegativeAposType",
                 "baseType": "xs:string",
-                "whiteSpace": "collapse",
                 "patterns": ["[\\.'`´’′  0-9]*(,[  0-9]+)?"]
               },
               {
                 "name": "xbrltt:numCommaDecimalType",
                 "baseType": "xs:string",
-                "whiteSpace": "collapse",
                 "patterns": ["[\\.  0-9]*(,[  0-9]+)?"]
               },
               {
                 "name": "xbrltt:numCommaDecimalAposType",
                 "baseType": "xs:string",
-                "whiteSpace": "collapse",
                 "patterns": ["[\\.'`´’′  0-9]*(,[  0-9]+)?"]
               },
               {
                 "name": "xbrltt:numDotDecimalType",
                 "baseType": "xs:string",
-                "whiteSpace": "collapse",
                 "patterns":[ "[,  0-9]*(\\.[  0-9]+)?"]
                 
               },
               {
                 "name": "xbrltt:numDotDecimalAposType",
                 "baseType": "xs:string",
-                "whiteSpace": "collapse",
                 "patterns": ["[,'`´’′  0-9]*(\\.[  0-9]+)?"]
                 
               },
               {
                 "name": "xbrltt:numUnitDecimalType",
                 "baseType": "xs:string",
-                "whiteSpace": "collapse",
                 "patterns": ["([0-9０-９\\.,，]+)([^0-9０-９\\.,，][^0-9０-９]*)([0-9０-９]{1,2})([^0-9０-９]*)"]
                 
               },
               {
                 "name": "xbrltt:numUnitDecimalAposType",
                 "baseType": "xs:string",
-                "whiteSpace": "collapse",
                 "patterns": ["([0-9０-９\\.,，'`´’′＇]+)([^0-9０-９\\.,，'`´’′＇][^0-9０-９]*)([0-9０-９]{1,2})([^0-9０-９]*)"]
                 
               }

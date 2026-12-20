@@ -1,0 +1,517 @@
+{
+    "$schema": "../schemas/tavi-schema.json",
+     "documentInfo": {
+        "documentType": "https://xbrl.org/2026/module",
+        "namespaces": {
+            "xbrl": "https://xbrl.org/2026",
+            "xbrlq": "https://xbrl.org/2026/quantity",
+            "xs": "http://www.w3.org/2001/XMLSchema",
+            "utr": "https://xbrl.org/2026/utr"
+        },
+        "documentNamespacePrefix":"utr"
+    },
+    "xbrlModel": {
+        "frameworkName": "Core",
+        "name": "utr:units",
+        "version": "2025",
+        "importedTaxonomies": [
+            {
+                "xbrlModelName": "xbrlq:quantityTypes"
+            },
+            {
+                "xbrlModelName": "xbrl:base"
+            }
+            ],
+        "units": [
+            {
+                "quantity": "xbrlq:area",
+                "name": "utr:acre"
+            },
+            {
+                "quantity": "xbrlq:area",
+                "name": "utr:sqft"
+            },
+            {
+                "quantity": "xbrlq:area",
+                "name": "utr:sqmi"
+            },
+            {
+                "quantity": "xbrlq:area",
+                "name": "utr:sqyd"
+            },
+            {
+                "quantity": "xbrlq:energy",
+                "name": "utr:Boe"
+            },
+            {
+                "quantity": "xbrlq:energy",
+                "name": "utr:Btu"
+            },
+            {
+                "quantity": "xbrlq:energy",
+                "name": "utr:ft_lb"
+            },
+            {
+                "quantity": "xbrlq:energy",
+                "name": "utr:MBoe"
+            },
+            {
+                "quantity": "xbrlq:energy",
+                "name": "utr:Mcfe"
+            },
+            {
+                "quantity": "xbrlq:energy",
+                "name": "utr:MMBoe"
+            },
+            {
+                "quantity": "xbrlq:energy",
+                "name": "utr:MMBTU"
+            },
+            {
+                "quantity": "xbrlq:length",
+                "name": "utr:ft"
+            },
+            {
+                "quantity": "xbrlq:length",
+                "name": "utr:in"
+            },
+            {
+                "quantity": "xbrlq:length",
+                "name": "utr:mi"
+            },
+            {
+                "quantity": "xbrlq:length",
+                "name": "utr:nmi"
+            },
+            {
+                "quantity": "xbrlq:length",
+                "name": "utr:yd"
+            },
+            {
+                "quantity": "xbrlq:mass",
+                "name": "utr:lb"
+            },
+            {
+                "quantity": "xbrlq:mass",
+                "name": "utr:oz"
+            },
+            {
+                "quantity": "xbrlq:mass",
+                "name": "utr:ozt"
+            },
+            {
+                "quantity": "xbrlq:mass",
+                "name": "utr:T"
+            },
+            {
+                "quantity": "xbrlq:power",
+                "name": "utr:hp"
+            },
+            {
+                "quantity": "xbrlq:volume",
+                "name": "utr:bbl"
+            },
+            {
+                "quantity": "xbrlq:volume",
+                "name": "utr:ft3",
+                "compositeUnitRepresentation": [
+                "utr:ft*utr:ft*utr:ft",
+                "utr:ft*utr:sqft"
+                ]
+            },
+            {
+                "quantity": "xbrlq:volume",
+                "name": "utr:gal"
+            },
+            {
+                "quantity": "xbrlq:volume",
+                "name": "utr:MBbls"
+            },
+            {
+                "quantity": "xbrlq:volume",
+                "name": "utr:Mcf"
+            },
+            {
+                "quantity": "xbrlq:volume",
+                "name": "utr:MMBbls"
+            },
+            {
+                "quantity": "xbrlq:volume",
+                "name": "utr:MMcf"
+            },
+            {
+                "quantity": "xbrlq:energy",
+                "name": "utr:Cal"
+            },
+            {
+                "quantity": "xbrlq:mass",
+                "name": "utr:t"
+            },
+            {
+                "quantity": "xbrlq:memory",
+                "name": "utr:B"
+            },
+            {
+                "quantity": "xbrlq:memory",
+                "name": "utr:GB"
+            },
+            {
+                "quantity": "xbrlq:memory",
+                "name": "utr:kB"
+            },
+            {
+                "quantity": "xbrlq:memory",
+                "name": "utr:MB"
+            },
+            {
+                "quantity": "xbrlq:memory",
+                "name": "utr:TB"
+            },
+            {
+                "quantity": "xbrlq:area",
+                "name": "utr:ha"
+            },
+            {
+                "quantity": "xbrlq:area",
+                "name": "utr:sqkm"
+            },
+            {
+                "quantity": "xbrlq:area",
+                "name": "utr:sqm"
+            },
+            {
+                "quantity": "xbrlq:electricCurrent",
+                "name": "utr:A"
+            },
+            {
+                "quantity": "xbrlq:energy",
+                "name": "utr:J"
+            },
+            {
+                "quantity": "xbrlq:energy",
+                "name": "utr:kJ"
+            },
+            {
+                "quantity": "xbrlq:energy",
+                "name": "utr:kWh"
+            },
+            {
+                "quantity": "xbrlq:energy",
+                "name": "utr:mJ"
+            },
+            {
+                "quantity": "xbrlq:energy",
+                "name": "utr:MWh"
+            },
+            {
+                "quantity": "xbrlq:voltage",
+                "name": "utr:V"
+            },
+            {
+                "quantity": "xbrlq:frequency",
+                "name": "utr:Hz"
+            },
+            {
+                "quantity": "xbrlq:length",
+                "name": "utr:cm"
+            },
+            {
+                "quantity": "xbrlq:length",
+                "name": "utr:dm"
+            },
+            {
+                "quantity": "xbrlq:length",
+                "name": "utr:km"
+            },
+            {
+                "quantity": "xbrlq:length",
+                "name": "utr:m"
+            },
+            {
+                "quantity": "xbrlq:length",
+                "name": "utr:mm"
+            },
+            {
+                "quantity": "xbrlq:mass",
+                "name": "utr:g"
+            },
+            {
+                "quantity": "xbrlq:mass",
+                "name": "utr:kg"
+            },
+            {
+                "quantity": "xbrlq:power",
+                "name": "utr:GW"
+            },
+            {
+                "quantity": "xbrlq:power",
+                "name": "utr:kW"
+            },
+            {
+                "quantity": "xbrlq:power",
+                "name": "utr:MW"
+            },
+            {
+                "quantity": "xbrlq:power",
+                "name": "utr:TW"
+            },
+            {
+                "quantity": "xbrlq:power",
+                "name": "utr:W"
+            },
+            {
+                "quantity": "xbrlq:voltage",
+                "name": "utr:kV"
+            },
+            {
+                "quantity": "xbrlq:volume",
+                "name": "utr:l"
+            },
+            {
+                "quantity": "xbrlq:volume",
+                "name": "utr:m3"
+            },
+            {
+                "quantity": "xbrlq:volume",
+                "name": "utr:bu"
+            },
+            {
+                "quantity": "xbrlq:volume",
+                "name": "utr:aft"
+            },
+            {
+                "quantity": "xbrlq:time",
+                "name": "utr:yr"
+            },
+            {
+                "quantity": "xbrlq:time",
+                "name": "utr:mo"
+            },
+            {
+                "quantity": "xbrlq:time",
+                "name": "utr:d"
+            },
+            {
+                "quantity": "xbrlq:time",
+                "name": "utr:h"
+            },
+            {
+                "quantity": "xbrlq:time",
+                "name": "utr:min"
+            },
+            {
+                "quantity": "xbrlq:time",
+                "name": "utr:s"
+            },
+            {
+                "quantity": "xbrlq:voltage",
+                "name": "utr:MV"
+            },
+            {
+                "quantity": "xbrlq:voltage",
+                "name": "utr:GV"
+            },
+            {
+                "quantity": "xbrlq:volume",
+                "name": "utr:Bcf"
+            },
+            {
+                "quantity": "xbrlq:volume",
+                "name": "utr:Tcf"
+            },
+            {
+                "quantity": "xbrlq:energy",
+                "name": "utr:GWh"
+            },
+            {
+                "quantity": "xbrlq:energy",
+                "name": "utr:TWh"
+            },
+            {
+                "quantity": "xbrlq:time",
+                "name": "utr:qtr"
+            },
+            {
+                "quantity": "xbrlq:time",
+                "name": "utr:wk"
+            },
+            {
+                "quantity": "xbrlq:energy",
+                "name": "utr:MMcfe"
+            },
+            {
+                "quantity": "xbrlq:energy",
+                "name": "utr:Bcfe"
+            },
+            {
+                "quantity": "xbrlq:energy",
+                "name": "utr:Tcfe"
+            },
+            {
+                "quantity": "xbrlq:mass",
+                "name": "utr:kT"
+            },
+            {
+                "quantity": "xbrlq:mass",
+                "name": "utr:MT"
+            },
+            {
+                "quantity": "xbrlq:mass",
+                "name": "utr:GT"
+            },
+            {
+                "quantity": "xbrlq:mass",
+                "name": "utr:kt"
+            },
+            {
+                "quantity": "xbrlq:mass",
+                "name": "utr:Mt"
+            },
+            {
+                "quantity": "xbrlq:mass",
+                "name": "utr:Gt"
+            },
+            {
+                "quantity": "xbrlq:energy",
+                "name": "utr:MWM"
+            },
+            {
+                "quantity": "xbrlq:energy",
+                "name": "utr:GWM"
+            },
+            {
+                "quantity": "xbrlq:temperature",
+                "name": "utr:Celsius"
+            },
+            {
+                "quantity": "xbrlq:temperature",
+                "name": "utr:K"
+            },
+            {
+                "quantity": "xbrlq:temperature",
+                "name": "utr:F"
+            },
+            {
+                "quantity": "xbrlq:pressure",
+                "name": "utr:Pa"
+            },
+            {
+                "quantity": "xbrlq:pressure",
+                "name": "utr:Bar"
+            },
+            {
+                "quantity": "xbrlq:pressure",
+                "name": "utr:psi"
+            },
+            {
+                "quantity": "xbrlq:pressure",
+                "name": "utr:atm"
+            },
+            {
+                "quantity": "xbrlq:force",
+                "name": "utr:N"
+            },
+            {
+                "quantity": "xbrlq:power",
+                "name": "utr:var"
+            },
+            {
+                "quantity": "xbrlq:power",
+                "name": "utr:VA"
+            },
+            {
+                "quantity": "xbrlq:energy",
+                "name": "utr:Wh"
+            },
+            {
+                "quantity": "xbrlq:energy",
+                "name": "utr:VAh"
+            },
+            {
+                "quantity": "xbrlq:electricCharge",
+                "name": "utr:Ah"
+            },
+            {
+                "quantity": "xbrlq:electricCharge",
+                "name": "utr:C"
+            },
+            {
+                "quantity": "xbrlq:planeAngle",
+                "name": "utr:Degree"
+            },
+            {
+                "quantity": "xbrlq:planeAngle",
+                "name": "utr:rad"
+            },
+            {
+                "quantity": "xbrlq:energy",
+                "name": "utr:dth"
+            },
+            {
+                "quantity": "xbrlq:energy",
+                "name": "utr:MWd"
+            },
+            {
+                "quantity": "xbrlq:energy",
+                "name": "utr:GJ"
+            },
+            {
+                "quantity": "xbrlq:energy",
+                "name": "utr:MJ"
+            },
+            {
+                "quantity": "xbrlq:energy",
+                "name": "utr:TJ"
+            },
+            {
+                "quantity": "xbrlq:memory",
+                "name": "utr:PB"
+            },
+            {
+                "quantity": "xbrlq:power",
+                "name": "utr:Mvar"
+            },
+            {
+                "quantity": "xbrlq:power",
+                "name": "utr:MVA"
+            },
+            {
+                "quantity": "xbrlq:ghgEmissions",
+                "name": "utr:tCO2e"
+            },
+            {
+                "quantity": "xbrlq:ghgEmissions",
+                "name": "utr:ktCO2e"
+            },
+            {
+                "quantity": "xbrlq:ghgEmissions",
+                "name": "utr:MtCO2e"
+            },
+            {
+                "quantity": "xbrlq:ghgEmissions",
+                "name": "utr:GtCO2e"
+            }
+        ],
+        "propertyTypes": [
+            {
+                "name": "utr:dateUnitCreated",
+                "dataType": "xs:date",
+                "definitional": false,
+                "allowedObjects": [
+                    "xbrl:referenceObject"
+                ]
+            }
+        ],
+        "referenceTypes": [
+            {
+                "name": "utr:unitCreationDate",
+                "allowedObjects": [
+                    "xbrl:unitObject"
+                ],
+                "requiredProperties": [
+                    "utr:dateUnitCreated"
+                ]
+            }
+        ]
+    }
+}

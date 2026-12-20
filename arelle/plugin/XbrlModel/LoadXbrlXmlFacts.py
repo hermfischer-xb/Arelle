@@ -3,7 +3,7 @@ See COPYRIGHT.md for copyright information.
 
 xBRL-XML built-in fact map.
 
-Implements the ``xbrl:xBRL-XML`` built-in fact map defined in the OIM Taxonomy
+Implements the ``xbrlfs:xBRL-XML`` built-in fact map defined in the OIM Taxonomy
 specification ("xBRL-XML fact map" section). It maps the fact and footnote
 elements of an XBRL 2.1 XML instance document into ``XbrlFact`` / ``XbrlFootnote``
 model objects.

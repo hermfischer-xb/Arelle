@@ -11,9 +11,11 @@ from arelle.XbrlConst import xsd
 # the specification's own template -- so that recognition and acceptance are
 # separate decisions: a document with an unknown date is recognised here and then
 # reported against the namespace policy, rather than as an unknown document type.
-oimTaxonomyDocTypePattern = re.compile(r"\s*\{.*\"documentType\"\s*:\s*\"https://xbrl.org/[^\"]+?/(?:module|compiled|archive|labelBundle|referenceBundle)\"", flags=re.DOTALL)
-# Bundle doctypes: a labelBundle contains only label objects, a referenceBundle only reference objects
-# (oim-taxonomy §bundle module constraints). "bundle" was renamed to "labelBundle" (2026-07-17).
+oimTaxonomyDocTypePattern = re.compile(r"\s*\{.*\"documentType\"\s*:\s*\"https://xbrl.org/[^\"]+?/(?:module|compiled|archive|resourceBundle)\"", flags=re.DOTALL)
+# The resource bundle doctype (tavi-01 "resource bundle module") replaced labelBundle and referenceBundle:
+# one bundle holds label objects, reference objects or both. "compiled" is not a specification document
+# type: it is this processor's serialisation of a resolved model (SaveModel, the ixbrl-viewer), kept until
+# a specification defines one (see "derived content").
 # ---------------------------------------------------------------------------
 # Dated specification namespaces
 #
@@ -72,11 +74,10 @@ recognisedStatusDates = {
 # that an unrelated xbrl.org URI is never rewritten by accident.
 datedNamespacePaths = frozenset((
     "",                                     # the xbrl namespace itself
-    "/report", "/model", "/ref", "/utr", "/transform-types",
+    "/report", "/quantity", "/accounting", "/ref", "/utr", "/transform-types", "/factSource",
     "/oimtaxonomy/error", "/oimtaxonomy/calculation/error",
-    "/oimtaxonomy/documentation", "/accounting",
     # documentType values share the stem and fold by the same rule
-    "/module", "/compiled", "/archive", "/labelBundle", "/referenceBundle",
+    "/module", "/compiled", "/archive", "/resourceBundle",
 ))
 
 # Which standings a policy accepts as input.
@@ -90,14 +91,9 @@ namespacePolicies = {
 defaultNamespacePolicy = "development"
 
 # Irregular aliases: a namespace whose canonical form does not follow the dated
-# stem, so the fold cannot derive it. The accounting domain is here because
-# tavi.md writes it dated -- https://xbrl.org/<date>/accounting -- while the
-# shipped xbrla.json declares it undated as http://xbrl.org/accounting. Both
-# spellings are accepted, and mapped to the resource's, until the two are
-# reconciled; then this entry goes away.
-irregularNamespaceAliases = {
-    "/accounting": "http://xbrl.org/accounting",
-}
+# stem, so the fold cannot derive it. None at present (the accounting namespace,
+# once undated, is dated in the split specification's xbrla:accounting module).
+irregularNamespaceAliases = {}
 
 _datedNamespaceStem = "https://xbrl.org/"
 # Longest path first, so that "/oimtaxonomy/calculation/error" is preferred over
@@ -183,80 +179,112 @@ def isOimTaxonomyDocType(documentType, policy=None):
     return normalized in oimTaxonomyDocTypes
 
 
-oimLabelBundleDocType = f"https://xbrl.org/{statusDate}/labelBundle"
-oimReferenceBundleDocType = f"https://xbrl.org/{statusDate}/referenceBundle"
-oimBundleDocTypes = (oimLabelBundleDocType, oimReferenceBundleDocType)
+oimResourceBundleDocType = f"https://xbrl.org/{statusDate}/resourceBundle"
+oimBundleDocTypes = (oimResourceBundleDocType,)
+oimCompiledDocType = f"https://xbrl.org/{statusDate}/compiled" # processor extension, see above
 oimTaxonomyDocTypes = (
         f"https://xbrl.org/{statusDate}/module",
-        f"https://xbrl.org/{statusDate}/compiled",
+        oimCompiledDocType,
         f"https://xbrl.org/{statusDate}/archive",
-        oimLabelBundleDocType,
-        oimReferenceBundleDocType,
+        oimResourceBundleDocType,
     )
 
 xbrl = f"https://xbrl.org/{statusDate}"
-# The accounting domain namespace is deliberately undated: it is a domain model
-# rather than a specification, so it does not move with the specification's
-# status date. tavi.md documents it as dated; the two should reconcile.
-xbrla = "http://xbrl.org/accounting"
+xbrla = f"https://xbrl.org/{statusDate}/accounting"
 xbrlr = f"https://xbrl.org/{statusDate}/report"
+xbrlq = f"https://xbrl.org/{statusDate}/quantity"
+xbrlfs = f"https://xbrl.org/{statusDate}/factSource"
 # Provisional terms implemented ahead of the specification (see resources/xbrlx.json).
 # Deliberately not an xbrl.org URI: these are not sanctioned by the standards body,
 # and naming them under one would misrepresent their status.
 xbrlx = "https://arelle.org/2026/oim-taxonomy/experimental"
 
+# The reserved prefixes (tavi-01 "Namespaces and namespace prefixes"), plus xbrlx.
 reservedPrefixNamespaces = {
     "xbrl": xbrl,
-    "xbrla": xbrla,
     "xbrlr": xbrlr,
-    "xbrli-2003": "https://xbrl.org/2003/instance",
-    "xs": "https://www.w3.org/2001/XMLSchema",
-    "enum2": "https://xbrl.org/2020/extensible-enumerations-2.0",
+    "xbrlq": xbrlq,
+    "xbrla": xbrla,
+    "xbrli-2003": "http://www.xbrl.org/2003/instance",
+    "xs": xsd,
+    "enum2": "http://xbrl.org/2020/extensible-enumerations-2.0",
     "oimce": "https://xbrl.org/2021/oim-common/error",
     "oime": "http://www.xbrl.org/2021/oim/error",
     "oimte": f"https://xbrl.org/{statusDate}/oimtaxonomy/error",
+    "oimtce": f"https://xbrl.org/{statusDate}/oimtaxonomy/calculation/error",
     "iso4217": "http://www.xbrl.org/2003/iso4217",
     "lei": "http://standards.iso.org/iso/17442",
     "utr": f"https://xbrl.org/{statusDate}/utr",
     "ref": f"https://xbrl.org/{statusDate}/ref",
     "xbrltt": f"https://xbrl.org/{statusDate}/transform-types",
+    "xbrlfs": xbrlfs,
     "xbrlx": xbrlx
     }
 
-builtInPrefixTaxonomies = { # these are in resources subdirectory
-    "xbrl": "core.json",
-    "xbrla": "xbrla.json",
-    "xbrlm": "xbrlModel.json",
-    "xbrlr": "types.json",
-    "xbrli-2003": "https://xbrl.org/2003/instance",
-    "xs": "xs-types.json",
-    "enum2": "https://xbrl.org/2020/extensible-enumerations-2.0",
-    "oimce": "oimce.json",
-    "oime": "oime.json",
-    "oimte": "oimte.json",
-    "iso4217": "iso4217.json",
-    "lei": "http://standards.iso.org/iso/17442",
-    "utr": "utr.json",
-    "ref": "ref.json",
-    "xbrltt": "transform-types.json",
-    # The SEC transformation registry, shipped alongside the standard one. Not an XBRL
-    # International spec taxonomy, but a legacy US report names its transforms in this namespace
-    # and a processor that cannot resolve them reports every such fact twice -- once for the
-    # unresolvable transformation QName and once for the untransformed text failing its datatype.
-    "ixt-sec": "sec-transform-types.json",
-    "xbrlx": "xbrlx.json"
+# Modules this processor provides, by expanded module name -> file under resources/.
+#
+# Core modules (tavi-01 "Core modules") are imported by expanded name and MUST NOT appear in an
+# import mapping. xs:XMLSchemaTypes is imported by xbrlr:dataTypes; it is listed so that the core
+# modules' own imports resolve.
+coreModuleFiles = {
+    qname(xbrl, "xbrl:base"): "core-modules/base.json",
+    qname(xbrlr, "xbrlr:dataTypes"): "core-modules/types.json",
+    qname(xbrlq, "xbrlq:quantityTypes"): "core-modules/quantity.json",
+    qname(f"https://xbrl.org/{statusDate}/ref", "ref:referenceProperties"): "core-modules/ref.json",
+    qname(xbrla, "xbrla:accounting"): "core-modules/xbrla.json",
+    qname(xsd, "xs:XMLSchemaTypes"): "core-modules/xs-types.json",
 }
+# This processor's own modules, also imported by name (not specification modules): the error
+# taxonomies ErrorCatalog reads, the provisional xbrlx terms, and the SEC transformation registry,
+# which a legacy US report names its transforms in -- a processor that cannot resolve them reports
+# every such fact twice, once for the unresolvable transformation and once for the untransformed text.
+processorModuleFiles = {
+    qname("https://xbrl.org/2021/oim-common/error", "oimce:ErrorsTaxonomy"): "oimce.json",
+    qname("http://www.xbrl.org/2021/oim/error", "oime:ErrorsTaxonomy"): "oime.json",
+    qname(f"https://xbrl.org/{statusDate}/oimtaxonomy/error", "oimte:ErrorsTaxonomy"): "oimte.json",
+    qname(f"https://xbrl.org/{statusDate}/oimtaxonomy/calculation/error", "oimtce:ErrorsTaxonomy"): "oimtce.json",
+    qname("https://xbrl.org/CR/2022-10-12/error", "calc11e:ErrorsTaxonomy"): "calc11e.json",
+    qname("http://www.sec.gov/inlineXBRL/transformation/2015-08-31", "ixt-sec:TransformsTaxonomyModule"): "sec-transform-types.json",
+    qname(xbrlx, "xbrlx:experimentalModule"): "xbrlx.json",
+}
+builtInModuleFiles = {**coreModuleFiles, **processorModuleFiles}
+
+# Registry modules (tavi-01 "Registry modules") are imported through an import mapping to the
+# location of the version used; importing one without a mapping is oimte:taxonomyNotFound. No
+# location is published yet, so a mapped URL whose file name is that of a bundled registry module
+# resolves to the bundled copy (registryModuleFileFor). Modules this processor generates (the
+# inline and legacy loaders) map to the bundled files directly.
+registryModuleFiles = {
+    qname(f"https://xbrl.org/{statusDate}/utr", "utr:units"): "registry-modules/utr.json",
+    qname("http://www.xbrl.org/2003/iso4217", "iso4217:currencyUnits"): "registry-modules/iso4217.json",
+    qname(f"https://xbrl.org/{statusDate}/transform-types", "xbrltt:transforms"): "registry-modules/transform-types.json",
+    qname(xbrlfs, "xbrlfs:factSource"): "registry-modules/factSource.json",
+}
+_registryModuleByFileName = {f.rpartition("/")[2]: f for f in registryModuleFiles.values()}
+
+def registryModuleFileFor(moduleQn, url):
+    """The bundled file (relative to resources/) for an import-mapped registry module, or None.
+
+    Used when the mapped URL is for a registry module this processor bundles: the module named
+    must be a registry module and the URL's file name must be that module's file name, so that a
+    mapping to some other document is never silently replaced.
+    """
+    bundled = registryModuleFiles.get(moduleQn)
+    if bundled is None or not url:
+        return None
+    fileName = url.replace("\\", "/").rpartition("/")[2]
+    return bundled if _registryModuleByFileName.get(fileName) == bundled else None
+
+# Every module file shipped, core and registry, for code that reads declarations straight from
+# them (the legacy loader's relationship and label types).
+specModuleFiles = tuple(coreModuleFiles.values()) + tuple(registryModuleFiles.values())
 
 qnStdLabel = qname(xbrl, "xbrl:label")
 
-# The calculation relationship was renamed summation-item -> summation-concept during the working
-# group's review, after the PWD was published. The published PWD taxonomy therefore declares
-# xbrl:summation-item, while tavi.md and the spec taxonomy on the review branch declare
-# xbrl:summation-concept. Both are accepted until the published documents catch up; everything
-# this plugin emits uses the newer name.
-qnXbrlSummationConcept = qname(xbrl, "xbrl:summation-concept")
-qnXbrlSummationItem = qname(xbrl, "xbrl:summation-item")
-qnsXbrlSummationConcept = frozenset((qnXbrlSummationConcept, qnXbrlSummationItem))
+# The calculation relationship type, defined in the xbrla:accounting core module. (The PWD's
+# xbrl:summation-item is not accepted on this branch; the PWD demo branches still read it.)
+qnXbrlSummationConcept = qname(xbrla, "xbrla:summation-concept")
+qnsXbrlSummationConcept = frozenset((qnXbrlSummationConcept,))
 qnXsDate = qname(xsd, "xs:date")
 qnXsDateTime = qname(xsd, "xs:dateTime")
 qnXsDuration = qname(xsd, "xs:duration")
@@ -541,3 +569,36 @@ def cbor2Module():
             "Reading or writing an OIM .cbor document requires the cbor2 package: "
             "pip install cbor2")
     return cbor2
+
+
+def bundledModuleImports(*moduleQns):
+    """(namespaces, importedTaxonomies, importMapping) for a module this processor generates.
+
+    Core and processor modules are imported by name; registry modules get an import mapping to the
+    bundled file (an absolute path, which the loader reads directly). Each QName's prefix is bound
+    in the returned namespaces so the entries resolve in the generated document.
+    """
+    import os
+    resourcesDir = os.path.join(os.path.dirname(__file__), "resources")
+    namespaces, imports, mapping = {}, [], {}
+    for qn in moduleQns:
+        namespaces[qn.prefix] = qn.namespaceURI
+        name = f"{qn.prefix}:{qn.localName}"
+        imports.append({"xbrlModelName": name})
+        if qn in registryModuleFiles:
+            mapping[name] = os.path.join(resourcesDir, registryModuleFiles[qn])
+    return namespaces, imports, mapping
+
+qnBaseModule = qname(xbrl, "xbrl:base")
+qnDataTypesModule = qname(xbrlr, "xbrlr:dataTypes")
+qnQuantityTypesModule = qname(xbrlq, "xbrlq:quantityTypes")
+qnAccountingModule = qname(xbrla, "xbrla:accounting")
+qnUnitsModule = qname(f"https://xbrl.org/{statusDate}/utr", "utr:units")
+qnCurrencyUnitsModule = qname("http://www.xbrl.org/2003/iso4217", "iso4217:currencyUnits")
+qnTransformsModule = qname(f"https://xbrl.org/{statusDate}/transform-types", "xbrltt:transforms")
+qnFactSourceModule = qname(xbrlfs, "xbrlfs:factSource")
+qnSecTransformsModule = qname("http://www.sec.gov/inlineXBRL/transformation/2015-08-31", "ixt-sec:TransformsTaxonomyModule")
+# What a generated report module imports: the core modules a report's concepts and facts use,
+# and the registry modules for its units, transforms and fact maps.
+reportModuleImports = (qnBaseModule, qnDataTypesModule, qnQuantityTypesModule, qnAccountingModule,
+                       qnUnitsModule, qnCurrencyUnitsModule, qnTransformsModule, qnFactSourceModule)

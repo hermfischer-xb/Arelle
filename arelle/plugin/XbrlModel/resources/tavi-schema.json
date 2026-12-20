@@ -13,12 +13,10 @@
                 "documentType": {
                     "type": "string",
                     "enum": [
-                        "https://xbrl.org/2026/labelBundle",
-                        "https://xbrl.org/2026/referenceBundle",
-                        "https://xbrl.org/2026/compiled",
+                        "https://xbrl.org/2026/resourceBundle",
                         "https://xbrl.org/2026/module"
                     ],
-                    "description": "A URI representing the type of model document: compiled, module, labelBundle, or referenceBundle. This is a document-level construct, not part of the XBRL model."
+                    "description": "A URI representing the type of document: module or resourceBundle. This is a document-level construct, not part of the XBRL model."
                 },
                 "namespaces": {
                     "type": "object",
@@ -30,18 +28,18 @@
                 },
                 "documentNamespacePrefix": {
                     "type": "string",
-                    "description": "An NCName identifying the namespace prefix of the document. Required for XBRL modules (documentType 'module') and label bundles. Must not be defined for compiled models."
+                    "description": "An NCName identifying the namespace prefix of the document. All objects defined in the document are in the namespace of this prefix."
                 },
                 "importMapping": {
                     "type": "object",
                     "additionalProperties": {
                         "type": "string"
                     },
-                    "description": "A mapping from XBRL model object QNames to URL locations of the model documents, used for import resolution. Must not be defined for compiled models or built-in models."
+                    "description": "A mapping from XBRL model object QNames to URL locations of the modules, used for import resolution. Not needed for core modules, which are imported by name."
                 },
                 "sourceMappings": {
                     "type": "array",
-                    "description": "Set of fact source mapping objects that map fact source object QNames to their source document URL locations. Required when the model contains value source objects referencing external source files.",
+                    "description": "Set of fact source mapping objects that map fact source object QNames to their source document URL locations. Required when the model contains fact value source or fact value anchor objects referencing external source files.",
                     "items": {
                         "type": "object",
                         "properties": {
@@ -60,17 +58,17 @@
                         ],
                         "additionalProperties": false
                     },
-                    "uniqueItems": true,
-                    "minItems": 1
+                    "uniqueItems": true
                 },
                 "description": {
                     "type": "string",
-                    "description": "A string providing a human-readable description of the XBRL module."
+                    "description": "A string providing a human-readable description of the module."
                 }
             },
             "required": [
                 "documentType",
-                "namespaces"
+                "namespaces",
+                "documentNamespacePrefix"
             ],
             "additionalProperties": false
         },
@@ -90,19 +88,19 @@
                     "type": "string",
                     "description": "The version of the XBRL model."
                 },
-                "modelType": {
-                    "$ref": "#/definitions/modelTypeQName",
-                    "description": "A QName referencing a model type object that defines the allowed object types and properties for this model."
+                "moduleType": {
+                    "$ref": "#/definitions/moduleTypeQName",
+                    "description": "A QName referencing the module type object of this module. The module must meet the constraints of that module type. If absent, the module type is xbrl:module, which places no restrictions."
                 },
                 "duplicateFactsInModel": {
                     "type": "string",
                     "enum": [
-                        "no duplicates",
-                        "complete duplicates",
-                        "consistent duplicates",
-                        "inconsistent duplicates"
+                        "none",
+                        "complete",
+                        "consistent",
+                        "all"
                     ],
-                    "description": "Sets the default duplicate facts validation policy for all cubes in the model. The value of duplicateFactsInCube on a cube takes precedence over this model-level default. If absent, defaults to 'inconsistent duplicates'."
+                    "description": "Sets the default duplicate facts validation policy for all cubes in the model. The value of duplicateFactsInCube on a cube takes precedence over this model-level default. If absent, defaults to 'all'."
                 },
                 "roundingMode": {
                     "type": "string",
@@ -110,7 +108,7 @@
                         "roundToNearest",
                         "truncation"
                     ],
-                    "description": "Rounding mode for the facts of this model; where absent roundToNearest applies, and a fact value's own roundingMode takes precedence."
+                    "description": "The rounding mode for facts in the module: roundToNearest or truncation. Defaults to roundToNearest."
                 },
                 "importedTaxonomies": {
                     "type": "array",
@@ -144,7 +142,7 @@
                                 "items": {
                                     "$ref": "#/definitions/QName"
                                 },
-                                "description": "A set of object type QNames that are imported from the xbrlModelName location property. Examples include xbrl:conceptObject and xbrl:memberObject. All objects of the specified object types from the xbrlModelName and any referenced objects will be imported. This property can only reference object types that are a child of xbrl:xbrlModelObject. The importObjectTypes cannot include xbrl:importTaxonomyObject, xbrl:finalTaxonomyObject, xbrl:groupTreeObject, and xbrl:xbrlModelObject. If the label object is imported the object QName defined in the forObject property is not imported as a dependent object. If the group content object is imported the object QName defined in the forObject property is not imported as a dependent object. If the reference object is imported the object QNames defined in the forObjects property are not imported as a dependent objects.",
+                                "description": "A set of object type QNames that are imported from the xbrlModelName location property. Examples include xbrl:conceptObject and xbrl:memberObject. All objects of the specified object types from the xbrlModelName and any referenced objects will be imported. This property can only reference object types that are a child of xbrl:XBRLModelObject. The importObjectTypes cannot include xbrl:importTaxonomyObject, xbrl:finalTaxonomyObject, xbrl:groupTreeObject, and xbrl:XBRLModelObject. If the label object is imported the object QName defined in the forObject property is not imported as a dependent object. If the group content object is imported the object QName defined in the forObject property is not imported as a dependent object. If the reference object is imported the object QNames defined in the forObjects property are not imported as a dependent objects.",
                                 "uniqueItems": true,
                                 "minItems": 1
                             },
@@ -152,13 +150,17 @@
                                 "type": "boolean",
                                 "description": "If set to true, any labels attached to the objects comprising the XBRL Model deriving from the xbrlModelName property will be excluded from the XBRL Model. The default value is false."
                             },
-                            "excludeGroupContents": {
-                                "type": "boolean",
-                                "description": "If set to true, all group content objects defined in the imported model will be excluded from the XBRL Model. This does NOT exclude the reference objects themselves, only their grouping. The default value is false."
+                            "excludeExtensions": {
+                                "type": "array",
+                                "items": {
+                                    "$ref": "#/definitions/QName"
+                                },
+                                "description": "A set of network object QNames. The relationships that the imported module contributes to each of these networks through extending network objects are excluded from the resolved model. The networks themselves, and the source and target objects of the excluded relationships, are not excluded.",
+                                "uniqueItems": true
                             },
                             "bundleManifest": {
                                 "type": "object",
-                                "description": "Metadata about a label bundle or reference bundle being imported. Only applicable when importing a label bundle module (documentType 'https://xbrl.org/2026/labelBundle') or a reference bundle module (documentType 'https://xbrl.org/2026/referenceBundle').",
+                                "description": "Metadata about a resource bundle being imported. Only applicable when importing a resource bundle module (documentType 'https://xbrl.org/2026/resourceBundle').",
                                 "properties": {
                                     "language": {
                                         "type": "array",
@@ -166,8 +168,7 @@
                                             "type": "string"
                                         },
                                         "uniqueItems": true,
-                                        "minItems": 1,
-                                        "description": "Set of BCP 47 language codes indicating the languages provided by the bundle."
+                                        "description": "Set of BCP 47 language codes indicating the languages of the labels provided by the bundle. Empty or absent if the bundle provides no labels."
                                     },
                                     "bundleTypes": {
                                         "type": "array",
@@ -180,7 +181,6 @@
                                     }
                                 },
                                 "required": [
-                                    "language",
                                     "bundleTypes"
                                 ],
                                 "additionalProperties": false
@@ -191,12 +191,11 @@
                         ],
                         "additionalProperties": false
                     },
-                    "uniqueItems": true,
-                    "minItems": 1
+                    "uniqueItems": true
                 },
                 "referenceModel": {
                     "$ref": "#/definitions/QName",
-                    "description": "A QName that references an XBRL model object. Only used with a model that has a documentType of 'https://xbrl.org/2026/labelBundle' or 'https://xbrl.org/2026/referenceBundle'."
+                    "description": "A QName that references an XBRL model object. Only used with a model that has a documentType of 'https://xbrl.org/2026/resourceBundle'."
                 },
                 "finalTaxonomy": {
                     "type": "object",
@@ -248,7 +247,8 @@
                                 "$ref": "#/definitions/dataTypeQName"
                             },
                             "definitional": {
-                                "type": "boolean"
+                                "type": "boolean",
+                                "description": "A boolean that indicates whether the property is definitional. When true, the property is part of the object's semantic identity: its value cannot be changed by an extending taxonomy, and the property is inherited by subclass objects through all inheritance mechanisms.  When false (the default), the property is contextual metadata that may be extended or overridden by an importing model without affecting the object's identity. Defaults to false if absent."
                             },
                             "allowedObjects": {
                                 "type": "array",
@@ -256,13 +256,23 @@
                                     "$ref": "#/definitions/QName"
                                 },
                                 "uniqueItems": true,
-                                "minItems": 1
+                                "minItems": 1,
+                                "description": "Set of object type QNames references and/or domain class object QName references that the property can be used with. For example the balance property can only be used with xbrl:conceptObject."
                             },
                             "allowedAsLinkProperty": {
-                                "type": "boolean"
+                                "type": "boolean",
+                                "description": "A boolean that indicates whether the property can be used as a property on the link between two objects in a relationship. Defaults to `false` if absent."
                             },
                             "enumerationDomain": {
                                 "$ref": "#/definitions/domainNetworkQName"
+                            },
+                            "allowedValueObjects": {
+                                "type": "array",
+                                "items": {
+                                    "$ref": "#/definitions/referenceableObjectTypeQName"
+                                },
+                                "uniqueItems": true,
+                                "description": "Set of object type QNames that restricts the values of the property to the QNames of objects of those types (or of their specialisations). If omitted or empty, values are not restricted to particular object types."
                             }
                         },
                         "required": [
@@ -291,7 +301,6 @@
                                 "minItems": 1,
                                 "description": "Additional properties associated with the heading.",
                                 "uniqueItems": true
-
                             }
                         },
                         "required": [
@@ -310,12 +319,12 @@
                         "properties": {
                             "name": {
                                 "$ref": "#/definitions/QName",
-                                "description":"QName that uniquely identifies the member object within the XBRL model."
+                                "description": "QName that uniquely identifies the member object within the XBRL model."
                             },
                             "extends": {
-                                "$ref": "#/definitions/QName",
+                                "$ref": "#/definitions/memberQName",
                                 "xbrlType": "memberQName",
-                                "description":"Names the member object to be extended. The extends property adds additional domainClasses and properties to the member object by extension."
+                                "description": "Names the member object to be extended. The extends property adds additional domainClasses and properties to the member object by extension."
                             },
                             "isExtensible": {
                                 "type": "boolean",
@@ -327,7 +336,7 @@
                                     "$ref": "#/definitions/domainClassQName"
                                 },
                                 "uniqueItems": true,
-                                "description": "A set of QNames that reference domain class objects that define the member. This allows the member to be used in multiple dimensions that reference different domain classes. If the member is defined in a domain relationship with a domain class root that is not included in the domainClasses property of the member, an error is raised",
+                                "description": "A set of QNames that reference domain class objects that define the member. This allows the member to be used in multiple dimensions that reference different domain classes. If the member is defined in a domain network whose domainClass is not included in the domainClasses property of the member, an error is raised",
                                 "minItems": 1
                             },
                             "properties": {
@@ -377,6 +386,10 @@
                             "dataType": {
                                 "$ref": "#/definitions/dataTypeQName",
                                 "description": "QName referencing a dataType or collectionType object that defines the datatype of the concept's fact values."
+                            },
+                            "quantityType": {
+                                "$ref": "#/definitions/quantityTypeQName",
+                                "description": "QName referencing a quantity type object that defines what the concept's fact values measure, and so which units they may be reported in. Only permitted on a concept with a numeric datatype. A numeric concept with no quantityType is dimensionless and its facts report no unit."
                             },
                             "periodType": {
                                 "type": "string",
@@ -543,12 +556,12 @@
                             "duplicateFactsInCube": {
                                 "type": "string",
                                 "enum": [
-                                    "no duplicates",
-                                    "complete duplicates",
-                                    "consistent duplicates",
-                                    "inconsistent duplicates"
+                                    "none",
+                                    "complete",
+                                    "consistent",
+                                    "all"
                                 ],
-                                "description": "Indicates how duplicate facts are validated within the cube. Defaults to 'inconsistent duplicates' if absent."
+                                "description": "Indicates which duplicate facts are permitted within the cube. If absent, the value of duplicateFactsInModel is used."
                             },
                             "properties": {
                                 "type": "array",
@@ -626,7 +639,7 @@
                                 "items": {
                                     "$ref": "#/definitions/cubeTypeQName"
                                 },
-                                "description": "A non-empty set of references to a cube type object that the dimension can only apply to. Can reference built-in cube types or taxonomy defined cube types. For example xbrla:eventCube, xbrla:referenceCube. If not defined the dimension can be applied to any cube type.",
+                                "description": "A non-empty set of references to a cube type object that the dimension can only apply to. Can reference core cube types or taxonomy defined cube types. For example xbrla:eventCube, xbrla:referenceCube. If not defined the dimension can be applied to any cube type.",
                                 "uniqueItems": true,
                                 "minItems": 1
                             },
@@ -658,9 +671,9 @@
                             "name": {
                                 "$ref": "#/definitions/QName"
                             },
-                            "root": {
+                            "domainClass": {
                                 "$ref": "#/definitions/domainClassQName",
-                                "description": "A reference to a domain class object that uniquely identifies the root of the domain network object."
+                                "description": "The domain class object of the domain network. The objects of the domain network are of the allowedDomainItem of this domain class object. The domain class is not part of the hierarchy: the top-level objects are the targets of relationships whose source is xbrl:rootSource."
                             },
                             "relationships": {
                                 "type": "array",
@@ -669,7 +682,7 @@
                                     "properties": {
                                         "source": {
                                             "$ref": "#/definitions/SQName",
-                                            "description": "SQName identifying the source member in the domain network relationship."
+                                            "description": "SQName identifying the source member in the domain network relationship, or xbrl:rootSource for a top-level member."
                                         },
                                         "target": {
                                             "$ref": "#/definitions/SQName",
@@ -697,7 +710,7 @@
                             },
                             "extends": {
                                 "$ref": "#/definitions/QName",
-                                "description": "Names the domain network object that the defined domain network relationships are appended to. The items in the domain network with this property are appended to the end of the relationships defined in the target domain network object. This property cannot be used with the name property or the root property. The QName MUST resolve to an existing domain network object."
+                                "description": "Names the domain network object that the defined domain network relationships are appended to. The items in the domain network with this property are appended to the end of the relationships defined in the target domain network object. This property cannot be used with the name property or the domainClass property. The QName MUST resolve to an existing domain network object."
                             },
                             "isExtensible": {
                                 "type": "boolean",
@@ -717,7 +730,7 @@
                             {
                                 "required": [
                                     "name",
-                                    "root"
+                                    "domainClass"
                                 ]
                             },
                             {
@@ -731,7 +744,7 @@
                                 {
                                     "required": [
                                         "extends",
-                                        "root"
+                                        "domainClass"
                                     ]
                                 },
                                 {
@@ -755,7 +768,7 @@
                         "properties": {
                             "name": {
                                 "$ref": "#/definitions/QName",
-                                "description":"QName that uniquely identifies the domain class within the XBRL model."
+                                "description": "QName that uniquely identifies the domain class within the XBRL model."
                             },
                             "baseDomainClass": {
                                 "$ref": "#/definitions/domainClassQName",
@@ -763,7 +776,7 @@
                             },
                             "allowedDomainItem": {
                                 "$ref": "#/definitions/QName",
-                                "description": "An object type QName or datatype object that can be used by dimensions associated with this domain class object. The object type QName is either xbrl:entityObject, xbrl:unitObject, xbrl:memberObject, xbrl:conceptObject or a datatype object QName. In the case of an object type QName, the objects defined in a domain network object with this domain class object as a root must be of this object type QName. In the case of a datatype object QName, this constrains the domain class values to this datatype object"
+                                "description": "The items that can be used with this domain class object: either an object class name (xbrl:entityObject, xbrl:unitObject, xbrl:periodObject, xbrl:memberObject or xbrl:conceptObject), in which case the objects of a domain network rooted at this domain class are of that object type, or a datatype object QName, in which case the domain class is a typed domain whose values are values of that datatype."
                             },
                             "properties": {
                                 "type": "array",
@@ -922,24 +935,84 @@
                     "description": "Model-defined properties associated with the XBRL model.",
                     "uniqueItems": true
                 },
+                "quantityTypes": {
+                    "type": "array",
+                    "description": "Set of quantity type objects that define what numeric facts measure. A quantity is a base quantity, a quantity composed from other quantities, or a restricted quantity that narrows the units of its base quantity.",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "$ref": "#/definitions/quantityTypeQName"
+                            },
+                            "base": {
+                                "$ref": "#/definitions/quantityTypeQName",
+                                "description": "The quantity that this quantity restricts. A quantity declaring a base is a restricted quantity: it measures the same thing as its base, and its valid units are a subset of the valid units of its base."
+                            },
+                            "numeratorQuantities": {
+                                "type": "array",
+                                "description": "Multiset of quantities whose units are multiplied together to form the units of this quantity. A quantity may be named more than once. Absent is the empty multiset.",
+                                "items": {
+                                    "$ref": "#/definitions/quantityTypeQName"
+                                }
+                            },
+                            "denominatorQuantities": {
+                                "type": "array",
+                                "description": "Multiset of quantities whose units divide the units of the numeratorQuantities. A quantity may be named more than once. Absent is the empty multiset.",
+                                "items": {
+                                    "$ref": "#/definitions/quantityTypeQName"
+                                }
+                            },
+                            "allowedUnits": {
+                                "type": "array",
+                                "uniqueItems": true,
+                                "description": "The units that may be reported for this quantity. Each entry is an allowed units entry. A quantity declaring no allowedUnits places no restriction other than the allowedUnits of its base.",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "numeratorComponents": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/QName"
+                                            },
+                                            "description": "Multiset of unit components (expanded names of unit objects, or of domain networks whose root is xbrl:unitDomain) whose units are multiplied together. A component may be named more than once."
+                                        },
+                                        "denominatorComponents": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/QName"
+                                            },
+                                            "description": "Multiset of unit components whose units divide the units of the numeratorComponents. Absent is the empty multiset."
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            }
+                        },
+                        "required": [
+                            "name"
+                        ],
+                        "additionalProperties": false
+                    },
+                    "uniqueItems": true,
+                    "minItems": 1
+                },
                 "units": {
                     "type": "array",
-                    "description": "Set of unit objects that define units of measure. Each unit specifies a datatype and optional composite unit representations.",
+                    "description": "Set of unit objects that define units of measure. Each unit specifies the quantity it measures and optional composite unit representations.",
                     "items": {
                         "type": "object",
                         "properties": {
                             "name": {
                                 "$ref": "#/definitions/QName"
                             },
-                            "dataType": {
-                                "$ref": "#/definitions/dataTypeQName"
+                            "quantity": {
+                                "$ref": "#/definitions/quantityTypeQName",
+                                "description": "QName referencing the quantity type object that the unit measures."
                             },
                             "compositeUnitRepresentation": {
                                 "type": "array",
                                 "items": {
-                                    "type": "string",
-                                    "pattern": "^([A-Za-z_][A-Za-z0-9_.-]*:[A-Za-z_][A-Za-z0-9_.-]*)(\\*[A-Za-z_][A-Za-z0-9_.-]*:[A-Za-z_][A-Za-z0-9_.-]*)*$|^([A-Za-z_][A-Za-z0-9_.-]*:[A-Za-z_][A-Za-z0-9_.-]*|\\([A-Za-z_][A-Za-z0-9_.-]*:[A-Za-z_][A-Za-z0-9_.-]*(\\*[A-Za-z_][A-Za-z0-9_.-]*:[A-Za-z_][A-Za-z0-9_.-]*)+\\))/([A-Za-z_][A-Za-z0-9_.-]*:[A-Za-z_][A-Za-z0-9_.-]*|\\([A-Za-z_][A-Za-z0-9_.-]*:[A-Za-z_][A-Za-z0-9_.-]*(\\*[A-Za-z_][A-Za-z0-9_.-]*:[A-Za-z_][A-Za-z0-9_.-]*)+\\))$",
-                                    "description": "A unit string representation as defined in OIM Common §3.4. Must consist only of QNames (prefix:localname), '*' (multiplication), '/' (division), and '()' (grouping parentheses). No whitespace is permitted. Valid forms: a single QName (e.g. 'iso4217:EUR'), QNames joined by '*' (e.g. 'utr:m*utr:m'), or a numerator group '/' denominator group where each group is either a single QName or a parenthesised '*'-separated list of two or more QNames (e.g. 'utr:kg/(utr:m*utr:m)')."
+                                    "$ref": "#/definitions/unitStringRepresentation"
                                 },
                                 "description": "A set of unit string representations that are equivalent to the defined unit. Multiple unit string representations can be defined for a defined unit. For example cubic feet could be represented as two composite unit representations of utr:ft*utr:ft*utr:ft and utr:ft*utr:sqft.",
                                 "uniqueItems": true,
@@ -948,12 +1021,45 @@
                         },
                         "required": [
                             "name",
-                            "dataType"
+                            "quantity"
                         ],
                         "additionalProperties": false
                     },
                     "uniqueItems": true,
                     "minItems": 1
+                },
+                "periods": {
+                    "type": "array",
+                    "description": "Set of period objects that name instants and durations used as xbrl:period dimension values.",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "$ref": "#/definitions/QName",
+                                "description": "The expanded name that uniquely identifies the period object."
+                            },
+                            "instant": {
+                                "type": "string",
+                                "description": "The instant the period object represents, as an xs:dateTime."
+                            },
+                            "duration": {
+                                "type": "string",
+                                "description": "The duration the period object represents, as a non-zero length ISO 8601 time interval (start/end)."
+                            },
+                            "properties": {
+                                "type": "array",
+                                "items": {
+                                    "$ref": "#/definitions/propertyObject"
+                                },
+                                "uniqueItems": true
+                            }
+                        },
+                        "required": [
+                            "name"
+                        ],
+                        "additionalProperties": false
+                    },
+                    "uniqueItems": true
                 },
                 "groups": {
                     "type": "array",
@@ -987,76 +1093,6 @@
                     "uniqueItems": true,
                     "minItems": 1
                 },
-                "groupContents": {
-                    "type": "array",
-                    "description": "Set of group content objects that link groups to their constituent networks, cubes, domain networks, and table templates.",
-                    "items": {
-                        "type": "object",
-                        "properties": {
-                            "groupName": {
-                                "$ref": "#/definitions/groupQName",
-                                "description": "QName of the group that this content entry belongs to."
-                            },
-                            "forObject": {
-                                "$ref": "#/definitions/QName",
-                                "description": "QName of the network, cube, domain network, or table template that is included in the group."
-                            },
-                            "order": {
-                                "type": "number",
-                                "description": "The display order of this groupContent entry relative to other entries with the same groupName. Lower values are presented first."
-                            }
-                        },
-                        "required": [
-                            "groupName",
-                            "forObject"
-                        ],
-                        "additionalProperties": false
-                    },
-                    "uniqueItems": true,
-                    "minItems": 1
-                },
-                "groupTree": {
-                    "type": "object",
-                    "description": "Defines the hierarchical organization of groups within the xbrlModel. Only one groupTree is allowed per xbrlModel.",
-                    "properties": {
-                        "name": {
-                            "$ref": "#/definitions/QName",
-                            "description": "The QName that uniquely identifies the groupTree object."
-                        },
-                        "relationships": {
-                            "type": "array",
-                            "description": "Set of relationships organizing groups hierarchically. Source can be xbrl:rootSource or a group object, the target must be a group object.",
-                            "items": {
-                                "type": "object",
-                                "properties": {
-                                    "source": {
-                                        "$ref": "#/definitions/QName",
-                                        "description": "QName of the source xbrlModel or group object."
-                                    },
-                                    "target": {
-                                        "$ref": "#/definitions/QName",
-                                        "description": "QName of the target group object."
-                                    },
-                                    "order": {
-                                        "type": "number",
-                                        "description": "Order of the relationship in the hierarchy."
-                                    }
-                                },
-                                "required": [
-                                    "source",
-                                    "target"
-                                ],
-                                "additionalProperties": false
-                            },
-                            "uniqueItems": true,
-                            "minItems": 1
-                        }
-                    },
-                    "required": [
-                        "name"
-                    ],
-                    "additionalProperties": false
-                },
                 "relationshipTypes": {
                     "type": "array",
                     "description": "Set of relationship type objects that define custom relationship types beyond the standard parent-child, summation-item, and domain-member types.",
@@ -1068,7 +1104,8 @@
                             },
                             "uri": {
                                 "type": "string",
-                                "format": "uri"
+                                "format": "uri",
+                                "description": "The URI of the relationship type for historical and backward compatibility purposes."
                             },
                             "cycles": {
                                 "type": "string",
@@ -1076,15 +1113,8 @@
                                     "any",
                                     "none",
                                     "undirected"
-                                ]
-                            },
-                            "allowedLinkProperties": {
-                                "type": "array",
-                                "items": {
-                                    "$ref": "#/definitions/QName"
-                                },
-                                "uniqueItems": true,
-                                "minItems": 1
+                                ],
+                                "description": "The cycles attribute indicates if the relationship when used in a hierarchy can include cycles. Possible values are any, none, and undirected. Any means cycles are allowed in the relationships, undirected means cycles are allowed, but they must be undirected, and none means cycles are not allowed in the relationships. The default value is none if not provided."
                             },
                             "requiredLinkProperties": {
                                 "type": "array",
@@ -1092,7 +1122,21 @@
                                     "$ref": "#/definitions/QName"
                                 },
                                 "uniqueItems": true,
-                                "minItems": 1
+                                "minItems": 1,
+                                "description": "Set of property type QNames that MUST be properties of each relationship object of this type."
+                            },
+                            "optionalLinkProperties": {
+                                "type": "array",
+                                "items": {
+                                    "$ref": "#/definitions/QName"
+                                },
+                                "uniqueItems": true,
+                                "minItems": 1,
+                                "description": "Set of property type QNames that MAY be properties of a relationship object of this type, in addition to the required link properties."
+                            },
+                            "additionalLinkPropertiesAllowed": {
+                                "type": "boolean",
+                                "description": "If false, a relationship object of this type can only have properties in requiredLinkProperties or optionalLinkProperties. Defaults to true."
                             },
                             "sourceObjects": {
                                 "type": "array",
@@ -1100,7 +1144,8 @@
                                     "$ref": "#/definitions/QName"
                                 },
                                 "uniqueItems": true,
-                                "minItems": 1
+                                "minItems": 1,
+                                "description": "Set of object type QNames representing the referenceable object types that can be the source of the relationship. The only permitted values are referenceable object types."
                             },
                             "targetObjects": {
                                 "type": "array",
@@ -1108,24 +1153,8 @@
                                     "$ref": "#/definitions/QName"
                                 },
                                 "uniqueItems": true,
-                                "minItems": 1
-                            },
-                            "constraints": {
-                                "type": "array",
-                                "items": {
-                                    "type": "object",
-                                    "properties": {
-                                        "constraint": {
-                                            "$ref": "#/definitions/relationshipConstraint"
-                                        }
-                                    },
-                                    "required": [
-                                        "constraint"
-                                    ],
-                                    "additionalProperties": false
-                                },
-                                "description": "An array of constraint objects, each with a 'constraint' property containing a constraint expression string."
-
+                                "minItems": 1,
+                                "description": "Set of object type QNames representing the referenceable object types that can be the target of the relationship. The only permitted values are referenceable object types."
                             }
                         },
                         "required": [
@@ -1157,6 +1186,15 @@
                             "value": {
                                 "type": "string",
                                 "description": "Text of the label."
+                            },
+                            "formatType": {
+                                "type": "string",
+                                "description": "The format of the label value: text (plain text) or markdown (CommonMark 0.31.2 with the GitHub Flavored Markdown 0.29-gfm tables extension, without raw HTML). If omitted, the format is text.",
+                                "default": "text",
+                                "enum": [
+                                    "text",
+                                    "markdown"
+                                ]
                             }
                         },
                         "required": [
@@ -1284,21 +1322,16 @@
                                         "items": {
                                             "type": "string"
                                         }
-                                    }
-                                ],
-                                "description": "Literal fact value, when not derived from the value source."
-                            },
-                            "decimals": {
-                                "oneOf": [
-                                    {
-                                        "type": "number"
                                     },
                                     {
-                                        "type": "string",
-                                        "pattern": "INF"
+                                        "type": "null"
                                     }
                                 ],
-                                "description": "An integer providing the value of the decimals property, or absent if the value is infinitely precise or not applicable (for nil or non-numeric facts)"
+                                "description": "The value of the fact. An array for a collection value; null for a nil fact."
+                            },
+                            "decimals": {
+                                "type": "integer",
+                                "description": "The precision of the value as a number of decimal places. Absent if the value is infinitely precise, nil or non-numeric."
                             },
                             "roundingMode": {
                                 "type": "string",
@@ -1306,7 +1339,7 @@
                                     "roundToNearest",
                                     "truncation"
                                 ],
-                                "description": "Rounding mode of this fact value; where absent the rounding mode of the XBRL model object declaring the fact applies."
+                                "description": "The rounding mode of the fact: roundToNearest or truncation. If absent, the rounding mode of the XBRL model object declaring the fact applies."
                             },
                             "language": {
                                 "type": "string",
@@ -1314,12 +1347,46 @@
                                 "description": "Language of the fact value (BCP 47)."
                             },
                             "valueSource": {
-                                "$ref": "#/definitions/valueSourceObject",
-                                "description": "The content of an embedding or accompanying document from which the value of the fact is obtained. When 'value' is present, or the fact is nil, it only identifies where the fact is displayed."
+                                "type": "object",
+                                "description": "Identifies the content of an embedding or accompanying document from which the value of the fact is obtained.",
+                                "properties": {
+                                    "reportSource": {
+                                        "$ref": "#/definitions/QName",
+                                        "description": "Reference to the fact source object of the fact value, resolved through the sourceMappings of the documentInfo object."
+                                    },
+                                    "transformation": {
+                                        "$ref": "#/definitions/QName",
+                                        "xbrlType": "transformationQName",
+                                        "description": "Reference to a transform object that produces the fact value from the source text. If absent, the value is used as it appears in the source document."
+                                    },
+                                    "scale": {
+                                        "type": "integer",
+                                        "description": "Power of 10 to multiply the source number by. Defaults to 0."
+                                    },
+                                    "sign": {
+                                        "type": "string",
+                                        "enum": [
+                                            "-"
+                                        ],
+                                        "description": "Set to '-' if the extracted source value must be negated to produce the canonical fact value."
+                                    },
+                                    "sources": {
+                                        "type": "array",
+                                        "description": "Non-empty ordered set of source locator objects, each identifying one region of the source content.",
+                                        "items": {
+                                            "$ref": "#/definitions/factValueSourceObject"
+                                        },
+                                        "minItems": 1
+                                    }
+                                },
+                                "required": [
+                                    "sources"
+                                ],
+                                "additionalProperties": false
                             },
                             "dimensions": {
                                 "type": "object",
-                                "description": "Object mapping dimension QNames to their values for this fact.",
+                                "description": "Fact dimension object: maps dimension expanded names to their values for this fact.",
                                 "properties": {
                                     "xbrl:concept": {
                                         "$ref": "#/definitions/conceptQName"
@@ -1333,7 +1400,7 @@
                                             {
                                                 "type": "string",
                                                 "pattern": ".*(\\*|/).*",
-                                                "description": "String representation of the unit such as xbrlr:length * xbrlr:length."
+                                                "description": "String representation of the unit such as utr:m*utr:m."
                                             },
                                             {
                                                 "$ref": "#/definitions/unitQName",
@@ -1368,7 +1435,7 @@
                             },
                             "qualifier": {
                                 "type": "object",
-                                "description": "Dimension properties associated with a fact that do not represent dimensions comprising a cube space. Only taxonomy-defined dimensions are permitted; core dimensions (xbrl:concept, xbrl:period, xbrl:unit, xbrl:entity) must not appear.",
+                                "description": "Fact qualifier object: additional dimension members that are valid for the fact. Only taxonomy-defined dimensions are permitted; core dimensions must not appear.",
                                 "patternProperties": {
                                     "^[A-Za-z_][A-Za-z0-9_.-]*:[A-Za-z_][A-Za-z0-9_.-]*$": {
                                         "oneOf": [
@@ -1407,7 +1474,7 @@
                             {
                                 "required": [
                                     "name",
-                                    "dimensions"
+                                    "factDimensions"
                                 ]
                             },
                             {
@@ -1421,7 +1488,7 @@
                                 {
                                     "required": [
                                         "extends",
-                                        "dimensions"
+                                        "factDimensions"
                                     ]
                                 },
                                 {
@@ -1429,109 +1496,9 @@
                                         "extends",
                                         "name"
                                     ]
-                                },
-                                {
-                                    "required": [
-                                        "extends",
-                                        "value"
-                                    ]
-                                },
-                                {
-                                    "required": [
-                                        "extends",
-                                        "decimals"
-                                    ]
-                                },
-                                {
-                                    "required": [
-                                        "extends",
-                                        "roundingMode"
-                                    ]
-                                },
-                                {
-                                    "required": [
-                                        "extends",
-                                        "language"
-                                    ]
-                                },
-                                {
-                                    "required": [
-                                        "extends",
-                                        "valueSource"
-                                    ]
                                 }
                             ]
                         },
-                        "allOf": [
-                            {
-                                "if": {
-                                    "anyOf": [
-                                        {
-                                            "required": [
-                                                "decimals"
-                                            ]
-                                        },
-                                        {
-                                            "required": [
-                                                "roundingMode"
-                                            ]
-                                        },
-                                        {
-                                            "required": [
-                                                "language"
-                                            ]
-                                        }
-                                    ]
-                                },
-                                "then": {
-                                    "anyOf": [
-                                        {
-                                            "required": [
-                                                "value"
-                                            ]
-                                        },
-                                        {
-                                            "required": [
-                                                "valueSource"
-                                            ]
-                                        }
-                                    ]
-                                }
-                            },
-                            {
-                                "if": {
-                                    "required": [
-                                        "value",
-                                        "valueSource"
-                                    ]
-                                },
-                                "then": {
-                                    "properties": {
-                                        "valueSource": {
-                                            "not": {
-                                                "anyOf": [
-                                                    {
-                                                        "required": [
-                                                            "transformation"
-                                                        ]
-                                                    },
-                                                    {
-                                                        "required": [
-                                                            "scale"
-                                                        ]
-                                                    },
-                                                    {
-                                                        "required": [
-                                                            "sign"
-                                                        ]
-                                                    }
-                                                ]
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        ],
                         "additionalProperties": false
                     },
                     "uniqueItems": true,
@@ -1581,23 +1548,6 @@
                                 "uniqueItems": true,
                                 "minItems": 1
                             },
-                            "factNames": {
-                                "type": "array",
-                                "items": {
-                                    "$ref": "#/definitions/SQName"
-                                },
-                                "description": "A set of SQNames identifying the facts in the compiled model that were generated from this factSource. Only valid in compiled models. Cannot be used with 'hash' or 'metadata'.",
-                                "uniqueItems": true,
-                                "minItems": 1
-                            },
-                            "hash": {
-                                "type": "string",
-                                "description": "A semantic hash value representing the collection of facts generated by applying the factMap to the data source. Indicates hash-based approach instead of materializing all facts. Cannot be used with 'factNames'."
-                            },
-                            "metadata": {
-                                "type": "object",
-                                "description": "A metadata object containing summary information about the fact collection when using a hash-based approach. Cannot be used with 'factNames'."
-                            },
                             "properties": {
                                 "type": "array",
                                 "items": {
@@ -1610,39 +1560,7 @@
                             "factIdentifierNamespacePrefix": {
                                 "type": "string",
                                 "pattern": "^[a-zA-Z_][\\w.-]*$",
-                                "description": "A namespace prefix to use for generated fact object QNames. The prefix must be declared in documentInfo.namespaces."
-                            }
-                        },
-                        "dependencies": {
-                            "factNames": {
-                                "not": {
-                                    "anyOf": [
-                                        {
-                                            "required": [
-                                                "hash"
-                                            ]
-                                        },
-                                        {
-                                            "required": [
-                                                "metadata"
-                                            ]
-                                        }
-                                    ]
-                                }
-                            },
-                            "hash": {
-                                "not": {
-                                    "required": [
-                                        "factNames"
-                                    ]
-                                }
-                            },
-                            "metadata": {
-                                "not": {
-                                    "required": [
-                                        "factNames"
-                                    ]
-                                }
+                                "description": "A namespace prefix to use for generated fact and factValue object QNames. The prefix must be declared in documentInfo.namespaces."
                             }
                         },
                         "required": [
@@ -1671,7 +1589,7 @@
                             "factLocatorType": {
                                 "$ref": "#/definitions/QName",
                                 "xbrlType": "factLocatorTypeQName",
-                                "description": "A QName identifying the fact locator type object that provides the default locatorType for all fact objects that reference this fact map via a fact source object. When present on the factMap entry, it overrides the need to specify locatorType on each individual fact."
+                                "description": "A QName identifying the fact locator type object that provides the default locatorType for all fact value objects that reference this fact map via a fact source object. When present on the factMap entry, it overrides the need to specify locatorType on each individual factValue."
                             }
                         },
                         "required": [
@@ -2047,6 +1965,19 @@
                                         "pattern": "INF"
                                     }
                                 ]
+                            },
+                            "namespaceMap": {
+                                "type": "object",
+                                "description": "Namespace map object that maps a namespace prefix used in the source to a namespace prefix of the module.",
+                                "properties": {
+                                    "fromNamespacePrefix": {
+                                        "type": "string"
+                                    },
+                                    "toNamespacePrefix": {
+                                        "type": "string"
+                                    }
+                                },
+                                "additionalProperties": false
                             }
                         },
                         "required": [
@@ -2115,31 +2046,45 @@
                                 "format": "uri",
                                 "description": "URI for backward compatibility with XBRL 2.1 taxonomies."
                             },
-                            "formatType": {
-                                "type": "string",
-                                "description": "Specifies the content format of label values. Valid values: text, html, markdown, xbrl:xhtml, structured."
-                            },
                             "contentConstraints": {
                                 "type": "object",
                                 "properties": {
                                     "maxLength": {
                                         "type": "integer",
-                                        "minimum": 0
+                                        "minimum": 0,
+                                        "description": "The maximum length of the label value."
                                     },
                                     "minLength": {
                                         "type": "integer",
-                                        "minimum": 0
+                                        "minimum": 0,
+                                        "description": "The minimum length of the label value."
                                     },
                                     "pattern": {
-                                        "type": "string"
+                                        "type": "string",
+                                        "description": "A regular expression pattern that the label value MUST match."
+                                    },
+                                    "allowedFormatTypes": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string",
+                                            "enum": [
+                                                "text",
+                                                "markdown"
+                                            ]
+                                        },
+                                        "description": "The format types that labels of this label type may use: text, markdown or both. If omitted, both are allowed.",
+                                        "default": ["text", "markdown"],
+                                        "minItems": 1,
+                                        "uniqueItems": true
                                     }
                                 },
+                                "description": "An object defining constraints on label values for this label type. The following properties are supported: maxLength, minLength, pattern, allowedFormatTypes. If omitted, no constraints are applied to label values of this type.",
                                 "additionalProperties": false
                             },
                             "allowedObjects": {
                                 "type": "array",
                                 "items": {
-                                    "$ref": "#/definitions/QName"
+                                    "$ref": "#/definitions/referenceableObjectTypeQName"
                                 },
                                 "description": "A set of object type QNames defining the object type that labels of this type can be applied to. If omitted, the label object may be used with any referenceable object types.",
                                 "uniqueItems": true,
@@ -2147,8 +2092,7 @@
                             }
                         },
                         "required": [
-                            "name",
-                            "formatType"
+                            "name"
                         ],
                         "additionalProperties": false
                     },
@@ -2172,7 +2116,7 @@
                             "allowedObjects": {
                                 "type": "array",
                                 "items": {
-                                    "$ref": "#/definitions/QName"
+                                    "$ref": "#/definitions/referenceableObjectTypeQName"
                                 },
                                 "description": "Defines a set of object type QNames representing the referenceable object types that may use the referenceType.",
                                 "uniqueItems": true,
@@ -2211,9 +2155,9 @@
                     "uniqueItems": true,
                     "minItems": 1
                 },
-                "modelTypes": {
+                "moduleTypes": {
                     "type": "array",
-                    "description": "Set of model type objects that define custom object types and their allowed properties for use in the taxonomy model.",
+                    "description": "Set of module type objects that define the objects and XBRL model object properties allowed or required in a module of that type.",
                     "items": {
                         "type": "object",
                         "properties": {
@@ -2223,29 +2167,30 @@
                             "allowedObjects": {
                                 "type": "array",
                                 "items": {
-                                    "$ref": "#/definitions/QName"
+                                    "$ref": "#/definitions/primaryObjectTypeQName"
                                 },
-                                "description": "Set of object types that can be used with the modelType.",
-                                "uniqueItems": true,
-                                "minItems": 1
-                            },
-                            "allowedProperties": {
-                                "type": "array",
-                                "items": {
-                                    "$ref": "#/definitions/QName"
-                                },
-                                "description": "Set of property QNames that can be used with the modelType.",
-                                "uniqueItems": true,
-                                "minItems": 1
+                                "description": "Set of object class names that may be defined in a module of this type. If empty or absent, any object type is allowed.",
+                                "uniqueItems": true
                             },
                             "requiredProperties": {
                                 "type": "array",
                                 "items": {
                                     "$ref": "#/definitions/QName"
                                 },
-                                "description": "Set of property QNames that must be included within a defined model type.",
-                                "uniqueItems": true,
-                                "minItems": 1
+                                "description": "Set of property type QNames that MUST be properties of the XBRL model object of a module of this type.",
+                                "uniqueItems": true
+                            },
+                            "optionalProperties": {
+                                "type": "array",
+                                "items": {
+                                    "$ref": "#/definitions/QName"
+                                },
+                                "description": "Set of property type QNames that MAY be properties of the XBRL model object of a module of this type, in addition to the required properties.",
+                                "uniqueItems": true
+                            },
+                            "additionalPropertiesAllowed": {
+                                "type": "boolean",
+                                "description": "If false, the XBRL model object can only have properties in requiredProperties or optionalProperties. Defaults to true."
                             }
                         },
                         "required": [
@@ -2472,10 +2417,6 @@
                                     ]
                                 }
                             },
-                            "openEnumeration": {
-                                "type": "boolean",
-                                "description": "Indicates if the enumeration is open. If true, values other than those defined in the enumeration property are allowed. If false, only values defined in the enumeration property are allowed. Defaults to false if not provided."
-                            },
                             "minInclusive": {
                                 "type": "number",
                                 "description": "Decimal value for minimum inclusive cardinal value (applies to float, double, decimal)."
@@ -2512,15 +2453,6 @@
                                 "type": "integer",
                                 "description": "Maximum length of a string value."
                             },
-                            "whiteSpace": {
-                                "type": "string",
-                                "enum": [
-                                    "preserve",
-                                    "replace",
-                                    "collapse"
-                                ],
-                                "description": "Whitespace handling: preserve, replace, or collapse."
-                            },
                             "patterns": {
                                 "type": "array",
                                 "description": "Array of regex patterns (XML regex). At least one must match.",
@@ -2530,37 +2462,26 @@
                                 "minItems": 1,
                                 "uniqueItems": true
                             },
-                            "unitNamespaces": {
-                                "type": "array",
-                                "description": "The namespaces from which the units used with this datatype may be taken. Each entry is either a reserved prefix, which this specification binds to exactly one namespace URI, or an absolute namespace URI.",
-                                "items": {
-                                    "type": "string",
-                                    "minLength": 1
-                                },
-                                "minItems": 1,
-                                "uniqueItems": true
-                            },
-                            "unitComposition": {
-                                "type": "object",
-                                "description": "Unit composition: the datatypes whose units are multiplied together to form the units of this datatype, and the datatypes whose units divide them. Each is a multiset: a datatype may be named more than once, and either may be absent, which is the empty multiset.",
-                                "properties": {
-                                    "numerator": { "type": "array", "items": { "$ref": "#/definitions/dataTypeQName" } },
-                                    "denominator": { "type": "array", "items": { "$ref": "#/definitions/dataTypeQName" } }
-                                },
-                                "additionalProperties": false
-                            },
                             "allowedObjects": {
                                 "type": "array",
-                                "description": "Set of object type QNames where the datatype can be used as the value of the dataType property. If this property is omitted, the datatype can be used with any object that has a dataType property. The allowed objects are limited to xbrl:conceptObject, xbrl:domainClassObject, xbrl:cubeDimension, xbrl:unitObject, xbrl:transformObject, xbrl:collectionTypeObject, xbrl:propertyTypeObject, xbrl:dimensionConstraintObject, xbrl:impliedObject, or xbrl:cubeNetworkConstraintObject.",
+                                "description": "Set of object type QNames where the datatype can be used as the value of the dataType property. If this property is omitted, the datatype can be used with any object that has a dataType property. The allowed objects are limited to xbrl:conceptObject, xbrl:domainClassObject, xbrl:cubeDimension, xbrl:transformObject, xbrl:collectionTypeObject, xbrl:propertyTypeObject, xbrl:dimensionConstraintObject, xbrl:impliedObjectObject, or xbrl:cubeNetworkConstraintObject.",
                                 "items": {
-                                    "$ref": "#/definitions/QName"
+                                    "type": "string",
+                                    "xbrlType": "objectTypeQName",
+                                    "enum": [
+                                        "xbrl:conceptObject",
+                                        "xbrl:domainClassObject",
+                                        "xbrl:cubeDimensionObject",
+                                        "xbrl:transformObject",
+                                        "xbrl:collectionTypeObject",
+                                        "xbrl:propertyTypeObject",
+                                        "xbrl:dimensionConstraintObject",
+                                        "xbrl:impliedObjectObject",
+                                        "xbrl:cubeNetworkConstraintObject"
+                                    ]
                                 },
                                 "uniqueItems": true,
                                 "minItems": 1
-                            },
-                            "checksumAlgorithm": {
-                                "$ref": "#/definitions/QName",
-                                "description": "A QName that resolves to a member object identifying a checksum algorithm to apply when validating values of this type. When this property is present on a datatype referenced by an implied Objects dataType property, the algorithm is applied to the local-name portion of any QName that resolves to that implied object."
                             }
                         },
                         "required": [
@@ -2720,6 +2641,10 @@
                             "$ref": "#/definitions/QName"
                         },
                         "properties": {
+                            "name": {
+                                "$ref": "#/definitions/QName",
+                                "description": "The expanded name that uniquely identifies the layout object."
+                            },
                             "tableConstruction": {
                                 "type": "string",
                                 "enum": [
@@ -2773,7 +2698,8 @@
                                     "additionalProperties": false
                                 },
                                 "uniqueItems": true,
-                                "minItems": 1
+                                "minItems": 1,
+                                "description": "The dataTable object defines a table structure based on the data contained in a cube object. The data table object defines how a multidimensional structure is laid out into a two-dimensional structure based on the dimensions in a taxonomy defined cube or based on a fixed grid structure."
                             }
                         },
                         "required": [
@@ -3247,7 +3173,7 @@
                     "description": "The text label to display in the header cell."
                 },
                 "memberQName": {
-                    "$ref": "#/definitions/QName",
+                    "$ref": "#/definitions/memberQName",
                     "description": "Optional QName reference to a taxonomy member whose label should be used."
                 },
                 "labelType": {
@@ -3354,13 +3280,17 @@
                     "description": "Property types that must be present on the object type.",
                     "minItems": 1
                 },
-                "allowedProperties": {
+                "optionalProperties": {
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/propertyTypeQName"
                     },
-                    "description": "Property types that may be present on the object type.",
+                    "description": "Property types that may be present on the object type, in addition to the required properties.",
                     "minItems": 1
+                },
+                "additionalPropertiesAllowed": {
+                    "type": "boolean",
+                    "description": "If false, the object type can only have properties in requiredProperties or optionalProperties. Defaults to true."
                 }
             },
             "additionalProperties": false
@@ -3390,17 +3320,22 @@
         "dataTypeQName": {
             "$ref": "#/definitions/QName",
             "xbrlType": "dataTypeQName",
-            "description": "QName that references a dataType object or collectionType object. Must reference either a built-in XML Schema datatype (xs:*), a custom dataType defined in the xbrlModel, or a collectionType object defined in the xbrlModel."
+            "description": "QName that references a dataType object or collectionType object. Must reference either a built-in XML Schema datatype (xs:*), a core datatype, a custom dataType defined in the xbrlModel, or a collectionType object defined in the xbrlModel."
         },
         "conceptQName": {
             "$ref": "#/definitions/QName",
             "xbrlType": "conceptQName",
             "description": "QName that references a concept object defined in the xbrlModel."
         },
+        "memberQName": {
+            "$ref": "#/definitions/QName",
+            "xbrlType": "memberQName",
+            "description": "QName that references a member object defined in the xbrlModel."
+        },
         "dimensionQName": {
             "$ref": "#/definitions/QName",
             "xbrlType": "dimensionQName",
-            "description": "QName that references a dimension object. May reference built-in dimensions (xbrl:concept, xbrl:period, xbrl:entity, xbrl:unit, xbrl:language, xbrl:noteId) or taxonomy-defined dimensions."
+            "description": "QName that references a dimension object. May reference core dimensions (xbrl:concept, xbrl:period, xbrl:entity, xbrl:unit, xbrl:language, xbrl:noteId) or taxonomy-defined dimensions."
         },
         "domainNetworkQName": {
             "$ref": "#/definitions/QName",
@@ -3422,10 +3357,10 @@
             "xbrlType": "cubeTypeQName",
             "description": "QName that references a cubeType object defined in the xbrlModel."
         },
-        "modelTypeQName": {
+        "moduleTypeQName": {
             "$ref": "#/definitions/QName",
-            "xbrlType": "modelTypeQName",
-            "description": "QName that references a modelType object defined in the xbrlModel."
+            "xbrlType": "moduleTypeQName",
+            "description": "QName that references a module type object."
         },
         "networkQName": {
             "$ref": "#/definitions/QName",
@@ -3467,16 +3402,108 @@
             "xbrlType": "unitQName",
             "description": "QName that references a unit object defined in the xbrlModel."
         },
+        "quantityTypeQName": {
+            "$ref": "#/definitions/QName",
+            "xbrlType": "quantityTypeQName",
+            "description": "QName that references a quantity type object defined in the xbrlModel."
+        },
+        "unitStringRepresentation": {
+            "type": "string",
+            "pattern": "^([A-Za-z_][A-Za-z0-9_.-]*:[A-Za-z_][A-Za-z0-9_.-]*)(\\*[A-Za-z_][A-Za-z0-9_.-]*:[A-Za-z_][A-Za-z0-9_.-]*)*$|^([A-Za-z_][A-Za-z0-9_.-]*:[A-Za-z_][A-Za-z0-9_.-]*|\\([A-Za-z_][A-Za-z0-9_.-]*:[A-Za-z_][A-Za-z0-9_.-]*(\\*[A-Za-z_][A-Za-z0-9_.-]*:[A-Za-z_][A-Za-z0-9_.-]*)+\\))/([A-Za-z_][A-Za-z0-9_.-]*:[A-Za-z_][A-Za-z0-9_.-]*|\\([A-Za-z_][A-Za-z0-9_.-]*:[A-Za-z_][A-Za-z0-9_.-]*(\\*[A-Za-z_][A-Za-z0-9_.-]*:[A-Za-z_][A-Za-z0-9_.-]*)+\\))$",
+            "description": "A unit string representation as defined in OIM Common §3.4. Must consist only of QNames (prefix:localname), '*' (multiplication), '/' (division), and '()' (grouping parentheses). No whitespace is permitted. Valid forms: a single QName (e.g. 'iso4217:EUR'), QNames joined by '*' (e.g. 'utr:m*utr:m'), or a numerator group '/' denominator group where each group is either a single QName or a parenthesised '*'-separated list of two or more QNames (e.g. 'utr:kg/(utr:m*utr:m)')."
+        },
         "footnoteTypeQName": {
             "$ref": "#/definitions/QName",
             "xbrlType": "footnoteTypeQName",
             "description": "QName that references a footnoteType object defined in the xbrlModel."
         },
-        "relationshipConstraint": {
+        "referenceableObjectTypeQName": {
             "type": "string",
-            "xbrlType": "relationshipConstraint",
-            "pattern": "^relationship\\.(source|target|property|properties)(?:\\.[A-Za-z_][A-Za-z0-9_]*(?::[A-Za-z_][A-Za-z0-9_]*)?)*\\s*(==|!=|>=|<=|>|<)\\s*[^=<>!()]+(?:\\s*(AND|OR|NOT)\\s*relationship\\.(source|target|property|properties)(?:\\.[A-Za-z_][A-Za-z0-9_]*(?::[A-Za-z_][A-Za-z0-9_]*)?)*\\s*(==|!=|>=|<=|>|<)\\s*[^=<>!()]+)*$",
-            "description": "A constraint expression string as defined in the specification (oim-taxonomy.md), expressing boolean logic over properties of the source, target, and relationship."
+            "xbrlType": "referenceableObjectTypeQName",
+            "enum": [
+                "xbrl:XBRLModelObject",
+                "xbrl:headingObject",
+                "xbrl:conceptObject",
+                "xbrl:domainClassObject",
+                "xbrl:dimensionObject",
+                "xbrl:domainNetworkObject",
+                "xbrl:memberObject",
+                "xbrl:referenceObject",
+                "xbrl:cubeObject",
+                "xbrl:entityObject",
+                "xbrl:quantityTypeObject",
+                "xbrl:unitObject",
+                "xbrl:periodObject",
+                "xbrl:factObject",
+                "xbrl:footnoteObject",
+                "xbrl:transformObject",
+                "xbrl:factSourceObject",
+                "xbrl:factMapObject",
+                "xbrl:tableTemplateObject",
+                "xbrl:jsonTemplateMapObject",
+                "xbrl:XMLTemplateMapObject",
+                "xbrl:groupObject",
+                "xbrl:networkObject",
+                "xbrl:dataTypeObject",
+                "xbrl:scalarTypeObject",
+                "xbrl:collectionTypeObject",
+                "xbrl:factLocatorTypeObject",
+                "xbrl:relationshipTypeObject",
+                "xbrl:propertyTypeObject",
+                "xbrl:moduleTypeObject",
+                "xbrl:labelTypeObject",
+                "xbrl:referenceTypeObject",
+                "xbrl:cubeTypeObject",
+                "xbrl:layoutObject",
+                "xbrl:dataTableObject",
+                "xbrl:finalTaxonomyObject"
+            ]
+        },
+        "primaryObjectTypeQName": {
+            "type": "string",
+            "xbrlType": "primaryObjectTypeQName",
+            "enum": [
+                "xbrl:XBRLModelObject",
+                "xbrl:headingObject",
+                "xbrl:conceptObject",
+                "xbrl:domainClassObject",
+                "xbrl:dimensionObject",
+                "xbrl:domainNetworkObject",
+                "xbrl:memberObject",
+                "xbrl:referenceObject",
+                "xbrl:cubeObject",
+                "xbrl:entityObject",
+                "xbrl:quantityTypeObject",
+                "xbrl:unitObject",
+                "xbrl:periodObject",
+                "xbrl:factObject",
+                "xbrl:footnoteObject",
+                "xbrl:transformObject",
+                "xbrl:factSourceObject",
+                "xbrl:factMapObject",
+                "xbrl:tableTemplateObject",
+                "xbrl:jsonTemplateMapObject",
+                "xbrl:XMLTemplateMapObject",
+                "xbrl:groupObject",
+                "xbrl:networkObject",
+                "xbrl:dataTypeObject",
+                "xbrl:scalarTypeObject",
+                "xbrl:collectionTypeObject",
+                "xbrl:factLocatorTypeObject",
+                "xbrl:relationshipTypeObject",
+                "xbrl:propertyTypeObject",
+                "xbrl:moduleTypeObject",
+                "xbrl:labelTypeObject",
+                "xbrl:referenceTypeObject",
+                "xbrl:cubeTypeObject",
+                "xbrl:layoutObject",
+                "xbrl:dataTableObject",
+                "xbrl:finalTaxonomyObject",
+                "xbrl:labelObject",
+                "xbrl:importTaxonomyObject",
+                "xbrl:namespacePrefixObject",
+                "xbrl:impliedObjectObject"
+            ]
         },
         "SQName": {
             "type": "string",
@@ -3568,7 +3595,8 @@
                 "conceptName": {
                     "type": "string",
                     "pattern": "^[A-Za-z_][A-Za-z0-9_.-]*:[A-Za-z_][A-Za-z0-9_.-]*$",
-                    "description": "QName of a concept object that has a date fact value."
+                    "description": "QName of a concept object that has a date fact value.",
+                    "xbrlType": "conceptQname"
                 },
                 "context": {
                     "type": "string",
@@ -3609,52 +3637,13 @@
             ],
             "additionalProperties": false
         },
-        "valueSourceObject": {
+        "factValueSourceObject": {
             "type": "object",
-            "description": "Identifies the content of an embedding or accompanying information source from which the value of a fact is obtained: the concatenation, in order, of the content its sources identify, to which transformation, scale and sign are then applied. When the fact has a value, or is nil, it only identifies where the fact is displayed.",
-            "properties": {
-                "reportSource": {
-                    "$ref": "#/definitions/QName",
-                    "description": "QName identifying the source document via the sourceMappings array of the documentInfo object."
-                },
-                "transformation": {
-                    "$ref": "#/definitions/QName",
-                    "xbrlType": "transformationQName",
-                    "description": "QName of a transformation to apply to the concatenated source text (e.g. locale date conversion)."
-                },
-                "scale": {
-                    "type": "integer",
-                    "description": "Power of 10 to multiply the extracted numeric value (e.g. 6 for millions)."
-                },
-                "sign": {
-                    "type": "string",
-                    "enum": [
-                        "-"
-                    ],
-                    "description": "Set to '-' if the extracted source value must be negated to produce the canonical fact value."
-                },
-                "sources": {
-                    "type": "array",
-                    "description": "Ordered set of sourceLocator objects, each identifying one region of the source content.",
-                    "items": {
-                        "$ref": "#/definitions/sourceLocatorObject"
-                    },
-                    "minItems": 1,
-                    "uniqueItems": true
-                }
-            },
-            "required": [
-                "sources"
-            ],
-            "additionalProperties": false
-        },
-        "sourceLocatorObject": {
-            "type": "object",
-            "description": "Identifies one region of content in a source document, by the locator properties of the factLocatorType that applies to it.",
+            "description": "A source locator object: identifies one region of the source content, using properties validated against the fact locator type of the fact source.",
             "properties": {
                 "properties": {
                     "type": "array",
-                    "description": "Locator properties validated against the requiredProperties and allowedProperties of the applicable factLocatorType.",
+                    "description": "Fragment-specific addressing properties validated against the requiredProperties, optionalProperties and additionalPropertiesAllowed of the locatorType declared on the parent factValue.",
                     "items": {
                         "$ref": "#/definitions/propertyObject"
                     },
@@ -3685,14 +3674,18 @@
                     "description": "Set of property QNames that MUST appear on every fact Locator of this type.",
                     "minItems": 1
                 },
-                "allowedProperties": {
+                "optionalProperties": {
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/QName"
                     },
                     "uniqueItems": true,
-                    "description": "Set of property QNames that MAY appear on a fact locator of this type. Properties outside this set are not permitted.",
+                    "description": "Set of property QNames that MAY appear on a source locator of this type, in addition to the required properties.",
                     "minItems": 1
+                },
+                "additionalPropertiesAllowed": {
+                    "type": "boolean",
+                    "description": "If false, a source locator of this type can only have properties in requiredProperties or optionalProperties. Defaults to true."
                 }
             },
             "required": [

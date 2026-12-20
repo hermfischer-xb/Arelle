@@ -3,7 +3,7 @@ See COPYRIGHT.md for copyright information.
 
 xBRL-CSV built-in fact map.
 
-Implements the ``xbrl:xBRL-CSV`` built-in fact map: it loads a standalone
+Implements the ``xbrlx:xBRL-CSV`` built-in fact map: it loads a standalone
 xBRL-CSV *report* (an xBRL-CSV metadata JSON document plus its companion CSV
 data files) into ``XbrlFact`` objects, mirroring the
 xBRL-XML ([LoadXbrlXmlFacts.py](LoadXbrlXmlFacts.py)) and xBRL-JSON

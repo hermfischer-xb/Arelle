@@ -7,11 +7,11 @@ A lightweight, lazily-loaded facade over `pikepdf` (with optional fallback to
 `pypdf`) that exposes the three lookup primitives the OIM-Taxonomy PDF
 locator types need:
 
-  * :meth:`textByFormField` — AcroForm field by ``/T`` name (xbrl:pdfFormField)
+  * :meth:`textByFormField` — AcroForm field by ``/T`` name (xbrlfs:pdfFormField)
   * :meth:`textByMcid` — marked-content sequence by ``(page, mcid)``
-    (xbrl:pdfMcid / xbrl:pdfPage)
+    (xbrlfs:pdfMcid / xbrlfs:pdfPage)
   * :meth:`textByStructElemId` — structure tree element by ``/ID``
-    (xbrl:pdfElementId)
+    (xbrlfs:pdfElementId)
 
 The full content-stream walker in ``arelle/plugin/loadFromPDF.py`` is the
 reference implementation; this helper exposes only the high-level API needed
@@ -216,7 +216,7 @@ class PdfTextExtractor:
 
         Collects text within BDC/EMC pairs, decoding ``Tj``/``TJ`` show operands
         through each font's ToUnicode CMap. Kept page-scoped so a viewer/resolver
-        resolving a single ``xbrl:pdfMcid`` locator need not walk the whole
+        resolving a single ``xbrlfs:pdfMcid`` locator need not walk the whole
         document (the full-document walk is ~minutes on large filings)."""
         out: Dict[int, str] = {}
         try:

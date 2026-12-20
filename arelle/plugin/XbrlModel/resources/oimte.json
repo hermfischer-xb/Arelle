@@ -6,8 +6,7 @@
             "oimte": "https://xbrl.org/2026/oimtaxonomy/error",
             "oime": "http://www.xbrl.org/2021/oim/error",
             "xbrl": "https://xbrl.org/2026",
-            "xs": "http://www.w3.org/2001/XMLSchema",
-            "xbrlm": "https://xbrl.org/2026/model"
+            "xs": "http://www.w3.org/2001/XMLSchema"
         },
         "documentNamespacePrefix": "oimte"
     },
@@ -16,7 +15,7 @@
         "version": "1.0",
         "importedTaxonomies": [
             {
-                "xbrlModelName": "xbrlm:base"
+                "xbrlModelName": "xbrl:base"
             }
         ],
         "propertyTypes": [
@@ -22675,7 +22674,7 @@
                     },
                     {
                         "property": "xbrl:conformanceTestDescription",
-                        "value": "A fact valueSource uses property xbrl:htmlDataAttribute, but the factLocatorType in use (xbrl:htmlElementLocatorType, resolved via factLocatorType on the sourceMappings entry) only permits xbrl:htmlElementId in its allowedProperties. The processor must raise oimte:disallowedObjectProperty."
+                        "value": "A fact valueSource uses property xbrlfs:htmlDataAttribute, but the factLocatorType in use (xbrlfs:htmlElementLocatorType, resolved via factLocatorType on the sourceMappings entry) only permits xbrlfs:htmlElementId in its allowedProperties. The processor must raise oimte:disallowedObjectProperty."
                     },
                     {
                         "property": "xbrl:specificationErrorURI",
@@ -22795,7 +22794,7 @@
                     },
                     {
                         "property": "xbrl:conformanceTestDescription",
-                        "value": "The fact defines a valueSource with an xbrl:htmlElementId source locator but no 'reportSource' property. The documentInfo.sourceMappings array contains three entries (exp:htmlSource, exp:htmlSource2, exp:htmlSource3). Per the File reference resolution rules, when sourceMappings contains more than one entry and no 'reportSource' property is specified, the processor MUST raise oimte:factSourceResolutionFailed."
+                        "value": "The fact defines a valueSource with an xbrlfs:htmlElementId source locator but no 'reportSource' property. The documentInfo.sourceMappings array contains three entries (exp:htmlSource, exp:htmlSource2, exp:htmlSource3). Per the File reference resolution rules, when sourceMappings contains more than one entry and no 'reportSource' property is specified, the processor MUST raise oimte:factSourceResolutionFailed."
                     }
                 ]
             },

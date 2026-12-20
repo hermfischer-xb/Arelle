@@ -1,0 +1,160 @@
+{
+    "$schema": "../schemas/tavi-schema.json",
+    "documentInfo": {
+        "documentType": "https://xbrl.org/2026/module",
+        "namespaces": {
+            "xbrl": "https://xbrl.org/2026",
+            "xbrlr": "https://xbrl.org/2026/report",
+            "xbrlfs": "https://xbrl.org/2026/factSource",
+            "xs": "http://www.w3.org/2001/XMLSchema"
+        },
+        "documentNamespacePrefix": "xbrlfs"
+    },
+    "xbrlModel": {
+        "name": "xbrlfs:factSource",
+        "frameworkName": "Core",
+        "version": "2026",
+        "importedTaxonomies": [
+            {
+                "xbrlModelName": "xbrl:base"
+            },
+            {
+                "xbrlModelName": "xbrlr:dataTypes"
+            }
+        ],
+        "propertyTypes": [
+            {
+                "name": "xbrlfs:htmlElementId",
+                "dataType": "xbrlr:stringCollection",
+                "definitional": false,
+                "allowedObjects": [
+                    "xbrl:factValueSourceObject",
+                    "xbrl:factValueAnchorObject"
+                ]
+            },
+            {
+                "name": "xbrlfs:htmlEscape",
+                "dataType": "xs:boolean",
+                "definitional": false,
+                "allowedObjects": [
+                    "xbrl:factValueSourceObject"
+                ]
+            },
+            {
+                "name": "xbrlfs:htmlDataAttribute",
+                "dataType": "xs:string",
+                "definitional": false,
+                "allowedObjects": [
+                    "xbrl:factValueSourceObject"
+                ]
+            },
+            {
+                "name": "xbrlfs:pdfFormField",
+                "dataType": "xs:string",
+                "definitional": false,
+                "allowedObjects": [
+                    "xbrl:factValueSourceObject"
+                ]
+            },
+            {
+                "name": "xbrlfs:pdfPage",
+                "dataType": "xs:integer",
+                "definitional": false,
+                "allowedObjects": [
+                    "xbrl:factValueSourceObject"
+                ]
+            },
+            {
+                "name": "xbrlfs:pdfMcid",
+                "dataType": "xbrlr:stringCollection",
+                "definitional": false,
+                "allowedObjects": [
+                    "xbrl:factValueSourceObject"
+                ]
+            },
+            {
+                "name": "xbrlfs:pdfElementId",
+                "dataType": "xs:string",
+                "definitional": false,
+                "allowedObjects": [
+                    "xbrl:factValueSourceObject"
+                ]
+            },
+            {
+                "name": "xbrlfs:pdfEscape",
+                "dataType": "xs:boolean",
+                "definitional": false,
+                "allowedObjects": [
+                    "xbrl:factValueSourceObject"
+                ]
+            },
+            {
+                "name": "xbrlfs:tabularPath",
+                "dataType": "xs:string",
+                "definitional": false,
+                "allowedObjects": [
+                    "xbrl:factValueSourceObject"
+                ]
+            }
+        ],
+        "factLocatorTypes": [
+            {
+                "name": "xbrlfs:htmlElementLocatorType",
+                "sourceMediaType": "text/html",
+                "requiredProperties": [
+                    "xbrlfs:htmlElementId"
+                ],
+                "additionalPropertiesAllowed": false
+            },
+            {
+                "name": "xbrlfs:htmlDataAttributeLocatorType",
+                "sourceMediaType": "text/html",
+                "requiredProperties": [
+                    "xbrlfs:htmlDataAttribute"
+                ],
+                "additionalPropertiesAllowed": false
+            },
+            {
+                "name": "xbrlfs:pdfFormFieldLocatorType",
+                "sourceMediaType": "application/pdf",
+                "requiredProperties": [
+                    "xbrlfs:pdfFormField"
+                ],
+                "additionalPropertiesAllowed": false
+            },
+            {
+                "name": "xbrlfs:pdfContentLocatorType",
+                "sourceMediaType": "application/pdf",
+                "requiredProperties": [
+                    "xbrlfs:pdfPage"
+                ],
+                "optionalProperties": [
+                    "xbrlfs:pdfMcid",
+                    "xbrlfs:pdfElementId",
+                    "xbrlfs:pdfEscape"
+                ],
+                "additionalPropertiesAllowed": false
+            },
+            {
+                "name": "xbrlfs:tabularLocatorType",
+                "sourceMediaType": "text/csv",
+                "requiredProperties": [
+                    "xbrlfs:tabularPath"
+                ],
+                "additionalPropertiesAllowed": false
+            }
+        ],
+        "factMaps": [
+            {
+                "name": "xbrlfs:xBRL-JSON"
+            },
+            {
+                "name": "xbrlfs:xBRL-XML"
+            },
+            {
+                "name": "xbrlfs:inline-XBRL-1.1",
+                "factLocatorType": "xbrlfs:htmlElementLocatorType"
+            }
+        ]
+    }
+}

@@ -9,7 +9,7 @@ from .XbrlLabel import XbrlLabel
 from .XbrlModule import XbrlModule, xbrlObjectTypes, xbrlObjectQNames, referencableObjectTypes
 from .XbrlObject import XbrlReferencableModelObject
 from .XbrlFact import XbrlFact, XbrlFootnote
-from .XbrlConst import builtInPrefixTaxonomies
+from .XbrlConst import coreModuleFiles
 
 qnXbrlLabelObject = None
 
@@ -25,12 +25,12 @@ def _qnLabelObj():
 def validateImportFamily(compMdl, module, oimFile, *, assertObjectType, validateQNameReference, validateProperties):
     """Validate importedTaxonomies on the taxonomy module: importObjectTypes correctness and
        finalTaxonomy-driven extension restrictions."""
-    # oim-taxonomy §322: import mappings MUST NOT be defined for built-in models. Any importMapping
-    # entry whose xbrlModelName resolves to a built-in taxonomy prefix is illegal.
+    # tavi-01 "Core modules": core modules MUST NOT be included in an import mapping (registry
+    # modules, by contrast, are imported through one).
     for mapQn in getattr(module, "_importMapping", None) or ():
-        if mapQn.prefix in builtInPrefixTaxonomies:
-            emit_error(compMdl, "oimte:illegalImportMappingForBuiltInTaxonomy",
-                       _("The importMapping MUST NOT define an entry for the built-in taxonomy %(qname)s."),
+        if mapQn in coreModuleFiles:
+            emit_error(compMdl, "oimte:illegalImportMappingForCoreModule",
+                       _("The importMapping MUST NOT define an entry for the core module %(qname)s."),
                        xbrlObject=module, qname=mapQn)
     for impTxObj in module.importedTaxonomies or ():
         assertObjectType(compMdl, impTxObj, XbrlImportTaxonomy)

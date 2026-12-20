@@ -37,7 +37,7 @@ import io, json, os
 
 from arelle.ModelValue import QName
 
-from .XbrlConst import xbrl as xbrlNs
+from .XbrlConst import xbrl as xbrlNs, xbrlfs as xbrlfsNs
 from .XbrlFact import XbrlValueSource, XbrlSourceLocator
 from .XbrlProperty import XbrlProperty
 
@@ -51,7 +51,7 @@ INTO_DERIVED = "derivedContent"
 AUTHORITY_DOCUMENT = "document"
 AUTHORITY_VALUE = "value"
 
-qnHtmlElementId = QName("xbrl", xbrlNs, "htmlElementId")
+qnHtmlElementId = QName("xbrlfs", xbrlfsNs, "htmlElementId")
 
 
 def loadJournal(cntlr, path):

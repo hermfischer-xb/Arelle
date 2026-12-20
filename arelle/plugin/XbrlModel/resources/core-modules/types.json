@@ -1,0 +1,216 @@
+{
+  "$schema": "../schemas/tavi-schema.json",
+  "documentInfo": {
+    "documentType": "https://xbrl.org/2026/module",
+    "namespaces": {
+      "xbrl": "https://xbrl.org/2026",
+      "xbrlr": "https://xbrl.org/2026/report",
+      "xs": "http://www.w3.org/2001/XMLSchema",
+      "xbrlq": "https://xbrl.org/2026/quantity"
+    },
+    "documentNamespacePrefix": "xbrlr"
+  },
+  "xbrlModel": {
+    "name": "xbrlr:dataTypes",
+    "frameworkName": "Core",
+    "version": "2025",
+    "importedTaxonomies": [
+      {
+        "xbrlModelName": "xs:XMLSchemaTypes"
+      },
+      {
+        "xbrlModelName": "xbrlq:quantityTypes"
+      },
+      {
+        "xbrlModelName": "xbrl:base"
+      }
+    ],
+    "dataTypes": [
+      {
+        "name": "xbrlr:aggregationType",
+        "baseType": "xs:string",
+        "enumeration": [
+          "sum",
+          "count",
+          "max",
+          "min",
+          "avg",
+          "concat",
+          "median",
+          "first",
+          "last",
+          "stdev"
+        ]
+      },
+      {
+        "name": "xbrlr:weightType",
+        "baseType": "xs:decimal",
+        "enumeration": [
+          "1",
+          "-1"
+        ],
+        "allowedObjects": [
+          "xbrl:propertyTypeObject"
+        ]
+      },
+      {
+        "name": "xbrlr:duration",
+        "baseType": "xs:duration"
+      },
+      {
+        "name": "xbrlr:enumeration",
+        "baseType": "xbrl:noLangToken",
+        "patterns": [
+          "[A-Za-z][-A-Za-z0-9+-.]*:\\S+#[\\i-[:]][\\c-[:]]*"
+        ]
+      },
+      {
+        "name": "xbrlr:escaped",
+        "baseType": "xs:string"
+      },
+      {
+        "name": "xbrlr:xmlNodes",
+        "baseType": "xbrlr:escaped"
+      },
+      {
+        "name": "xbrlr:xml",
+        "baseType": "xbrlr:xmlNodes",
+        "allowedObjects": [
+          "xbrl:conceptObject"
+        ]
+      },
+      {
+        "name": "xbrlr:textBlock",
+        "baseType": "xbrlr:xmlNodes",
+        "allowedObjects": [
+          "xbrl:conceptObject"
+        ]
+      },
+      {
+        "name": "xbrlr:percent",
+        "baseType": "xs:decimal",
+        "allowedObjects": [
+          "xbrl:conceptObject"
+        ]
+      },
+      {
+        "name": "xbrlr:noDecimalsDecimal",
+        "baseType": "xs:decimal",
+        "fractionDigits": 0,
+        "allowedObjects": [
+          "xbrl:conceptObject"
+        ]
+      },
+      {
+        "name": "xbrlr:nonNegativeDecimal",
+        "baseType": "xs:decimal",
+        "minInclusive": 0,
+        "allowedObjects": [
+          "xbrl:conceptObject"
+        ]
+      },
+      {
+        "name": "xbrlr:nonNegativeNoDecimalsDecimal",
+        "baseType": "xs:decimal",
+        "fractionDigits": 0,
+        "minInclusive": 0,
+        "allowedObjects": [
+          "xbrl:conceptObject"
+        ]
+      },
+      {
+        "name": "xbrlr:guidance",
+        "baseType": "xs:string"
+      },
+      {
+        "name": "xbrlr:dateTime",
+        "baseType": "xs:dateTime",
+        "patterns": [
+          ".*T.*"
+        ]
+      },
+      {
+        "name": "xbrlr:partialDate",
+        "baseType": "xs:string",
+        "allowedObjects": [
+          "xbrl:conceptObject"
+        ],
+        "patterns": [
+          "-?[0-9]{4,}(-[0-9]{2}(-[0-9]{2}(T[0-9]{2}(:[0-9]{2}(:[0-9]{2})?)?)?)?)?"
+        ]
+      },
+      {
+        "name": "xbrlr:perUnit",
+        "baseType": "xs:decimal"
+      },
+      {
+        "name": "xbrlr:reportAttributeType",
+        "baseType": "xs:string",
+        "enumeration": [
+          "reportDate",
+          "reportFilingDate",
+          "reportName",
+          "reportingEntity",
+          "reportingPeriod",
+          "reportIdentifier"
+        ]
+      },
+      {
+        "name": "xbrlr:emoji",
+        "baseType": "xs:string"
+      },
+      {
+        "name": "xbrlr:periodString",
+        "baseType": "xs:string"
+      },
+      {
+        "name": "xbrlr:startEndDates",
+        "baseType": "xs:anySimpleType"
+      },
+      {
+        "name": "xbrlr:unitString",
+        "baseType": "xs:string"
+      },
+      {
+        "name": "xbrlr:realURL",
+        "baseType": "xs:anyURI"
+      },
+      {
+        "name": "xbrlr:linkToMarkdownFormat",
+        "baseType": "xbrlr:realURL"
+      }
+    ],
+    "collectionTypes": [
+      {
+        "name": "xbrlr:QNameSet",
+        "dataType": "xs:QName",
+        "uniqueValues": true,
+        "orderedValues": true
+      },
+      {
+        "name": "xbrlr:excludedIntervalsSet",
+        "dataType": "xs:string",
+        "uniqueValues": true,
+        "orderedValues": false
+      },
+      {
+        "name": "xbrlr:stringCollection",
+        "dataType": "xs:string",
+        "minItems": 1,
+        "orderedValues": true
+      },
+      {
+        "name": "xbrlr:gYearList",
+        "dataType": "xs:gYear",
+        "uniqueValues": true,
+        "orderedValues": false
+      },
+      {
+        "name": "xbrlr:SQNames",
+        "dataType": "xbrl:SQName",
+        "uniqueValues": true,
+        "orderedValues": true
+      }
+    ]
+  }
+}

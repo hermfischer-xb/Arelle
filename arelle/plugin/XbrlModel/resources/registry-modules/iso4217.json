@@ -1,0 +1,1580 @@
+{
+    "$schema": "../schemas/tavi-schema.json",
+    "documentInfo": {
+        "documentType": "https://xbrl.org/2026/module",
+        "namespaces": {
+            "xbrl": "https://xbrl.org/2026",
+            "xbrlq": "https://xbrl.org/2026/quantity",
+            "utr": "https://xbrl.org/2026/utr",
+            "iso4217": "http://www.xbrl.org/2003/iso4217"
+        },
+        "documentNamespacePrefix":"iso4217"
+    },
+    "xbrlModel": {
+        "frameworkName": "Core",
+        "name": "iso4217:currencyUnits",
+        "version": "2025",
+        "importedTaxonomies": [
+            {
+                "xbrlModelName": "xbrlq:quantityTypes"
+            },
+            {
+                "xbrlModelName": "xbrl:base"
+            },
+            {
+                "xbrlModelName": "utr:units"
+            }
+        ],
+        "units": [
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:AED"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:AFN"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:ALL"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:AMD"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:ANG"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:AOA"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:ARS"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:AUD"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:AWG"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:AZN"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:BAM"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:BBD"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:BDT"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:BGN"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:BHD"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:BIF"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:BMD"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:BND"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:BOB"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:BOV"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:BRL"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:BSD"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:BTN"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:BWP"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:BYN"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:BYR"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:BZD"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:CAD"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:CDF"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:CHE"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:CHF"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:CHW"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:CLF"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:CLP"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:CNY"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:COP"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:COU"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:CRC"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:CUC"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:CUP"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:CVE"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:CZK"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:DJF"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:DKK"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:DOP"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:DZD"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:EEK"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:EGP"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:ERN"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:ETB"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:EUR"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:FJD"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:FKP"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:GBP"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:GEL"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:GHS"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:GIP"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:GMD"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:GNF"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:GTQ"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:GYD"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:HKD"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:HNL"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:HRK"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:HTG"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:HUF"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:IDR"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:ILS"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:INR"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:IQD"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:IRR"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:ISK"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:JMD"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:JOD"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:JPY"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:KES"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:KGS"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:KHR"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:KMF"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:KPW"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:KRW"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:KWD"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:KYD"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:KZT"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:LAK"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:LBP"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:LKR"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:LRD"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:LSL"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:LTL"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:LVL"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:LYD"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:MAD"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:MDL"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:MGA"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:MKD"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:MMK"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:MNT"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:MOP"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:MRO"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:MRU"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:MUR"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:MVR"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:MWK"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:MXN"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:MXV"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:MYR"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:MZN"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:NAD"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:NGN"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:NIO"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:NOK"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:NPR"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:NZD"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:OMR"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:PAB"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:PEN"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:PGK"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:PHP"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:PKR"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:PLN"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:PYG"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:QAR"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:RON"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:RSD"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:RUB"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:RWF"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:SAR"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:SBD"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:SCR"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:SDG"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:SEK"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:SGD"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:SHP"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:SLL"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:SLE"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:SOS"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:SRD"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:SSP"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:STD"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:STN"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:SVC"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:SYP"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:SZL"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:THB"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:TJS"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:TMT"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:TND"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:TOP"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:TRY"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:TTD"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:TWD"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:TZS"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:UAH"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:UGX"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:USD"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:USN"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:USS"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:UYI"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:UYU"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:UYW"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:UZS"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:VEB"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:VEF"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:VES"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:VED"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:VND"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:VUV"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:WST"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:XAF"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:XAG"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:XAU"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:XBA"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:XBB"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:XBC"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:XBD"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:XCD"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:XDR"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:XFU"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:XOF"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:XPD"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:XPF"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:XPT"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:XSU"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:XUA"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:YER"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:ZAR"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:ZMK"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:ZMW"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:ZWG"
+            },
+            {
+                "quantity": "xbrlq:monetary",
+                "name": "iso4217:ZWL"
+            }
+        ],
+        "domainNetworks": [
+            {
+                "name": "iso4217:CurrencyUnits",
+                "domainClass": "xbrl:unitDomain",
+                "relationships": [
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:AED"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:AFN"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:ALL"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:AMD"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:ANG"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:AOA"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:ARS"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:AUD"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:AWG"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:AZN"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:BAM"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:BBD"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:BDT"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:BGN"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:BHD"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:BIF"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:BMD"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:BND"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:BOB"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:BOV"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:BRL"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:BSD"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:BTN"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:BWP"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:BYN"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:BYR"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:BZD"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:CAD"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:CDF"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:CHE"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:CHF"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:CHW"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:CLF"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:CLP"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:CNY"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:COP"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:COU"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:CRC"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:CUC"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:CUP"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:CVE"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:CZK"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:DJF"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:DKK"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:DOP"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:DZD"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:EEK"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:EGP"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:ERN"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:ETB"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:EUR"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:FJD"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:FKP"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:GBP"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:GEL"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:GHS"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:GIP"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:GMD"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:GNF"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:GTQ"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:GYD"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:HKD"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:HNL"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:HRK"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:HTG"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:HUF"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:IDR"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:ILS"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:INR"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:IQD"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:IRR"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:ISK"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:JMD"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:JOD"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:JPY"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:KES"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:KGS"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:KHR"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:KMF"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:KPW"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:KRW"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:KWD"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:KYD"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:KZT"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:LAK"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:LBP"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:LKR"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:LRD"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:LSL"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:LTL"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:LVL"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:LYD"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:MAD"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:MDL"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:MGA"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:MKD"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:MMK"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:MNT"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:MOP"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:MRO"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:MRU"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:MUR"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:MVR"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:MWK"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:MXN"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:MXV"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:MYR"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:MZN"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:NAD"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:NGN"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:NIO"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:NOK"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:NPR"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:NZD"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:OMR"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:PAB"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:PEN"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:PGK"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:PHP"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:PKR"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:PLN"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:PYG"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:QAR"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:RON"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:RSD"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:RUB"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:RWF"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:SAR"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:SBD"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:SCR"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:SDG"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:SEK"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:SGD"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:SHP"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:SLL"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:SLE"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:SOS"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:SRD"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:SSP"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:STD"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:STN"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:SVC"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:SYP"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:SZL"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:THB"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:TJS"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:TMT"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:TND"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:TOP"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:TRY"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:TTD"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:TWD"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:TZS"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:UAH"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:UGX"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:USD"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:USN"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:USS"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:UYI"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:UYU"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:UYW"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:UZS"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:VEB"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:VEF"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:VES"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:VED"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:VND"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:VUV"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:WST"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:XAF"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:XAG"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:XAU"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:XBA"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:XBB"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:XBC"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:XBD"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:XCD"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:XDR"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:XFU"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:XOF"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:XPD"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:XPF"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:XPT"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:XSU"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:XUA"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:YER"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:ZAR"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:ZMK"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:ZMW"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:ZWG"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "iso4217:ZWL"
+                    }
+                ]
+            }
+        ],
+        "quantityTypes": [
+            {
+                "name": "iso4217:ISOCurrency",
+                "base": "xbrlq:monetary",
+                "allowedUnits": [
+                    {
+                        "numeratorComponents": [
+                            "iso4217:CurrencyUnits"
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

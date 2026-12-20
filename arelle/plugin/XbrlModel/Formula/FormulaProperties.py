@@ -940,11 +940,11 @@ def _effectiveWeight(txmy, propName, args, ctx) -> FormulaValue:
     """Effective calculation weight between two concepts.
 
     Aggregated over every network whose relationship type is
-    xbrl:summation-concept; 0 where the weight is not the same in all of them,
+    xbrla:summation-concept; 0 where the weight is not the same in all of them,
     or where no path relates the concepts.
     """
     from arelle.ModelValue import qname as mkQn
-    from XbrlModel.XbrlConst import xbrl, qnXbrlRootSource
+    from XbrlModel.XbrlConst import xbrla, qnXbrlRootSource, qnsXbrlSummationConcept
     from XbrlModel.XbrlNetwork import XbrlNetwork
     if len(args) < 2:
         raise FormulaRuntimeError(
@@ -955,8 +955,8 @@ def _effectiveWeight(txmy, propName, args, ctx) -> FormulaValue:
 
     src, tgt = asQn(args[0].value), asQn(args[1].value)
     wantNetwork = asQn(args[2].value) if len(args) > 2 and args[2].type != FormulaValueType.NONE else None
-    summationQns = (mkQn(xbrl, "xbrl:summation-concept"), mkQn(xbrl, "xbrl:summation-item"))
-    weightQn = mkQn(xbrl, "xbrl:weight")
+    summationQns = qnsXbrlSummationConcept
+    weightQn = mkQn(xbrla, "xbrla:weight")
 
     def weightOf(rel):
         for p in rel.properties or ():
@@ -1556,7 +1556,7 @@ def _relationshipProp(nav, propName: str, args, ctx) -> FormulaValue:
         return _propertyByQName(rel, args[0].value, ctx)
 
     # Property-name shorthand over the relationship's link properties, so that
-    # `weight` and `preferredLabel` reach xbrl:weight and xbrl:preferredLabel.
+    # `weight` and `preferredLabel` reach xbrla:weight and xbrl:preferredLabel.
     shorthand = _propertyByLocalName(rel, propName)
     if shorthand is not None:
         return shorthand

@@ -1,0 +1,135 @@
+{
+    "$schema": "../schemas/tavi-schema.json",
+    "documentInfo": {
+        "documentType": "https://xbrl.org/2026/resourceBundle",
+        "namespaces": {
+            "xbrl": "https://xbrl.org/2026",
+            "xbrlr": "https://xbrl.org/2026/report",
+            "xbrlq": "https://xbrl.org/2026/quantity",
+            "xbrlr-refs": "https://xbrl.org/2026/reportReferences",
+            "ref": "https://xbrl.org/2026/ref"
+        },
+        "documentNamespacePrefix": "xbrlr-refs"
+    },
+    "xbrlModel": {
+        "name": "xbrlr-refs:dataTypes-references",
+        "frameworkName": "Core",
+        "version": "2026",
+        "referenceModel": "ref:referenceProperties",
+        "references": [
+            {
+                "name": "xbrlr-refs:ITARequirementReference",
+                "forObjects": [
+                    "xbrlr:escaped",
+                    "xbrlr:xmlNodes",
+                    "xbrlr:xml",
+                    "xbrlr:textBlock",
+                    "xbrlr:percent",
+                    "xbrlq:area",
+                    "xbrlq:volume",
+                    "xbrlq:mass",
+                    "xbrlq:weight",
+                    "xbrlq:energy",
+                    "xbrlq:power",
+                    "xbrlq:length",
+                    "xbrlq:memory"
+                ],
+                "referenceType": "xbrl:dataTypeRequirement",
+                "properties": [
+                    {
+                        "property": "ref:Requirement",
+                        "value": "Interoperable Taxonomy Architecture (ITA) initiative requirement for alignment of the EDINET, IFRS and US GAAP taxonomies."
+                    }
+                ]
+            },
+            {
+                "name": "xbrlr-refs:PartialDateRequirementReference",
+                "forObjects": [
+                    "xbrlr:partialDate"
+                ],
+                "referenceType": "xbrl:dataTypeRequirement",
+                "properties": [
+                    {
+                        "property": "ref:Requirement",
+                        "value": "This data type is required to represent dates at varying levels of temporal precision, from year only through to full date-time. This is needed for financial reporting scenarios where the exact date of a transaction or contract event is not known with full precision — for example, an investment schedule where the maturity year and month of a bond are known but not the exact day. Fabricating a full date in such cases would misrepresent the precision of the data. The type accepts values conforming to ISO 8601 truncated date representations: YYYY, YYYY-MM, YYYY-MM-DD, YYYY-MM-DDTHH, YYYY-MM-DDTHH:MM, or YYYY-MM-DDTHH:MM:SS."
+                    }
+                ]
+            },
+            {
+                "name": "xbrlr-refs:PerUnitReference",
+                "forObjects": [
+                    "xbrlq:monetaryPerLength",
+                    "xbrlq:monetaryPerArea",
+                    "xbrlq:monetaryPerVolume",
+                    "xbrlq:monetaryPerDuration",
+                    "xbrlq:monetaryPerEnergy",
+                    "xbrlq:monetaryPerMass",
+                    "xbrlq:Monetary_per_Monetary"
+                ],
+                "referenceType": "xbrl:dataTypeRequirement",
+                "properties": [
+                    {
+                        "property": "ref:Requirement",
+                        "value": "These types are required in order to enable validation and conversion of units (via the Unit Types Registry) for values that are expressed as a price per unit for various physical measures, and reflect industry-specific common practice."
+                    }
+                ]
+            },
+            {
+                "name": "xbrlr-refs:RecStatusReference",
+                "forObjects": [
+                    "xbrlr:escaped",
+                    "xbrlr:xmlNodes",
+                    "xbrlr:xml",
+                    "xbrlr:textBlock",
+                    "xbrlr:percent",
+                    "xbrlq:area",
+                    "xbrlq:volume",
+                    "xbrlq:mass",
+                    "xbrlq:weight",
+                    "xbrlq:energy",
+                    "xbrlq:power",
+                    "xbrlq:length",
+                    "xbrlq:memory",
+                    "xbrlr:noDecimalsDecimal",
+                    "xbrlr:nonNegativeDecimal",
+                    "xbrlr:nonNegativeNoDecimalsDecimal",
+                    "xbrlq:insolation",
+                    "xbrlq:temperature",
+                    "xbrlq:pressure",
+                    "xbrlq:frequency",
+                    "xbrlq:irradiance",
+                    "xbrlq:speed",
+                    "xbrlq:planeAngle",
+                    "xbrlq:voltage",
+                    "xbrlq:electricCurrent",
+                    "xbrlq:force",
+                    "xbrlq:electricCharge",
+                    "xbrlr:guidance",
+                    "xbrlq:flow",
+                    "xbrlq:massFlow",
+                    "xbrlq:monetaryPerLength",
+                    "xbrlq:monetaryPerArea",
+                    "xbrlq:monetaryPerVolume",
+                    "xbrlq:monetaryPerDuration",
+                    "xbrlq:monetaryPerEnergy",
+                    "xbrlq:monetaryPerMass",
+                    "xbrlr:dateTime",
+                    "xbrlr:partialDate",
+                    "xbrlq:ghgEmissions",
+                    "xbrlq:energyPerMonetary",
+                    "xbrlq:ghgEmissionsPerMonetary",
+                    "xbrlq:volumePerMonetary",
+                    "xbrlr:enumeration",
+                    "xbrlq:monetary"
+                ],
+                "referenceType": "xbrl:specStatus",
+                "properties": [
+                    {
+                        "property": "ref:Status",
+                        "value": "REC"
+                    }
+                ]
+            }
+        ]
+    }
+}

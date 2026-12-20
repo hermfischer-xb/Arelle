@@ -11,7 +11,7 @@ from collections.abc import Iterable
 from arelle.ModelValue import qname, QName, DateTime, YearMonthDayTimeDuration
 from ordered_set import OrderedSet
 from arelle.oim.Load import EMPTY_DICT
-from .XbrlConst import xbrl, xbrla
+from .XbrlConst import xbrl, xbrla, xbrlx
 from .XbrlDimension import XbrlDomainNetwork
 from .XbrlProperty import XbrlProperty
 from .XbrlTypes import XbrlModuleAlias, QNameKeyType, DefaultTrue, DefaultFalse, NonemptySet
@@ -70,9 +70,11 @@ class XbrlPeriodConstraint(XbrlModelObject):
                         return False
         return True
 
-#: The spec-defined xbrl:usable propertyType (core.json), allowed on xbrl:relationshipObject.
-#: On a domain-network relationship it carries the XBRL 2.1 xbrldt:usable semantics.
-qnUsableProperty = QName("xbrl", xbrl, "usable")
+#: The provisional xbrlx:usable propertyType (resources/xbrlx.json), allowed on xbrl:relationshipObject.
+#: On a domain-network relationship it carries the XBRL 2.1 xbrldt:usable semantics. The split
+#: specification removed xbrl:usable (a member that is a heading everywhere is a heading object);
+#: a translated legacy taxonomy still needs the per-branch form.
+qnUsableProperty = QName("xbrlx", xbrlx, "usable")
 
 def isUsableRelationship(relObj) -> bool:
     """False only when ``relObj`` carries an explicit ``xbrl:usable`` property that is false.
@@ -309,7 +311,7 @@ intervalOfMeasurementPropType = qname(xbrla, "xbrla:intervalOfMeasurement")
 intervalConventionPropType = qname(xbrla, "xbrla:intervalConvention")
 excludedIntervalsPropType = qname(xbrla, "xbrla:excludedIntervals")
 completeTimeSeriesPropType = qname(xbrla, "xbrla:completeTimeSeries")
-aggregationPropType = qname(xbrl, "xbrl:aggregation")
+aggregationPropType = qname(xbrla, "xbrla:aggregation")
 
 periodCoreDim = qname(xbrl, "xbrl:period")
 conceptCoreDim = qname(xbrl, "xbrl:concept")

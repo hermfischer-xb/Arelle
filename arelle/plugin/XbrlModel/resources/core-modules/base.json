@@ -1,0 +1,1058 @@
+{
+    "$schema": "../schemas/tavi-schema.json",
+    "documentInfo": {
+        "documentType": "https://xbrl.org/2026/module",
+        "namespaces": {
+            "xbrl": "https://xbrl.org/2026",
+            "xs": "http://www.w3.org/2001/XMLSchema"
+        },
+        "documentNamespacePrefix": "xbrl"
+    },
+    "xbrlModel": {
+        "name": "xbrl:base",
+        "frameworkName": "Core",
+        "version": "2026",
+        "cubeTypes": [
+            {
+                "name": "xbrl:reportCube",
+                "coreDimensions": [
+                    "xbrl:concept",
+                    "xbrl:period",
+                    "xbrl:unit",
+                    "xbrl:entity",
+                    "xbrl:language"
+                ],
+                "coreDomainClasses": [
+                    "xbrl:conceptDomain"
+                ]
+            },
+            {
+                "name": "xbrl:negativeCube",
+                "baseCubeType": "xbrl:reportCube"
+            }
+        ],
+        "moduleTypes": [
+            {
+                "name": "xbrl:module"
+            },
+            {
+                "name": "xbrl:taxonomy",
+                "allowedObjects": [
+                    "xbrl:conceptObject",
+                    "xbrl:headingObject",
+                    "xbrl:memberObject",
+                    "xbrl:cubeObject",
+                    "xbrl:dimensionObject",
+                    "xbrl:domainNetworkObject",
+                    "xbrl:domainClassObject",
+                    "xbrl:networkObject",
+                    "xbrl:groupObject",
+                    "xbrl:labelObject",
+                    "xbrl:referenceObject",
+                    "xbrl:propertyTypeObject",
+                    "xbrl:relationshipTypeObject",
+                    "xbrl:cubeTypeObject",
+                    "xbrl:dataTypeObject",
+                    "xbrl:quantityTypeObject",
+                    "xbrl:labelTypeObject",
+                    "xbrl:referenceTypeObject",
+                    "xbrl:importTaxonomyObject",
+                    "xbrl:finalTaxonomyObject",
+                    "xbrl:layoutObject",
+                    "xbrl:unitObject",
+                    "xbrl:entityObject"
+                ]
+            },
+            {
+                "name": "xbrl:report",
+                "allowedObjects": [
+                    "xbrl:factObject",
+                    "xbrl:footnoteObject",
+                    "xbrl:entityObject",
+                    "xbrl:unitObject",
+                    "xbrl:importTaxonomyObject",
+                    "xbrl:networkObject"
+                ],
+                "requiredProperties": [
+                    "xbrl:reportDate"
+                ]
+            }
+        ],
+        "dimensions": [
+            {
+                "name": "xbrl:concept",
+                "domainClass": "xbrl:conceptDomain"
+            },
+            {
+                "name": "xbrl:unit",
+                "domainClass": "xbrl:unitDomain"
+            },
+            {
+                "name": "xbrl:period",
+                "domainClass": "xbrl:periodDomain"
+            },
+            {
+                "name": "xbrl:entity",
+                "domainClass": "xbrl:entityDomain"
+            },
+            {
+                "name": "xbrl:language",
+                "domainClass": "xbrl:languageDomain"
+            }
+        ],
+        "domainClasses": [
+            {
+                "name": "xbrl:conceptDomain",
+                "allowedDomainItem": "xbrl:conceptObject"
+            },
+            {
+                "name": "xbrl:periodDomain",
+                "allowedDomainItem": "xbrl:periodObject"
+            },
+            {
+                "name": "xbrl:unitDomain",
+                "allowedDomainItem": "xbrl:unitObject"
+            },
+            {
+                "name": "xbrl:entityDomain",
+                "allowedDomainItem": "xbrl:entityObject"
+            },
+            {
+                "name": "xbrl:languageDomain",
+                "allowedDomainItem": "xbrl:languageType"
+            },
+            {
+                "name": "xbrl:traitDomain",
+                "allowedDomainItem": "xbrl:memberObject"
+            },
+            {
+                "name": "xbrl:nilReasonDomainClass",
+                "allowedDomainItem": "xbrl:memberObject"
+            }
+        ],
+        "labelTypes": [
+            {
+                "name": "xbrl:label",
+                "uri": "http://www.xbrl.org/2003/role/label"
+            },
+            {
+                "name": "xbrl:terseLabel",
+                "uri": "http://www.xbrl.org/2003/role/terseLabel"
+            },
+            {
+                "name": "xbrl:verboseLabel",
+                "uri": "http://www.xbrl.org/2003/role/verboseLabel"
+            },
+            {
+                "name": "xbrl:positiveLabel",
+                "uri": "http://www.xbrl.org/2003/role/positiveLabel",
+                "allowedObjects": [
+                    "xbrl:conceptObject"
+                ]
+            },
+            {
+                "name": "xbrl:positiveTerseLabel",
+                "uri": "http://www.xbrl.org/2003/role/positiveTerseLabel",
+                "allowedObjects": [
+                    "xbrl:conceptObject"
+                ]
+            },
+            {
+                "name": "xbrl:positiveVerboseLabel",
+                "uri": "http://www.xbrl.org/2003/role/positiveVerboseLabel",
+                "allowedObjects": [
+                    "xbrl:conceptObject"
+                ]
+            },
+            {
+                "name": "xbrl:negativeLabel",
+                "uri": "http://www.xbrl.org/2003/role/negativeLabel",
+                "allowedObjects": [
+                    "xbrl:conceptObject"
+                ]
+            },
+            {
+                "name": "xbrl:negativeTerseLabel",
+                "uri": "http://www.xbrl.org/2003/role/negativeTerseLabel",
+                "allowedObjects": [
+                    "xbrl:conceptObject"
+                ]
+            },
+            {
+                "name": "xbrl:negativeVerboseLabel",
+                "uri": "http://www.xbrl.org/2003/role/negativeVerboseLabel",
+                "allowedObjects": [
+                    "xbrl:conceptObject"
+                ]
+            },
+            {
+                "name": "xbrl:zeroLabel",
+                "uri": "http://www.xbrl.org/2003/role/zeroLabel",
+                "allowedObjects": [
+                    "xbrl:conceptObject"
+                ]
+            },
+            {
+                "name": "xbrl:zeroTerseLabel",
+                "uri": "http://www.xbrl.org/2003/role/zeroTerseLabel",
+                "allowedObjects": [
+                    "xbrl:conceptObject"
+                ]
+            },
+            {
+                "name": "xbrl:zeroVerboseLabel",
+                "uri": "http://www.xbrl.org/2003/role/zeroVerboseLabel",
+                "allowedObjects": [
+                    "xbrl:conceptObject"
+                ]
+            },
+            {
+                "name": "xbrl:totalLabel",
+                "uri": "http://www.xbrl.org/2003/role/totalLabel",
+                "allowedObjects": [
+                    "xbrl:conceptObject"
+                ]
+            },
+            {
+                "name": "xbrl:periodStartLabel",
+                "uri": "http://www.xbrl.org/2003/role/periodStartLabel",
+                "allowedObjects": [
+                    "xbrl:conceptObject"
+                ]
+            },
+            {
+                "name": "xbrl:periodEndLabel",
+                "uri": "http://www.xbrl.org/2003/role/periodEndLabel",
+                "allowedObjects": [
+                    "xbrl:conceptObject"
+                ]
+            },
+            {
+                "name": "xbrl:documentation",
+                "uri": "http://www.xbrl.org/2003/role/documentation"
+            },
+            {
+                "name": "xbrl:definitionGuidance",
+                "uri": "http://www.xbrl.org/2003/role/definitionGuidance"
+            },
+            {
+                "name": "xbrl:disclosureGuidance",
+                "uri": "http://www.xbrl.org/2003/role/disclosureGuidance"
+            },
+            {
+                "name": "xbrl:presentationGuidance",
+                "uri": "http://www.xbrl.org/2003/role/presentationGuidance"
+            },
+            {
+                "name": "xbrl:measurementGuidance",
+                "uri": "http://www.xbrl.org/2003/role/measurementGuidance"
+            },
+            {
+                "name": "xbrl:commentaryGuidance",
+                "uri": "http://www.xbrl.org/2003/role/commentaryGuidance"
+            },
+            {
+                "name": "xbrl:exampleGuidance",
+                "uri": "http://www.xbrl.org/2003/role/exampleGuidance"
+            },
+            {
+                "name": "xbrl:deprecatedDateLabel",
+                "uri": "http://www.xbrl.org/2009/role/deprecatedDateLabel"
+            },
+            {
+                "name": "xbrl:deprecatedLabel",
+                "uri": "http://www.xbrl.org/2009/role/deprecatedLabel"
+            },
+            {
+                "name": "xbrl:negated",
+                "uri": "http://xbrl.us/us-gaap/role/label/negated",
+                "allowedObjects": [
+                    "xbrl:conceptObject"
+                ]
+            },
+            {
+                "name": "xbrl:negatedLabel",
+                "uri": "http://www.xbrl.org/2009/role/negatedLabel",
+                "allowedObjects": [
+                    "xbrl:conceptObject"
+                ]
+            },
+            {
+                "name": "xbrl:negatedNetLabel",
+                "uri": "http://www.xbrl.org/2009/role/negatedNetLabel",
+                "allowedObjects": [
+                    "xbrl:conceptObject"
+                ]
+            },
+            {
+                "name": "xbrl:negatedPeriodEnd",
+                "uri": "http://xbrl.us/us-gaap/role/label/negatedPeriodEnd",
+                "allowedObjects": [
+                    "xbrl:conceptObject"
+                ]
+            },
+            {
+                "name": "xbrl:negatedPeriodEndLabel",
+                "uri": "http://www.xbrl.org/2009/role/negatedPeriodEndLabel",
+                "allowedObjects": [
+                    "xbrl:conceptObject"
+                ]
+            },
+            {
+                "name": "xbrl:negatedPeriodStart",
+                "uri": "http://xbrl.us/us-gaap/role/label/negatedPeriodStart",
+                "allowedObjects": [
+                    "xbrl:conceptObject"
+                ]
+            },
+            {
+                "name": "xbrl:negatedPeriodStartLabel",
+                "uri": "http://www.xbrl.org/2009/role/negatedPeriodStartLabel",
+                "allowedObjects": [
+                    "xbrl:conceptObject"
+                ]
+            },
+            {
+                "name": "xbrl:negatedTerseLabel",
+                "uri": "http://www.xbrl.org/2009/role/negatedTerseLabel",
+                "allowedObjects": [
+                    "xbrl:conceptObject"
+                ]
+            },
+            {
+                "name": "xbrl:negatedTotal",
+                "uri": "http://xbrl.us/us-gaap/role/label/negatedTotal",
+                "allowedObjects": [
+                    "xbrl:conceptObject"
+                ]
+            },
+            {
+                "name": "xbrl:negatedTotalLabel",
+                "uri": "http://www.xbrl.org/2009/role/negatedTotalLabel",
+                "allowedObjects": [
+                    "xbrl:conceptObject"
+                ]
+            },
+            {
+                "name": "xbrl:negativePeriodEndLabel",
+                "uri": "http://www.xbrl.org/2009/role/negativePeriodEndTotalLabel",
+                "allowedObjects": [
+                    "xbrl:conceptObject"
+                ]
+            },
+            {
+                "name": "xbrl:negativePeriodEndTotalLabel",
+                "uri": "http://www.xbrl.org/2009/role/negativePeriodEndTotalLabel",
+                "allowedObjects": [
+                    "xbrl:conceptObject"
+                ]
+            },
+            {
+                "name": "xbrl:negativePeriodStartLabel",
+                "uri": "http://www.xbrl.org/2009/role/negativePeriodStartLabel",
+                "allowedObjects": [
+                    "xbrl:conceptObject"
+                ]
+            },
+            {
+                "name": "xbrl:negativePeriodStartTotalLabel",
+                "uri": "http://www.xbrl.org/2009/role/negativePeriodStartTotalLabel",
+                "allowedObjects": [
+                    "xbrl:conceptObject"
+                ]
+            },
+            {
+                "name": "xbrl:netLabel",
+                "uri": "http://www.xbrl.org/2009/role/netLabel",
+                "allowedObjects": [
+                    "xbrl:conceptObject"
+                ]
+            },
+            {
+                "name": "xbrl:positivePeriodEndLabel",
+                "uri": "http://www.xbrl.org/2009/role/positivePeriodEndLabel",
+                "allowedObjects": [
+                    "xbrl:conceptObject"
+                ]
+            },
+            {
+                "name": "xbrl:positivePeriodEndTotalLabel",
+                "uri": "http://www.xbrl.org/2009/role/positivePeriodStartTotalLabel",
+                "allowedObjects": [
+                    "xbrl:conceptObject"
+                ]
+            },
+            {
+                "name": "xbrl:positivePeriodStartLabel",
+                "uri": "http://www.xbrl.org/2009/role/positivePeriodStartLabel",
+                "allowedObjects": [
+                    "xbrl:conceptObject"
+                ]
+            },
+            {
+                "name": "xbrl:positivePeriodStartTotalLabel",
+                "uri": "http://www.xbrl.org/2009/role/positivePeriodStartTotalLabel",
+                "allowedObjects": [
+                    "xbrl:conceptObject"
+                ]
+            },
+            {
+                "name": "xbrl:restatedLabel",
+                "uri": "http://www.xbrl.org/2006/role/restatedLabel",
+                "allowedObjects": [
+                    "xbrl:conceptObject"
+                ]
+            },
+            {
+                "name": "xbrl:symbolLabel",
+                "allowedObjects": [
+                    "xbrl:unitObject"
+                ]
+            },
+            {
+                "name": "xbrl:iconLabel"
+            },
+            {
+                "name": "xbrl:errorMessage"
+            }
+        ],
+        "namespacePrefixes": [
+            {
+                "namespace": "https://xbrl.org/2026",
+                "preferredPrefixes": [
+                    "xbrl"
+                ]
+            },
+            {
+                "namespace": "https://xbrl.org/2026/report",
+                "preferredPrefixes": [
+                    "xbrlr"
+                ]
+            },
+            {
+                "namespace": "http://www.w3.org/2001/XMLSchema",
+                "preferredPrefixes": [
+                    "xs"
+                ]
+            }
+        ],
+        "propertyTypes": [
+            {
+                "name": "xbrl:baseStandardIdentifier",
+                "dataType": "xs:string",
+                "definitional": false,
+                "allowedObjects": [
+                    "xbrl:referenceObject"
+                ]
+            },
+            {
+                "name": "xbrl:semanticLink",
+                "dataType": "xs:anyURI",
+                "definitional": false,
+                "allowedObjects": [
+                    "xbrl:referenceObject"
+                ]
+            },
+            {
+                "name": "xbrl:referenceCubeName",
+                "dataType": "xs:QName",
+                "definitional": false,
+                "allowedObjects": [
+                    "xbrl:relationshipObject"
+                ],
+                "allowedValueObjects": [
+                    "xbrl:cubeObject"
+                ]
+            },
+            {
+                "name": "xbrl:preferredLabel",
+                "dataType": "xs:QName",
+                "definitional": false,
+                "allowedObjects": [
+                    "xbrl:relationshipObject",
+                    "xbrl:networkObject"
+                ],
+                "allowedValueObjects": [
+                    "xbrl:labelTypeObject"
+                ]
+            },
+            {
+                "name": "xbrl:traitLinkType",
+                "dataType": "xs:QName",
+                "definitional": false,
+                "allowedObjects": [
+                    "xbrl:relationshipObject"
+                ],
+                "allowedValueObjects": [
+                    "xbrl:propertyTypeObject"
+                ]
+            },
+            {
+                "name": "xbrl:severity",
+                "dataType": "xs:string",
+                "definitional": true,
+                "allowedObjects": [
+                    "xbrl:memberObject"
+                ]
+            },
+            {
+                "name": "xbrl:conformanceTestFileName",
+                "dataType": "xs:string",
+                "allowedObjects": [
+                    "xbrl:referenceObject"
+                ]
+            },
+            {
+                "name": "xbrl:conformanceStatus",
+                "dataType": "xs:string",
+                "allowedObjects": [
+                    "xbrl:referenceObject"
+                ]
+            },
+            {
+                "name": "xbrl:conformanceErrorsProduced",
+                "dataType": "xs:integer",
+                "allowedObjects": [
+                    "xbrl:referenceObject"
+                ]
+            },
+            {
+                "name": "xbrl:conformanceTestDescription",
+                "dataType": "xs:string",
+                "allowedObjects": [
+                    "xbrl:referenceObject"
+                ]
+            },
+            {
+                "name": "xbrl:specificationErrorURI",
+                "dataType": "xs:anyURI",
+                "allowedObjects": [
+                    "xbrl:referenceObject"
+                ]
+            },
+            {
+                "name": "xbrl:validationLocation",
+                "dataType": "xs:string",
+                "allowedObjects": [
+                    "xbrl:memberObject"
+                ]
+            },
+            {
+                "name": "xbrl:reportDate",
+                "dataType": "xs:date",
+                "allowedObjects": [
+                    "xbrl:XBRLModelObject"
+                ]
+            },
+            {
+                "name": "xbrl:reportFilingDate",
+                "dataType": "xs:dateTime",
+                "allowedObjects": [
+                    "xbrl:XBRLModelObject"
+                ]
+            },
+            {
+                "name": "xbrl:defaultLanguage",
+                "dataType": "xbrl:languageType",
+                "allowedObjects": [
+                    "xbrl:XBRLModelObject"
+                ]
+            },
+            {
+                "name": "xbrl:propertyValue",
+                "dataType": "xs:anySimpleType",
+                "definitional": false,
+                "allowedObjects": [
+                    "xbrl:relationshipObject"
+                ]
+            },
+            {
+                "name": "xbrl:nil",
+                "dataType": "xs:QName",
+                "enumerationDomain": "xbrl:nilReasonType",
+                "definitional": false,
+                "allowedObjects": [
+                    "xbrl:factObject"
+                ]
+            },
+            {
+                "name": "xbrl:roundingMode",
+                "dataType": "xbrl:roundingModeType",
+                "definitional": false,
+                "allowedObjects": [
+                    "xbrl:XBRLModelObject",
+                    "xbrl:networkObject"
+                ]
+            }
+        ],
+        "referenceTypes": [
+            {
+                "name": "xbrl:reference",
+                "uri": "http://www.xbrl.org/2003/role/reference"
+            },
+            {
+                "name": "xbrl:definitionRef",
+                "uri": "http://www.xbrl.org/2003/role/definitionRef"
+            },
+            {
+                "name": "xbrl:disclosureRef",
+                "uri": "http://www.xbrl.org/2003/role/disclosureRef"
+            },
+            {
+                "name": "xbrl:mandatoryDisclosureRef",
+                "uri": "http://www.xbrl.org/2003/role/mandatoryDisclosureRef"
+            },
+            {
+                "name": "xbrl:recommendedDisclosureRef",
+                "uri": "http://www.xbrl.org/2003/role/recommendedDisclosureRef"
+            },
+            {
+                "name": "xbrl:unspecifiedDisclosureRef",
+                "uri": "http://www.xbrl.org/2003/role/unspecifiedDisclosureRef"
+            },
+            {
+                "name": "xbrl:presentationRef",
+                "uri": "http://www.xbrl.org/2003/role/presentationRef"
+            },
+            {
+                "name": "xbrl:measurementRef",
+                "uri": "http://www.xbrl.org/2003/role/measurementRef"
+            },
+            {
+                "name": "xbrl:commentaryRef",
+                "uri": "http://www.xbrl.org/2003/role/commentaryRef"
+            },
+            {
+                "name": "xbrl:exampleRef",
+                "uri": "http://www.xbrl.org/2003/role/exampleRef"
+            },
+            {
+                "name": "xbrl:commonPracticeRef",
+                "uri": "http://www.xbrl.org/2009/role/commonPracticeRef"
+            },
+            {
+                "name": "xbrl:dataTypeRequirement",
+                "allowedObjects": [
+                    "xbrl:dataTypeObject",
+                    "xbrl:quantityTypeObject"
+                ]
+            },
+            {
+                "name": "xbrl:baseUnitsStandard",
+                "allowedObjects": [
+                    "xbrl:unitObject"
+                ],
+                "requiredProperties": [
+                    "xbrl:baseStandardIdentifier"
+                ]
+            },
+            {
+                "name": "xbrl:specStatus",
+                "allowedObjects": [
+                    "xbrl:dataTypeObject",
+                    "xbrl:quantityTypeObject",
+                    "xbrl:unitObject"
+                ]
+            },
+            {
+                "name": "xbrl:semanticRef",
+                "requiredProperties": [
+                    "xbrl:semanticLink"
+                ]
+            },
+            {
+                "name": "xbrl:conformanceTestReference",
+                "allowedObjects": [
+                    "xbrl:memberObject"
+                ]
+            },
+            {
+                "name": "xbrl:specificationErrorReference",
+                "allowedObjects": [
+                    "xbrl:memberObject"
+                ]
+            }
+        ],
+        "relationshipTypes": [
+            {
+                "name": "xbrl:parent-child",
+                "uri": "http://www.xbrl.org/2003/arcrole/parent-child",
+                "cycles": "undirected",
+                "optionalLinkProperties": [
+                    "xbrl:preferredLabel"
+                ],
+                "additionalLinkPropertiesAllowed": false
+            },
+            {
+                "name": "xbrl:class-subclass",
+                "uri": "http://www.xbrl.org/2003/arcrole/class-subclass",
+                "cycles": "none",
+                "sourceObjects": [
+                    "xbrl:conceptObject",
+                    "xbrl:domainClassObject"
+                ],
+                "targetObjects": [
+                    "xbrl:conceptObject",
+                    "xbrl:domainClassObject"
+                ]
+            },
+            {
+                "name": "xbrl:general-special",
+                "uri": "http://www.xbrl.org/2003/arcrole/general-special",
+                "cycles": "undirected",
+                "sourceObjects": [
+                    "xbrl:conceptObject"
+                ],
+                "targetObjects": [
+                    "xbrl:conceptObject"
+                ]
+            },
+            {
+                "name": "xbrl:essence-alias",
+                "uri": "http://www.xbrl.org/2003/arcrole/essence-alias",
+                "cycles": "undirected",
+                "sourceObjects": [
+                    "xbrl:conceptObject"
+                ],
+                "targetObjects": [
+                    "xbrl:conceptObject"
+                ]
+            },
+            {
+                "name": "xbrl:propertyValue-object",
+                "uri": "http://xbrl.org/oim/propertyValue-object",
+                "cycles": "undirected",
+                "requiredLinkProperties": [
+                    "xbrl:traitLinkType"
+                ],
+                "additionalLinkPropertiesAllowed": false,
+                "sourceObjects": [
+                    "xbrl:memberObject"
+                ],
+                "targetObjects": [
+                    "xbrl:XBRLModelObject",
+                    "xbrl:conceptObject",
+                    "xbrl:headingObject",
+                    "xbrl:memberObject",
+                    "xbrl:dimensionObject",
+                    "xbrl:entityObject",
+                    "xbrl:networkObject",
+                    "xbrl:groupObject",
+                    "xbrl:cubeObject",
+                    "xbrl:domainNetworkObject",
+                    "xbrl:domainClassObject",
+                    "xbrl:referenceObject"
+                ]
+            },
+            {
+                "name": "xbrl:unit-factConcept",
+                "uri": "http://xbrl.org/oim/unit-factConcept",
+                "cycles": "undirected",
+                "sourceObjects": [
+                    "xbrl:unitObject"
+                ],
+                "targetObjects": [
+                    "xbrl:conceptObject"
+                ]
+            },
+            {
+                "name": "xbrl:unitFact-factConcept",
+                "uri": "http://xbrl.org/oim/unitFact-factConcept",
+                "cycles": "undirected",
+                "sourceObjects": [
+                    "xbrl:conceptObject"
+                ],
+                "targetObjects": [
+                    "xbrl:conceptObject"
+                ]
+            },
+            {
+                "name": "xbrl:dep-concept-deprecatedConcept",
+                "uri": "http://www.xbrl.org/2009/arcrole/dep-concept-deprecatedConcept",
+                "cycles": "undirected",
+                "sourceObjects": [
+                    "xbrl:conceptObject",
+                    "xbrl:headingObject",
+                    "xbrl:memberObject",
+                    "xbrl:domainNetworkObject",
+                    "xbrl:domainClassObject",
+                    "xbrl:dimensionObject",
+                    "xbrl:cubeObject"
+                ],
+                "targetObjects": [
+                    "xbrl:conceptObject",
+                    "xbrl:headingObject",
+                    "xbrl:memberObject",
+                    "xbrl:domainNetworkObject",
+                    "xbrl:domainClassObject",
+                    "xbrl:dimensionObject",
+                    "xbrl:cubeObject"
+                ]
+            },
+            {
+                "name": "xbrl:dep-aggregateConcept-deprecatedPartConcept",
+                "uri": "http://www.xbrl.org/2009/arcrole/dep-aggregateConcept-deprecatedPartConcept",
+                "cycles": "undirected",
+                "sourceObjects": [
+                    "xbrl:conceptObject"
+                ],
+                "targetObjects": [
+                    "xbrl:conceptObject"
+                ]
+            },
+            {
+                "name": "xbrl:dep-dimensionallyQualifiedConcept-deprecatedConcept",
+                "uri": "http://www.xbrl.org/2009/arcrole/dep-dimensionallyQualifiedConcept-deprecatedConcept",
+                "cycles": "undirected",
+                "sourceObjects": [
+                    "xbrl:conceptObject"
+                ],
+                "targetObjects": [
+                    "xbrl:conceptObject"
+                ]
+            },
+            {
+                "name": "xbrl:dep-mutuallyExclusiveConcept-deprecatedConcept",
+                "uri": "http://www.xbrl.org/2009/arcrole/dep-mutuallyExclusiveConcept-deprecatedConcept",
+                "cycles": "undirected",
+                "sourceObjects": [
+                    "xbrl:conceptObject"
+                ],
+                "targetObjects": [
+                    "xbrl:conceptObject"
+                ]
+            },
+            {
+                "name": "xbrl:dep-partConcept-deprecatedAggregateConcept",
+                "uri": "http://www.xbrl.org/2009/arcrole/dep-partConcept-deprecatedAggregateConcept",
+                "cycles": "undirected",
+                "sourceObjects": [
+                    "xbrl:conceptObject"
+                ],
+                "targetObjects": [
+                    "xbrl:conceptObject"
+                ]
+            },
+            {
+                "name": "xbrl:fact-inFact",
+                "uri": "http://xbrl.org/oim/fact-inFact",
+                "cycles": "undirected",
+                "sourceObjects": [
+                    "xbrl:factObject"
+                ],
+                "targetObjects": [
+                    "xbrl:factObject"
+                ]
+            },
+            {
+                "name": "xbrl:fact-inFootnote",
+                "uri": "http://xbrl.org/oim/fact-inFootnote",
+                "cycles": "undirected",
+                "sourceObjects": [
+                    "xbrl:factObject"
+                ],
+                "targetObjects": [
+                    "xbrl:footnoteObject"
+                ]
+            },
+            {
+                "name": "xbrl:fact-explanatoryFact",
+                "uri": "http://xbrl.org/oim/fact-explanatoryFact",
+                "cycles": "undirected",
+                "sourceObjects": [
+                    "xbrl:factObject"
+                ],
+                "targetObjects": [
+                    "xbrl:factObject"
+                ]
+            },
+            {
+                "name": "xbrl:property-dependentProperty",
+                "cycles": "none",
+                "optionalLinkProperties": [
+                    "xbrl:propertyValue"
+                ],
+                "additionalLinkPropertiesAllowed": false,
+                "sourceObjects": [
+                    "xbrl:propertyTypeObject"
+                ],
+                "targetObjects": [
+                    "xbrl:propertyTypeObject"
+                ]
+            }
+        ],
+        "networks": [
+            {
+                "name": "xbrl:groupTree",
+                "relationshipTypeName": "xbrl:group-content"
+            },
+            {
+                "name": "xbrl:fact-inFootnote-network",
+                "relationshipTypeName": "xbrl:fact-inFootnote"
+            },
+            {
+                "name": "xbrl:fact-inFact-network",
+                "relationshipTypeName": "xbrl:fact-inFact"
+            },
+            {
+                "name": "xbrl:fact-explanatoryFact-network",
+                "relationshipTypeName": "xbrl:fact-explanatoryFact"
+            }
+        ],
+        "dataTypes": [
+            {
+                "name": "xbrl:languageType",
+                "baseType": "xs:string",
+                "patterns": [
+                    "^[a-zA-Z]{2,3}(-[a-zA-Z0-9]{2,8})*$"
+                ]
+            },
+            {
+                "name": "xbrl:periodType",
+                "baseType": "xs:string",
+                "enumeration": [
+                    "instant",
+                    "duration",
+                    "none"
+                ]
+            },
+            {
+                "name": "xbrl:SQName",
+                "baseType": "xbrl:prefixedContent",
+                "patterns": [
+                    "[^:\\s0-9][^:\\s]*:\\S+"
+                ]
+            },
+            {
+                "name": "xbrl:noLangString",
+                "baseType": "xs:string"
+            },
+            {
+                "name": "xbrl:noLangToken",
+                "baseType": "xs:token"
+            },
+            {
+                "name": "xbrl:roundingModeType",
+                "baseType": "xs:string",
+                "enumeration": [
+                    "roundToNearest",
+                    "truncation"
+                ]
+            },
+            {
+                "name": "xbrl:prefixedContent",
+                "baseType": "xbrl:noLangToken"
+            }
+        ],
+        "domainNetworks": [
+            {
+                "name": "xbrl:nilReasonType",
+                "domainClass": "xbrl:nilReasonDomainClass",
+                "relationships": [
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "xbrl:unknownNilReason"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "xbrl:unavailableNilReason"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "xbrl:withheldNilReason"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "xbrl:immaterialNilReason"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "xbrl:confidentialNilReason"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "xbrl:redactedNilReason"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "xbrl:notApplicableNilReason"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "xbrl:pendingNilReason"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "xbrl:notRequiredNilReason"
+                    },
+                    {
+                        "source": "xbrl:rootSource",
+                        "target": "xbrl:otherNilReason"
+                    }
+                ]
+            }
+        ],
+        "members": [
+            {
+                "name": "xbrl:unknownNilReason",
+                "domainClasses": [
+                    "xbrl:nilReasonDomainClass"
+                ]
+            },
+            {
+                "name": "xbrl:unavailableNilReason",
+                "domainClasses": [
+                    "xbrl:nilReasonDomainClass"
+                ]
+            },
+            {
+                "name": "xbrl:withheldNilReason",
+                "domainClasses": [
+                    "xbrl:nilReasonDomainClass"
+                ]
+            },
+            {
+                "name": "xbrl:immaterialNilReason",
+                "domainClasses": [
+                    "xbrl:nilReasonDomainClass"
+                ]
+            },
+            {
+                "name": "xbrl:confidentialNilReason",
+                "domainClasses": [
+                    "xbrl:nilReasonDomainClass"
+                ]
+            },
+            {
+                "name": "xbrl:redactedNilReason",
+                "domainClasses": [
+                    "xbrl:nilReasonDomainClass"
+                ]
+            },
+            {
+                "name": "xbrl:notApplicableNilReason",
+                "domainClasses": [
+                    "xbrl:nilReasonDomainClass"
+                ]
+            },
+            {
+                "name": "xbrl:pendingNilReason",
+                "domainClasses": [
+                    "xbrl:nilReasonDomainClass"
+                ]
+            },
+            {
+                "name": "xbrl:notRequiredNilReason",
+                "domainClasses": [
+                    "xbrl:nilReasonDomainClass"
+                ]
+            },
+            {
+                "name": "xbrl:otherNilReason",
+                "domainClasses": [
+                    "xbrl:nilReasonDomainClass"
+                ]
+            }
+        ]
+    }
+}

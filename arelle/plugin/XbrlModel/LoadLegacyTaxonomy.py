@@ -33,7 +33,7 @@ from typing import TYPE_CHECKING, Optional
 from arelle import XbrlConst
 
 from .GroupTreeInference import inferGroupTree, roleLabel
-from .XbrlConst import builtInPrefixTaxonomies
+from .XbrlConst import specModuleFiles
 
 if TYPE_CHECKING:
     from arelle.ModelXbrl import ModelXbrl
@@ -43,9 +43,10 @@ if TYPE_CHECKING:
 # OIM namespaces that every emitted module needs bound (documentInfo.namespaces).
 _OIM_NAMESPACES = {
     "xbrl":  "https://xbrl.org/2026",
-    "xbrlm": "https://xbrl.org/2026/model",
     "xbrlr": "https://xbrl.org/2026/report",
-    "xbrla": "http://xbrl.org/accounting",
+    "xbrlq": "https://xbrl.org/2026/quantity",
+    "xbrla": "https://xbrl.org/2026/accounting",
+    "xbrlx": "https://arelle.org/2026/oim-taxonomy/experimental",
     "xs":    "http://www.w3.org/2001/XMLSchema",
 }
 # A fully-resolved legacy DTS is the import *closure*, so it is emitted as a compiled
@@ -56,7 +57,7 @@ _MODULE_DOCTYPE = "https://xbrl.org/2026/compiled"
 
 # Reserved OIM aliases -- never re-bind these to a legacy URI when seeding prefixes from
 # the DTS (would trip oimce:invalidURIForReservedAlias / multipleURIsForAlias).
-_RESERVED_ALIASES = {"xbrl", "xbrli", "xbrlm", "xbrlr", "xs", "ref", "utr", "iso4217",
+_RESERVED_ALIASES = {"xbrl", "xbrli", "xbrlr", "xbrlq", "xbrla", "xbrlfs", "xbrlx", "xs", "ref", "utr", "iso4217",
                      "oimce", "oime", "oimte", "dtr-type", "xbrltt", "link", "xlink"}
 
 # XBRL 2.1 item types -> OIM datatype, per the oim-taxonomy-conversion.md mapping table.
@@ -256,9 +257,7 @@ def _builtInRelationshipTypesByUri():
         import json as _json
         _builtInRelTypeCache = {}
         resourcesDir = os.path.join(os.path.dirname(__file__), "resources")
-        for name, resource in builtInPrefixTaxonomies.items():
-            if not resource.endswith(".json"):
-                continue  # a namespace URI, not a shipped resource
+        for resource in specModuleFiles:
             try:
                 with io.open(os.path.join(resourcesDir, resource), "rt", encoding="utf-8") as fh:
                     doc = _json.load(fh)
@@ -283,9 +282,7 @@ def _builtInLabelTypesByUri():
         import json as _json
         _builtInLabelTypeCache = {}
         resourcesDir = os.path.join(os.path.dirname(__file__), "resources")
-        for name, resource in builtInPrefixTaxonomies.items():
-            if not resource.endswith(".json"):
-                continue
+        for resource in specModuleFiles:
             try:
                 with io.open(os.path.join(resourcesDir, resource), "rt", encoding="utf-8") as fh:
                     doc = _json.load(fh)
@@ -525,7 +522,8 @@ def legacyTaxonomyToOimModule(modelXbrl, moduleName: Optional[str] = None,
     ``inlineBase`` folds the base spec closure (xs:/xbrl:/xbrlr: objects and their
     labels) into the compiled model so it is standalone-valid. Set False when the
     model will be *imported* into a host that already provides those base objects
-    (e.g. via xbrlm:base) -- inlining them there duplicates the base labels."""
+    (by importing xbrl:base and the other core modules) -- inlining them there duplicates
+    the base labels."""
     pfx = _NsPrefixer(modelXbrl)
 
     concepts: dict[str, dict] = {}
@@ -754,17 +752,32 @@ def legacyTaxonomyToOimModule(modelXbrl, moduleName: Optional[str] = None,
     if relationshipTypes: m["relationshipTypes"] = relationshipTypes
     if labelTypes.declared: m["labelTypes"] = list(labelTypes.declared.values())
     if labels:        m["labels"] = labels
+    # A translated domain with xbrldt:usable="false" arcs uses the provisional xbrlx:usable, which
+    # the core modules do not define, so the model carries its definition (resources/xbrlx.json).
+    if any(p.get("property") == "xbrlx:usable"
+           for dn in domainNetworks for r in dn.get("relationships", ()) for p in r.get("properties", ())):
+        m.setdefault("propertyTypes", []).append(
+            {"name": "xbrlx:usable", "dataType": "xs:boolean", "definitional": False,
+             "allowedObjects": ["xbrl:relationshipObject"]})
     if inlineBase:
         _inlineBaseSpecObjects(oim)
     return oim
 
 
-# Base spec resource modules whose objects a compiled model must contain (rather than
-# import). Mirrors the import closure of xbrlm:base -- the "similar import" a compiled
-# conformance example (CompiledApple.json) inlines. Order is not significant; objects are
-# merged by their key (name / forObject) so re-declares are idempotent.
-_BASE_SPEC_RESOURCES = ("xs-types.json", "core.json", "xbrlModel.json",
-                        "types.json", "xbrla.json", "ref.json", "utr.json", "iso4217.json")
+# Spec modules whose objects a compiled model must contain (rather than import): the core
+# modules, and the registry modules a translated legacy report uses (units, currencies, fact
+# maps). Order is not significant; objects are merged by their key (name / forObject) so
+# re-declares are idempotent.
+_BASE_SPEC_RESOURCES = ("core-modules/xs-types.json", "core-modules/base.json",
+                        "core-modules/quantity.json", "core-modules/types.json",
+                        "core-modules/xbrla.json", "core-modules/ref.json",
+                        "registry-modules/utr.json", "registry-modules/iso4217.json",
+                        "registry-modules/factSource.json",
+                        # their resource bundles, so a compiled model keeps the core labels
+                        "core-modules/xs-labels.json", "core-modules/base-labels.json",
+                        "core-modules/types-labels.json", "core-modules/ref-labels.json",
+                        "registry-modules/utr-labels.json", "registry-modules/iso4217-labels.json",
+                        "registry-modules/factSource-labels.json")
 
 # Module-assembly keys that must not be folded from a base resource module into the
 # compiled model (a compiled model MUST NOT carry importedTaxonomies / importMapping).
@@ -792,7 +805,7 @@ def _calculationNetworks(modelXbrl, pfx, emit, networks, groupContents, roleGrou
 
     Appendix B of the calculation proposal: a calculation extended link role becomes one
     network object, and a calculationArc becomes a summation-concept relationship carrying the
-    arc's weight as the xbrl:weight link property. Both the XBRL 2.1 and the Calculations
+    arc's weight as the xbrla:weight link property. Both the XBRL 2.1 and the Calculations
     1.1 arcroles translate to xbrl:summation-concept.
 
     Prohibited and overridden arcs are already resolved: relationshipSet() returns the
@@ -816,7 +829,7 @@ def _calculationNetworks(modelXbrl, pfx, emit, networks, groupContents, roleGrou
                 if s not in emitted or t not in emitted:
                     continue
                 # A weight that is not 1 or -1 cannot be represented: section 5.2 restricts
-                # xbrl:weight to those two values. Report it rather than rounding, dropping
+                # xbrla:weight to those two values. Report it rather than rounding, dropping
                 # or approximating the weight, which would silently change the calculation.
                 weight = r.weight
                 if weight not in (1, -1):
@@ -824,12 +837,12 @@ def _calculationNetworks(modelXbrl, pfx, emit, networks, groupContents, roleGrou
                         calcError("oimtce:invalidWeight",
                                   _("The calculation arc %(source)s to %(target)s in link role %(role)s "
                                     "has a weight of %(weight)s, which cannot be represented: "
-                                    "xbrl:weight must be 1 or -1."),
+                                    "xbrla:weight must be 1 or -1."),
                                   source=s, target=t, role=roleUri, weight=weight)
                     continue
                 frels.append({"source": s, "target": t,
                               "order": r.orderDecimal,
-                              "properties": [{"property": "xbrl:weight",
+                              "properties": [{"property": "xbrla:weight",
                                               "value": "1" if weight > 0 else "-1"}]})
                 srcs.add(s); tgts.add(t)
         if not frels:
@@ -843,7 +856,7 @@ def _calculationNetworks(modelXbrl, pfx, emit, networks, groupContents, roleGrou
         # is hash-randomised per process, and these relationships are emitted in that order
         rels = [{"source": "xbrl:rootSource", "target": n} for n in sorted(srcs - tgts)]
         rels += frels
-        networks.append({"name": netName, "relationshipTypeName": "xbrl:summation-concept",
+        networks.append({"name": netName, "relationshipTypeName": "xbrla:summation-concept",
                          "relationships": rels})
         if grpName:
             groupContents.append({"groupName": grpName, "forObject": netName})
@@ -1119,7 +1132,7 @@ def _inferCubeFromDefinition(modelXbrl, roleUri, pfx, domainNetworks, emit, cube
                 dn["relationships"] = [
                     {"source": s, "target": t} if usable else
                     {"source": s, "target": t,
-                     "properties": [{"property": "xbrl:usable", "value": False}]}
+                     "properties": [{"property": "xbrlx:usable", "value": False}]}
                     for s, t, usable in edges]
             domainNetworks.append(dn)
             axisDims.append({"dimension": axisName, "domainNetwork": domNetName, "optional": optional})
@@ -1356,7 +1369,8 @@ def pocCompileLegacyDts(cntlr, targetModelXbrl, error, warning, url,
                   _("POC: no XBRL 2.1 DTS could be discovered at %(url)s"), url=url)
             return None
         # inlineBase=False: the host importing model already provides the base spec
-        # objects (xbrlm:base), so inlining them here would duplicate the base labels.
+        # objects (xbrl:base and the other core modules), so inlining them here would
+        # duplicate the base labels.
         moduleDict = legacyTaxonomyToOimModule(legacyMx, inlineBase=False, calcError=error)
         if moduleName is not None:
             # the importer named this taxonomy (importMapping key): the compiled

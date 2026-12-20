@@ -4,8 +4,7 @@
         "namespaces": {
             "oimtce": "https://xbrl.org/((~status_date_uri~))/oimtaxonomy/calculation/error",
             "xbrl": "https://xbrl.org/((~status_date_uri~))",
-            "xs": "http://www.w3.org/2001/XMLSchema",
-            "xbrlm": "https://xbrl.org/((~status_date_uri~))/model"
+            "xs": "http://www.w3.org/2001/XMLSchema"
         },
         "documentNamespacePrefix": "oimtce"
     },
@@ -14,7 +13,7 @@
         "version": "1.0",
         "importedTaxonomies": [
             {
-                "xbrlModelName": "xbrlm:base"
+                "xbrlModelName": "xbrl:base"
             }
         ],
         "domainClasses": [

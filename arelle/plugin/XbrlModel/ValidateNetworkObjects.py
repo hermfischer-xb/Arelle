@@ -18,15 +18,13 @@ from .XbrlProperty import XbrlPropertyType
 
 qnXbrlClassSubclass = qname(xbrl, "xbrl:class-subclass")
 qnPreferredLabel = qname(xbrl, "xbrl:preferredLabel")
-qnXbrlTaxonomyGroup = qname(xbrl, "xbrl:taxonomy-group")
 qnXbrlaBalance = qname(xbrla, "xbrla:balance")
-qnXbrlGreaterLesser = qname(xbrl, "xbrl:greater-lesser")
-qnXbrlWeight = qname(xbrl, "xbrl:weight")
+qnXbrlWeight = qname(xbrla, "xbrla:weight")
 # The property is defined entirely in terms of xbrla:balance, so moving it to the accounting
-# namespace as xbrla:reconciliation has been raised. core.json declares xbrl:reconciliation and
+# namespace as xbrla:reconciliation has been raised. core.json declares xbrla:reconciliation and
 # tavi.md now names it that way throughout, so it is named in one place here and the move stays
 # a one-line change should the working group rule on it.
-qnReconciliation = qname(xbrl, "xbrl:reconciliation")
+qnReconciliation = qname(xbrla, "xbrla:reconciliation")
 
 # Error codes for the summation-concept definition-time checks, from section 10 of the
 # proposal. They are kept in one table so the namespace can be changed in one place.
@@ -66,40 +64,6 @@ def _conceptBalance(conceptObj):
         if propObj.property == qnXbrlaBalance:
             return getattr(propObj, "value", None)
     return None
-
-
-def _validateGreaterLesserNetwork(compMdl, ntwkObj):
-    """Definition-time checks for a greater-lesser network.
-
-    Implements section 11.1 of the calculation relationships proposal. A greater-lesser
-    relationship asserts that the target concept's reported value cannot exceed the source
-    concept's wherever both are reported at the same dimensional position, so both must be
-    numeric and share a periodType.
-
-    There is deliberately no balance constraint: the comparison is of reported magnitudes,
-    and the concepts on either side may have different balances or none -- accumulated
-    depreciation is a credit, the gross carrying amount that bounds it is a debit, and the
-    constraint between them still holds.
-    """
-    for relObj in ntwkObj.relationships or ():
-        if relObj.source == qnXbrlRootSource:
-            continue
-        srcObj = compMdl.namedObjects.get(relObj.source)
-        tgtObj = compMdl.namedObjects.get(relObj.target)
-        if not isinstance(srcObj, XbrlConcept) or not isinstance(tgtObj, XbrlConcept):
-            continue  # non-concept endpoints reported by the generic source/target checks
-        relName = f"{relObj.source}\u2192{relObj.target}"
-        for conceptQn, conceptObj in ((relObj.source, srcObj), (relObj.target, tgtObj)):
-            if not _isDecimalDerived(compMdl, conceptObj):
-                emit_error(compMdl, _CALC_ERROR["nonNumericConcept"],
-                           _("The greater-lesser network %(name)s relationship %(rel)s uses concept %(concept)s whose dataType %(dataType)s does not derive from xs:decimal; a greater-lesser relationship is defined only over decimal numeric values."),
-                           xbrlObject=relObj, name=ntwkObj.name, rel=relName,
-                           concept=conceptQn, dataType=conceptObj.dataType)
-        if srcObj.periodType != tgtObj.periodType:
-            emit_error(compMdl, _CALC_ERROR["greaterLesserPeriodTypeMismatch"],
-                       _("The greater-lesser network %(name)s relationship %(rel)s relates concepts with different periodTypes, %(sourcePeriodType)s and %(targetPeriodType)s."),
-                       xbrlObject=relObj, name=ntwkObj.name, rel=relName,
-                       sourcePeriodType=srcObj.periodType, targetPeriodType=tgtObj.periodType)
 
 
 def _rawPropertyValue(obj, propertyQn):
@@ -170,7 +134,7 @@ def _validateSummationConceptNetwork(compMdl, ntwkObj):
 
     Implements sections 5.1 and 5.3 to 5.6 of the calculation relationships proposal
     (oim/specifications/oim-taxonomy/summation-item-relationship-proposal.md). Section 5.2,
-    that a weight is 1 or -1, needs no check here: xbrl:weight is typed xbrlr:weightType,
+    that a weight is 1 or -1, needs no check here: xbrla:weight is typed xbrlr:weightType,
     whose enumeration is ("1", "-1"), so a weight of any other value is already reported as
     oimte:propertyValueDataTypeMismatch by the property value validation.
     """
@@ -297,12 +261,6 @@ def validateNetworkFamily(compMdl, module, oimFile, *, assertObjectType, validat
             relTypeObj = validateQNameReference(compMdl, ntwkObj, "relationshipTypeName", XbrlRelationshipType)
         if not relTypeObj:
             continue
-        if getattr(relTypeObj, "name", None) == qnXbrlTaxonomyGroup:
-            emit_error(compMdl, "oimte:taxonomyGroupInNetwork",
-                       _("The network %(name)s uses relationship type xbrl:taxonomy-group which MUST NOT be used in network objects."),
-                       xbrlObject=ntwkObj, name=ntwkObj.name)
-            continue
-
         flowRule = _FLOW_RULES.get(getattr(relTypeObj, "name", None))
         if flowRule is not None:
             reqSrcPeriod, reqTgtPeriod, balanceRule = flowRule
@@ -429,8 +387,6 @@ def validateNetworkFamily(compMdl, module, oimFile, *, assertObjectType, validat
         # validateProperties sets on each relationship inside that loop.
         if getattr(relTypeObj, "name", None) in qnsXbrlSummationConcept:
             _validateSummationConceptNetwork(compMdl, ntwkObj)
-        elif getattr(relTypeObj, "name", None) == qnXbrlGreaterLesser:
-            _validateGreaterLesserNetwork(compMdl, ntwkObj)
         ntwkObj._rootsFound = sources - targets
 
         # Non-extending networks with relationships must have at least one xbrl:rootSource relationship.

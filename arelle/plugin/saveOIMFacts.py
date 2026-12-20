@@ -277,8 +277,8 @@ def saveOIMFacts(
     # OIM Taxonomy (XbrlModel) fact-source model constants (oim-taxonomy.md §"Fact locator types").
     # Inline value sources are located by the html element id locator; scale/sign/transformation/escape
     # are carried on the fact value object itself.
-    htmlElementLocatorType = "xbrl:htmlElementLocatorType"
-    htmlElementIdProperty = "xbrl:htmlElementId"
+    htmlElementLocatorType = "xbrlfs:htmlElementLocatorType"
+    htmlElementIdProperty = "xbrlfs:htmlElementId"
     # A nil fact reports no value, so it produces no fact value object; its nil-ness is a
     # property of the FACT (oim-taxonomy.md §"Mapping fact value"). xbrl:nil is enumerated over
     # xbrl:nilReasonType, and an XBRL 2.1 / inline xsi:nil carries no reason, so it maps to the

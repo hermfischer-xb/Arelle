@@ -16,7 +16,7 @@ from arelle.oim.Load import EMPTY_DICT, csvPeriod
 from .ValidateCubes import validateCompleteCube
 from .XbrlHeading import XbrlHeading
 from .XbrlConcept import XbrlConcept, XbrlDataType, XbrlCollectionType
-from .XbrlConst import (xbrl, qnXbrlReferenceObj, qnXbrlLabelObj, qnXbrlHeadingObj, qnXbrlConceptObj,
+from .XbrlConst import (xbrl, xbrla, qnXbrlReferenceObj, qnXbrlLabelObj, qnXbrlHeadingObj, qnXbrlConceptObj,
                         qnXbrlMemberObj, qnXbrlEntityObj, qnXbrlUnitObj, qnXbrlImportTaxonomyObj,
                         reservedPrefixNamespaces, qnXbrlLabelObj, qnXbrlPropertyObj,
                         qnXbrlDimensionObj, qnXbrlRootSource, EMPTY_FROZENSET)
@@ -51,11 +51,11 @@ from arelle.FunctionFn import true
 from .ErrorCatalog import emit_error, get_error_catalog
 resolveFact = validateFactPosition = None
 
-qnConceptRefDimension = qname(xbrl, "xbrl:concept-refDimension")
+qnConceptRefDimension = qname(xbrla, "xbrla:concept-refDimension")
 qnReferenceCubeName = qname(xbrl, "xbrl:referenceCubeName")
 
 def validateRefDimensions(compMdl, module):
-    """Validate xbrl:concept-refDimension relationships carrying an xbrl:referenceCubeName property
+    """Validate xbrla:concept-refDimension relationships carrying an xbrl:referenceCubeName property
        (oim-taxonomy.md §concept-refDimension). When referenceCubeName is present the reference dimension
        MUST exist on that cube (oimte:missingRefDimension); if it exists, every fact value of the source
        concept MUST be a valid foreign key — an explicit-domain member of the reference dimension, or (for a
@@ -230,7 +230,7 @@ def cleanOrphanedForObjects(compMdl):
                     dropTag(lblObj.forObject, lblObj)
             module.labels = keptLabels or None
         # A reference object holds a set of forObjects: unresolved entries are removed and the reference
-        # is dropped only if none remain. A standalone (entry-point) referenceBundle whose references can
+        # is dropped only if none remain. A standalone (entry-point) resource bundle whose references can
         # be checked is exempt (like bundle labels above): an unresolved forObject is a genuine error
         # (reported by the reference-object validation), so its references are NOT orphan-cleaned here.
         if module.references and not getattr(module, "_bundleValidateReferences", False):
@@ -329,26 +329,22 @@ def checkConsistentTaxonomyURLs(compMdl):
                       urls=", ".join(sorted(urlModules)))
 
 def validateBundleModules(compMdl):
-    """Validate the bundle-module constraints (oim-taxonomy §bundle module constraints): a labelBundle
-    module (documentType https://xbrl.org/2026/labelBundle) MUST define only label objects; a
-    referenceBundle module (https://xbrl.org/2026/referenceBundle) MUST define only reference objects.
-    Both MUST define a referenceModel property naming the model whose objects the bundle annotates."""
+    """Validate the resource bundle module constraints (tavi-01 kinds of module): a resource bundle
+    module (documentType https://xbrl.org/2026/resourceBundle) MUST define only label and reference
+    objects, and MUST define a referenceModel property naming the model whose objects it annotates.
+    Restricting a bundle to one kind (labels only, say) is a module type constraint, not checked here."""
     for module in compMdl.xbrlModels.values():
         if not getattr(module, "_isBundle", False):
             continue
-        # A labelBundle may define only label objects, a referenceBundle only reference objects; any
-        # other populated top-level object collection (concepts, cubes, …) is disallowed.
-        isRefBundle = getattr(module, "_isReferenceBundle", False)
-        allowedKey = "References" if isRefBundle else "Labels"
-        allowedObjectDesc = "reference" if isRefBundle else "label"
+        # Any other populated top-level object collection (concepts, cubes, …) is disallowed.
         for key in _RESOLVED_COUNT_KEYS:
-            if key == allowedKey:
+            if key in ("Labels", "References"):
                 continue
             collAttr = key[0].lower() + key[1:]
             if getattr(module, collAttr, None):
                 compMdl.error("oimte:invalidBundleModuleContent",
-                          _("The bundle module %(name)s MUST contain only %(allowed)s objects, but also defines a %(objectType)s array."),
-                          xbrlObject=module, name=module.name, allowed=allowedObjectDesc, objectType=key)
+                          _("The bundle module %(name)s MUST contain only label and reference objects, but also defines a %(objectType)s array."),
+                          xbrlObject=module, name=module.name, objectType=key)
         if getattr(module, "referenceModel", None) is None:
             compMdl.error("oimte:missingBundleModuleReferenceModel",
                       _("The bundle module %(name)s MUST define a referenceModel property."),
@@ -923,7 +919,7 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
                             hasIom = intervalOfMeasurementPropType in allDomClassPropQns
                             hasAgg = aggregationPropType in allDomClassPropQns
 
-                            # Rule 1: timeSeriesType="Aggregated" requires xbrl:aggregation
+                            # Rule 1: timeSeriesType="Aggregated" requires xbrla:aggregation
                             if tsTypeVal == "Aggregated" and not hasAgg:
                                 compMdl.error("oimte:missingDependentPropertyType",
                                           _("Domain class %(domainClass)s with xbrla:timeSeriesType Aggregated on cube %(name)s dimension %(dimension)s MUST also have xbrl:aggregation."),
@@ -1889,7 +1885,7 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
             validateQNameReference(compMdl, mdlTpObj, f"requiredProperties[{i+1}]", XbrlPropertyType, qnDefault=reqPropQn)
 
     # Materialize facts (and footnotes) from factSources referencing a built-in
-    # fact map (xbrl:xBRL-XML, xbrl:OIM-JSON), registering them on the module so
+    # fact map (xbrlfs:xBRL-XML, xbrl:OIM-JSON), registering them on the module so
     # they flow through the resolveFact / cube / vector-search passes below.
     if module.factSources:
         from .FactPipeline import materializeFactSourceFacts

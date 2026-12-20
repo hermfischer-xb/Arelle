@@ -30,7 +30,7 @@ import io
 from typing import Iterator, Iterable, Protocol, Optional, Callable, Any, TYPE_CHECKING
 
 from arelle.ModelValue import QName
-from .XbrlConst import xbrl as xbrlNs
+from .XbrlConst import xbrl as xbrlNs, xbrlfs as xbrlfsNs, xbrlx as xbrlxNs
 
 if TYPE_CHECKING:
     from .XbrlFact import XbrlFact, XbrlFactSource
@@ -39,16 +39,16 @@ if TYPE_CHECKING:
 
 # Built-in fact map QNames the spec requires every processor to support without
 # any explicit factMap definition in the taxonomy model.
-qnXbrlXmlFactMap = QName("xbrl", xbrlNs, "xBRL-XML")
-qnXbrlJsonFactMap = QName("xbrl", xbrlNs, "xBRL-JSON")
-qnXbrlCsvFactMap = QName("xbrl", xbrlNs, "xBRL-CSV")
+qnXbrlXmlFactMap = QName("xbrlfs", xbrlfsNs, "xBRL-XML")
+qnXbrlJsonFactMap = QName("xbrlfs", xbrlfsNs, "xBRL-JSON")
+qnXbrlCsvFactMap = QName("xbrlx", xbrlxNs, "xBRL-CSV")
 # POC-INLINE: built-in Inline XBRL 1.1 fact map. NOTE spec casing is inconsistent --
 # oim-taxonomy.md uses "inline-XBRL-1.1" (fact-source enumeration) in one place and
 # "inline-xbrl-1.1" (fact map section heading) in another; reconcile before finalizing.
-qnInlineFactMap = QName("xbrl", xbrlNs, "inline-XBRL-1.1")
+qnInlineFactMap = QName("xbrlfs", xbrlfsNs, "inline-XBRL-1.1")
 # Inline XBRL 1.0 (EDINET's version) is imported by the same loader; the two versions differ
 # in how a document is read, not in what is imported from it.
-qnInline10FactMap = QName("xbrl", xbrlNs, "inline-XBRL-1.0")
+qnInline10FactMap = QName("xbrlx", xbrlxNs, "inline-XBRL-1.0")
 qnInlineFactMaps = frozenset((qnInlineFactMap, qnInline10FactMap))
 
 
@@ -354,7 +354,7 @@ _registerBuiltinLoaders()
 
 
 # --------------------------------------------------------------------
-# Built-in fact map materialization (xbrl:xBRL-XML, xbrl:xBRL-JSON)
+# Built-in fact map materialization (xbrlfs:xBRL-XML, xbrlfs:xBRL-JSON)
 # --------------------------------------------------------------------
 
 # Parse functions keyed by built-in factMap QName; each returns (facts, footnotes).
@@ -587,9 +587,9 @@ def _archiveMemberInlineFactMap(filepath) -> Optional[str]:
 def _inlineFactMapForText(head: str) -> Optional[str]:
     """The built-in inline fact map for a document whose leading text is ``head``."""
     if _INLINE_XBRL_NS in head:
-        return "xbrl:inline-XBRL-1.1"
+        return "xbrlfs:inline-XBRL-1.1"
     if _INLINE_XBRL_10_NS in head:
-        return "xbrl:inline-XBRL-1.0"
+        return "xbrlx:inline-XBRL-1.0"
     return None
 _XBRLI_XBRL_CLARK = "{http://www.xbrl.org/2003/instance}xbrl"
 
@@ -610,10 +610,10 @@ def pocReportEntryFactMap(filepath) -> Optional[str]:
     QName string that would load it into the XbrlModel, or None if it is not a
     recognized report entry:
 
-      * inline XBRL 1.1 (.htm/.html/.xhtml carrying the ix namespace) -> xbrl:inline-XBRL-1.1
-      * XBRL 2.1 instance (.xml with an xbrli:xbrl root)              -> xbrl:xBRL-XML
-      * xBRL-CSV report (.json with an xbrl-csv documentType)         -> xbrl:xBRL-CSV
-      * xBRL-JSON instance (.json with an xbrl-json documentType)     -> xbrl:xBRL-JSON
+      * inline XBRL 1.1 (.htm/.html/.xhtml carrying the ix namespace) -> xbrlfs:inline-XBRL-1.1
+      * XBRL 2.1 instance (.xml with an xbrli:xbrl root)              -> xbrlfs:xBRL-XML
+      * xBRL-CSV report (.json with an xbrl-csv documentType)         -> xbrlx:xBRL-CSV
+      * xBRL-JSON instance (.json with an xbrl-json documentType)     -> xbrlfs:xBRL-JSON
 
     Never fires while the compiler is internally re-loading a report's DTS (the legacy
     discovery reentrancy guard), so those sub-loads take the infrastructure path.
@@ -634,7 +634,7 @@ def pocReportEntryFactMap(filepath) -> Optional[str]:
     if _parts is not None:
         innerExt = _parts[1].rsplit(".", 1)[-1].lower() if "." in _parts[1] else ""
         if innerExt in ("htm", "html", "xhtml"):
-            return _archiveMemberInlineFactMap(filepath) or "xbrl:inline-XBRL-1.1"
+            return _archiveMemberInlineFactMap(filepath) or "xbrlfs:inline-XBRL-1.1"
         return None
     try:
         if ext in ("htm", "html", "xhtml"):
@@ -642,7 +642,7 @@ def pocReportEntryFactMap(filepath) -> Optional[str]:
                 return _inlineFactMapForText(f.read(16384))
         elif ext == "xml":
             if _xmlRootClarkName(filepath) == _XBRLI_XBRL_CLARK:
-                return "xbrl:xBRL-XML"
+                return "xbrlfs:xBRL-XML"
         elif ext == "json":
             with io.open(filepath, "rt", encoding="utf-8", errors="replace") as f:
                 head = f.read(4096)
@@ -650,9 +650,9 @@ def pocReportEntryFactMap(filepath) -> Optional[str]:
             # two substrings are distinct. An OIM taxonomy .json is claimed earlier
             # (isXbrlModelLoadable), so this only sees report documents.
             if "xbrl-csv" in head:  # xBRL-CSV metadata documentType
-                return "xbrl:xBRL-CSV"
+                return "xbrlx:xBRL-CSV"
             if "xbrl-json" in head:  # xBRL-JSON instance documentType
-                return "xbrl:xBRL-JSON"
+                return "xbrlfs:xBRL-JSON"
     except (IOError, OSError, ValueError):
         pass
     return None
@@ -674,27 +674,27 @@ def pocLoadReportAsEntry(cntlr, modelXbrl, filepath, mappedUri, factMapName):
     _parts = archiveFilenameParts(url)
     if _parts is not None:
         url = _parts[0]
+    # The core and registry modules a report uses (registry modules mapped to the bundled files),
+    # and the SEC transformation registry for the ixt-sec transforms a US legacy report names.
+    # (A factset produced by saveOIMFacts must declare the ixt-sec import itself -- it does not yet.)
+    from .XbrlConst import bundledModuleImports, reportModuleImports, qnSecTransformsModule
+    impNamespaces, imports, impMapping = bundledModuleImports(*reportModuleImports, qnSecTransformsModule)
     moduleDict = {
         "documentInfo": {
             "documentType": xbrlNs + "/module",
             "namespaces": {
                 "ex": "http://arelle.org/xbrlModel/legacyReport",
                 "xbrl": xbrlNs,
-                "xbrlm": xbrlNs + "/model",
                 "xs": "http://www.w3.org/2001/XMLSchema",
-                "ixt-sec": "http://www.sec.gov/inlineXBRL/transformation/2015-08-31",
+                **impNamespaces,
             },
             "documentNamespacePrefix": "ex",
+            "importMapping": impMapping,
             "sourceMappings": [{"sourceName": "ex:report", "url": url}],
         },
         "xbrlModel": {
             "name": "ex:legacyReport",
-            # xbrlm:base supplies the built-in objects; the SEC transformation registry supplies
-            # the ixt-sec transforms a US legacy report names. Both are shipped resources resolved
-            # by reserved prefix, so neither needs an importMapping. (A factset produced by
-            # saveOIMFacts must declare the ixt-sec import itself -- it does not yet.)
-            "importedTaxonomies": [{"xbrlModelName": "xbrlm:base"},
-                                   {"xbrlModelName": "ixt-sec:TransformsTaxonomyModule"}],
+            "importedTaxonomies": imports,
             "factSources": [{"name": "ex:report", "factMapName": factMapName}],
         },
     }

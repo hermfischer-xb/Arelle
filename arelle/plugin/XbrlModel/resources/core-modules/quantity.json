@@ -1,0 +1,229 @@
+{
+  "$schema": "../schemas/tavi-schema.json",
+  "documentInfo": {
+    "documentType": "https://xbrl.org/2026/module",
+    "namespaces": {
+      "xbrlq": "https://xbrl.org/2026/quantity"
+    },
+    "documentNamespacePrefix": "xbrlq",
+    "description": "The core quantity types module. Quantity types define what numeric facts measure and so which units they may be reported in: base quantities, quantities composed from other quantities, and restricted quantities that narrow the units of a base."
+  },
+  "xbrlModel": {
+    "name": "xbrlq:quantityTypes",
+    "frameworkName": "Core",
+    "version": "2026",
+    "quantityTypes": [
+      {
+        "name": "xbrlq:monetary"
+      },
+      {
+        "name": "xbrlq:mass"
+      },
+      {
+        "name": "xbrlq:weight"
+      },
+      {
+        "name": "xbrlq:power"
+      },
+      {
+        "name": "xbrlq:length"
+      },
+      {
+        "name": "xbrlq:memory"
+      },
+      {
+        "name": "xbrlq:temperature"
+      },
+      {
+        "name": "xbrlq:frequency"
+      },
+      {
+        "name": "xbrlq:planeAngle"
+      },
+      {
+        "name": "xbrlq:voltage"
+      },
+      {
+        "name": "xbrlq:electricCurrent"
+      },
+      {
+        "name": "xbrlq:force"
+      },
+      {
+        "name": "xbrlq:electricCharge"
+      },
+      {
+        "name": "xbrlq:time"
+      },
+      {
+        "name": "xbrlq:ghgEmissions"
+      },
+      {
+        "name": "xbrlq:area",
+        "numeratorQuantities": [
+          "xbrlq:length",
+          "xbrlq:length"
+        ]
+      },
+      {
+        "name": "xbrlq:volume",
+        "numeratorQuantities": [
+          "xbrlq:length",
+          "xbrlq:length",
+          "xbrlq:length"
+        ]
+      },
+      {
+        "name": "xbrlq:energy",
+        "numeratorQuantities": [
+          "xbrlq:power",
+          "xbrlq:time"
+        ]
+      },
+      {
+        "name": "xbrlq:insolation",
+        "numeratorQuantities": [
+          "xbrlq:energy"
+        ],
+        "denominatorQuantities": [
+          "xbrlq:area"
+        ]
+      },
+      {
+        "name": "xbrlq:pressure",
+        "numeratorQuantities": [
+          "xbrlq:force"
+        ],
+        "denominatorQuantities": [
+          "xbrlq:area"
+        ]
+      },
+      {
+        "name": "xbrlq:irradiance",
+        "numeratorQuantities": [
+          "xbrlq:power"
+        ],
+        "denominatorQuantities": [
+          "xbrlq:area"
+        ]
+      },
+      {
+        "name": "xbrlq:speed",
+        "numeratorQuantities": [
+          "xbrlq:length"
+        ],
+        "denominatorQuantities": [
+          "xbrlq:time"
+        ]
+      },
+      {
+        "name": "xbrlq:flow",
+        "numeratorQuantities": [
+          "xbrlq:volume"
+        ],
+        "denominatorQuantities": [
+          "xbrlq:time"
+        ]
+      },
+      {
+        "name": "xbrlq:massFlow",
+        "numeratorQuantities": [
+          "xbrlq:mass"
+        ],
+        "denominatorQuantities": [
+          "xbrlq:time"
+        ]
+      },
+      {
+        "name": "xbrlq:monetaryPerLength",
+        "numeratorQuantities": [
+          "xbrlq:monetary"
+        ],
+        "denominatorQuantities": [
+          "xbrlq:length"
+        ]
+      },
+      {
+        "name": "xbrlq:Monetary_per_Monetary",
+        "numeratorQuantities": [
+          "xbrlq:monetary"
+        ],
+        "denominatorQuantities": [
+          "xbrlq:monetary"
+        ]
+      },
+      {
+        "name": "xbrlq:monetaryPerArea",
+        "numeratorQuantities": [
+          "xbrlq:monetary"
+        ],
+        "denominatorQuantities": [
+          "xbrlq:area"
+        ]
+      },
+      {
+        "name": "xbrlq:monetaryPerVolume",
+        "numeratorQuantities": [
+          "xbrlq:monetary"
+        ],
+        "denominatorQuantities": [
+          "xbrlq:volume"
+        ]
+      },
+      {
+        "name": "xbrlq:monetaryPerDuration",
+        "numeratorQuantities": [
+          "xbrlq:monetary"
+        ],
+        "denominatorQuantities": [
+          "xbrlq:time"
+        ]
+      },
+      {
+        "name": "xbrlq:monetaryPerEnergy",
+        "numeratorQuantities": [
+          "xbrlq:monetary"
+        ],
+        "denominatorQuantities": [
+          "xbrlq:energy"
+        ]
+      },
+      {
+        "name": "xbrlq:monetaryPerMass",
+        "numeratorQuantities": [
+          "xbrlq:monetary"
+        ],
+        "denominatorQuantities": [
+          "xbrlq:mass"
+        ]
+      },
+      {
+        "name": "xbrlq:energyPerMonetary",
+        "numeratorQuantities": [
+          "xbrlq:energy"
+        ],
+        "denominatorQuantities": [
+          "xbrlq:monetary"
+        ]
+      },
+      {
+        "name": "xbrlq:ghgEmissionsPerMonetary",
+        "numeratorQuantities": [
+          "xbrlq:ghgEmissions"
+        ],
+        "denominatorQuantities": [
+          "xbrlq:monetary"
+        ]
+      },
+      {
+        "name": "xbrlq:volumePerMonetary",
+        "numeratorQuantities": [
+          "xbrlq:volume"
+        ],
+        "denominatorQuantities": [
+          "xbrlq:monetary"
+        ]
+      }
+    ]
+  }
+}

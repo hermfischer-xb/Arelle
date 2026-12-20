@@ -23,12 +23,11 @@ from arelle.ModelValue import qname
 from arelle.ValidateXbrlCalcs import rangeValue, insignificantDigits
 
 from .ErrorCatalog import emit_error
-from .XbrlConst import xbrl, qnXbrlRootSource, qnsXbrlSummationConcept
+from .XbrlConst import xbrl, xbrla, qnXbrlRootSource, qnsXbrlSummationConcept
 from .XbrlCube import conceptCoreDim
 from .XbrlNetwork import XbrlNetwork
 
-qnXbrlGreaterLesser = qname(xbrl, "xbrl:greater-lesser")
-qnXbrlWeight = qname(xbrl, "xbrl:weight")
+qnXbrlWeight = qname(xbrla, "xbrla:weight")
 
 # The one calculation control property (proposal section 3).
 qnRoundingMode = qname(xbrl, "xbrl:roundingMode")
@@ -236,22 +235,18 @@ def validateCubeCalculations(compMdl, cubeObj):
     """
     if not getattr(cubeObj, "_cellFacts", None) or not cubeObj.cubeNetworks:
         return
-    calcNetworks, greaterLesserNetworks = [], []
+    calcNetworks = []
     for ntwkQn in cubeObj.cubeNetworks:
         ntwkObj = compMdl.namedObjects.get(ntwkQn)
         if not isinstance(ntwkObj, XbrlNetwork):
             continue
         if ntwkObj.relationshipTypeName in qnsXbrlSummationConcept:
             calcNetworks.append(ntwkObj)
-        elif ntwkObj.relationshipTypeName == qnXbrlGreaterLesser:
-            greaterLesserNetworks.append(ntwkObj)
-    if not calcNetworks and not greaterLesserNetworks:
+    if not calcNetworks:
         return
     aligned = _alignedCells(cubeObj)
     # the model-wide mode is the default for fact values that declare none of their own
     truncationOf = _truncationOf(compMdl, _isTruncation(compMdl))
-    for ntwkObj in greaterLesserNetworks:
-        _checkGreaterLesser(compMdl, cubeObj, ntwkObj, aligned, truncationOf)
     for ntwkObj in calcNetworks:
         for totalQn, contributions in _calculations(compMdl, ntwkObj).items():
             for alignKey, byConcept in aligned.items():
@@ -288,41 +283,6 @@ def _recordResult(compMdl, cubeObj, ntwkObj, totalQn, alignKey, consistent,
         "aspects": [(dimQn, dimValue) for dimQn, dimValue in alignKey if dimValue is not None],
         "consistent": consistent, "code": code,
         "calculated": calculated, "reported": reported})
-
-
-def _checkGreaterLesser(compMdl, cubeObj, ntwkObj, aligned, truncationOf):
-    """Check a greater-lesser network against the facts (proposal section 11.2).
-
-    Binds exactly as a calculation does: within this cube's facts, wherever a reported data
-    point for the greater concept and one for the lesser concept are dimensionally aligned.
-    The constraint is not strict -- gross equals net exactly when accumulated depreciation is
-    zero -- so it is violated only when every value the lesser concept could have exceeds
-    every value the greater concept could have.
-    """
-    for relObj in compMdl.effectiveRelationships(ntwkObj):
-        if relObj.source == qnXbrlRootSource:
-            continue
-        for alignKey, byConcept in aligned.items():
-            greaterBucket = byConcept.get(relObj.source)
-            lesserBucket = byConcept.get(relObj.target)
-            if not greaterBucket or not lesserBucket:
-                continue
-            greaterStatus, greaterInterval = _factValueInterval(greaterBucket, truncationOf)
-            lesserStatus, lesserInterval = _factValueInterval(lesserBucket, truncationOf)
-            if greaterStatus is not None or lesserStatus is not None:
-                continue  # nil, excess digits or inconsistent duplicates: no verdict here
-            greaterLo, greaterHi, _greaterLoIncl, greaterHiIncl = greaterInterval
-            lesserLo, lesserHi, lesserLoIncl, _lesserHiIncl = lesserInterval
-            consistent = (greaterHi > lesserLo
-                          or (greaterHi == lesserLo and greaterHiIncl and lesserLoIncl))
-            if not consistent:
-                emit_error(compMdl, _CALC_ERROR["greaterLesserInconsistent"],
-                           _("The greater-lesser relationship %(greater)s to %(lesser)s in network %(network)s bound in cube %(cube)s is violated: %(lesser)s is reported as %(lesserInterval)s, which exceeds %(greater)s at %(greaterInterval)s (aspects %(aspects)s)."),
-                           xbrlObject=cubeObj, greater=relObj.source, lesser=relObj.target,
-                           network=ntwkObj.name, cube=cubeObj.name,
-                           lesserInterval=f"[{lesserLo}, {lesserHi}]",
-                           greaterInterval=f"[{greaterLo}, {greaterHi}]",
-                           aspects=", ".join(f"{d}={v}" for d, v in alignKey))
 
 
 def _checkBinding(compMdl, cubeObj, ntwkObj, totalQn, totalBucket, bound, alignKey,

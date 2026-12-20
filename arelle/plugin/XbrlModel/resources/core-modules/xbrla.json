@@ -1,26 +1,37 @@
 {
-  "$schema": "../oim-taxonomy-schema.json",
+  "$schema": "../schemas/tavi-schema.json",
   "documentInfo": {
     "documentType": "https://xbrl.org/2026/module",
     "namespaces": {
       "xbrl": "https://xbrl.org/2026",
-      "xbrla": "http://xbrl.org/accounting",
+      "xbrla": "https://xbrl.org/2026/accounting",
       "xbrlr": "https://xbrl.org/2026/report",
+      "xbrlq": "https://xbrl.org/2026/quantity",
       "xs": "http://www.w3.org/2001/XMLSchema",
-      "ref": "https://xbrl.org/2026/ref",
-      "utr": "https://xbrl.org/2026/utr",
-      "xbrlm": "https://xbrl.org/2026/model"
+      "ref": "https://xbrl.org/2026/ref"
     },
     "documentNamespacePrefix": "xbrla"
   },
   "xbrlModel": {
-    "name": "xbrla:accountingModule",
+    "name": "xbrla:accounting",
+    "frameworkName": "Core",
     "importedTaxonomies": [
       {
-        "xbrlModelName": "xbrlm:base"
+        "xbrlModelName": "xbrl:base"
+      },
+      {
+        "xbrlModelName": "xbrlr:dataTypes"
       }
     ],
     "dataTypes": [
+      {
+        "name": "xbrla:LEICdataType",
+        "baseType": "xs:token",
+        "length": 20,
+        "patterns": [
+          "[A-Z0-9]{18}[0-9]{2}"
+        ]
+      },
       {
         "name": "xbrla:balanceType",
         "baseType": "xs:string",
@@ -47,35 +58,73 @@
           "StartTime",
           "EndTime"
         ]
-      },
+      }
+    ],
+    "impliedObjects": [
       {
-        "name": "xbrla:sharesType",
-        "baseType": "xs:decimal"
+        "name": "xbrla:LegalEntityIdentifier",
+        "namespace": "http://standards.iso.org/iso/17442",
+        "domainClass": "xbrl:entityDomain",
+        "objectType": "xbrl:entityObject",
+        "localNameConstraint": "xbrla:LEICdataType"
+      }
+    ],
+    "quantityTypes": [
+      {
+        "name": "xbrla:sharesType"
       },
       {
         "name": "xbrla:MonetaryPerShare",
-        "baseType": "xbrlr:perShare",
-        "allowedObjects": [
-          "xbrl:conceptObject",
-          "xbrl:unitObject"
+        "numeratorQuantities": [
+          "xbrlq:monetary"
         ],
-        "unitComposition": {
-          "numerator": [
-            "xbrlr:monetary"
-          ],
-          "denominator": [
-            "xbrla:sharesType"
-          ]
-        }
+        "denominatorQuantities": [
+          "xbrla:sharesType"
+        ]
       }
     ],
     "units": [
       {
-        "dataType": "xbrla:sharesType",
-        "name": "xbrla:shares"
+        "name": "xbrla:shares",
+        "quantity": "xbrla:sharesType"
       }
     ],
     "propertyTypes": [
+      {
+        "name": "xbrla:weight",
+        "dataType": "xbrlr:weightType",
+        "definitional": false,
+        "allowedObjects": [
+          "xbrl:relationshipObject"
+        ]
+      },
+      {
+        "name": "xbrla:reconciliation",
+        "dataType": "xs:boolean",
+        "definitional": false,
+        "allowedObjects": [
+          "xbrl:relationshipObject"
+        ]
+      },
+      {
+        "name": "xbrla:aggregation",
+        "dataType": "xbrlr:aggregationType",
+        "definitional": false,
+        "allowedObjects": [
+          "xbrl:relationshipObject",
+          "xbrl:conceptObject",
+          "xbrl:dimensionObject",
+          "xbrl:domainClassObject"
+        ]
+      },
+      {
+        "name": "xbrla:reportAttribute",
+        "dataType": "xbrlr:reportAttributeType",
+        "definitional": false,
+        "allowedObjects": [
+          "xbrl:conceptObject"
+        ]
+      },
       {
         "name": "xbrla:balance",
         "dataType": "xbrla:balanceType",
@@ -127,6 +176,39 @@
     ],
     "relationshipTypes": [
       {
+        "name": "xbrla:summation-concept",
+        "uri": "https://xbrl.org/2026/arcrole/summation-concept",
+        "cycles": "undirected",
+        "requiredLinkProperties": [
+          "xbrla:weight"
+        ],
+        "optionalLinkProperties": [
+          "xbrla:reconciliation"
+        ],
+        "additionalLinkPropertiesAllowed": false,
+        "sourceObjects": [
+          "xbrl:conceptObject"
+        ],
+        "targetObjects": [
+          "xbrl:conceptObject"
+        ]
+      },
+      {
+        "name": "xbrla:concept-aggDimension",
+        "uri": "http://xbrl.org/oim/concept-aggDimension",
+        "cycles": "undirected",
+        "requiredLinkProperties": [
+          "xbrla:aggregation"
+        ],
+        "additionalLinkPropertiesAllowed": false,
+        "sourceObjects": [
+          "xbrl:conceptObject"
+        ],
+        "targetObjects": [
+          "xbrl:dimensionObject"
+        ]
+      },
+      {
         "name": "xbrla:instant-accrual",
         "uri": "http://xbrl.org/oim/instant-accrual",
         "cycles": "undirected",
@@ -146,27 +228,17 @@
         ],
         "targetObjects": [
           "xbrl:conceptObject"
-        ],
-        "constraints": [
-          {
-            "constraint": "relationship.source.xbrlr:dataType == relationship.target.xbrlr:dataType AND relationship.source.property.xbrla:balance == relationship.target.property.xbrla:balance AND relationship.source.xbrl:periodType == instant AND relationship.target.xbrl:periodType == duration"
-          }
         ]
       },
       {
         "name": "xbrla:instant-outflow",
         "uri": "http://xbrl.org/oim/instant-outflow",
-        "cycles": "none",
+        "cycles": "undirected",
         "sourceObjects": [
           "xbrl:conceptObject"
         ],
         "targetObjects": [
           "xbrl:conceptObject"
-        ],
-        "constraints": [
-          {
-            "constraint": "relationship.source.xbrlr:dataType == relationship.target.xbrlr:dataType AND relationship.source.property.xbrla:balance != relationship.target.property.xbrla:balance AND relationship.source.xbrl:periodType == instant AND relationship.target.xbrl:periodType == duration"
-          }
         ]
       },
       {
@@ -178,6 +250,21 @@
         ],
         "targetObjects": [
           "xbrl:conceptObject"
+        ]
+      },
+      {
+        "name": "xbrla:concept-refDimension",
+        "uri": "http://xbrl.org/oim/concept-refDimension",
+        "cycles": "undirected",
+        "optionalLinkProperties": [
+          "xbrl:referenceCubeName"
+        ],
+        "additionalLinkPropertiesAllowed": false,
+        "sourceObjects": [
+          "xbrl:conceptObject"
+        ],
+        "targetObjects": [
+          "xbrl:dimensionObject"
         ]
       }
     ],
@@ -202,7 +289,7 @@
           "closed": false,
           "cubeNetworks": [
             {
-              "relationshipType": "xbrl:concept-refDimension",
+              "relationshipType": "xbrla:concept-refDimension",
               "minNetworks": 1,
               "source": {
                 "dataType": "xs:dateTime"
@@ -233,7 +320,7 @@
           "closed": false,
           "cubeNetworks": [
             {
-              "relationshipType": "xbrl:concept-refDimension",
+              "relationshipType": "xbrla:concept-refDimension",
               "minNetworks": 1,
               "source": {
                 "dataType": "xs:token"
@@ -264,18 +351,17 @@
               "minDimensions": 1,
               "maxDimensions": 1,
               "domainClassProperties": {
-                "allowedProperties": [
+                "requiredProperties": [
                   "xbrla:intervalOfMeasurement",
-                  "xbrla:timeSeriesType",
-                  "xbrl:aggregation",
+                  "xbrla:timeSeriesType"
+                ],
+                "optionalProperties": [
+                  "xbrla:aggregation",
                   "xbrla:intervalConvention",
                   "xbrla:completeTimeSeries",
                   "xbrla:excludedIntervals"
                 ],
-                "requiredProperties": [
-                  "xbrla:intervalOfMeasurement",
-                  "xbrla:timeSeriesType"
-                ]
+                "additionalPropertiesAllowed": false
               }
             }
           ],
@@ -343,7 +429,7 @@
           "closed": false,
           "cubeNetworks": [
             {
-              "relationshipType": "xbrl:concept-refDimension",
+              "relationshipType": "xbrla:concept-refDimension",
               "maxNetworks": 0,
               "target": {
                 "qname": "xbrl:period"
@@ -354,6 +440,60 @@
       }
     ],
     "labels": [
+      {
+        "forObject": "xbrla:aggregation",
+        "labelType": "xbrl:documentation",
+        "language": "en",
+        "value": "Identifies the aggregation method used for a population, such as sum, average, minimum or maximum."
+      },
+      {
+        "forObject": "xbrla:excludedIntervals",
+        "labelType": "xbrl:documentation",
+        "language": "en",
+        "value": "Identifies intervals excluded from the completeness and alignment checks of a time series."
+      },
+      {
+        "forObject": "xbrla:intervalConvention",
+        "labelType": "xbrl:documentation",
+        "language": "en",
+        "value": "Indicates whether the intervals of a time series are based on the start or end time."
+      },
+      {
+        "labelType": "xbrl:label",
+        "language": "en",
+        "forObject": "xbrla:aggregation",
+        "value": "Population Aggregation Method (sum, avg, min, max, etc.)"
+      },
+      {
+        "forObject": "xbrla:weight",
+        "labelType": "xbrl:documentation",
+        "language": "en",
+        "value": "A weight link property is used on certain relationship types (for example summation-concept) to indicate the multiplier applied to the source when computing aggregates."
+      },
+      {
+        "forObject": "xbrla:reconciliation",
+        "labelType": "xbrl:documentation",
+        "language": "en",
+        "value": "A reconciliation link property is a boolean value used on a summation-concept relationship types to indicate that the source and target xbrla:balance can be the same and have a -1 weight or be different and have a +1 weight."
+      },
+      {
+        "forObject": "xbrla:reportAttribute",
+        "labelType": "xbrl:documentation",
+        "language": "en",
+        "value": "Report attributes are properties attached to concepts objects to indicate how a concept in a taxonomy maps to standard report attributes such as reporting period end, or report type."
+      },
+      {
+        "labelType": "xbrl:documentation",
+        "language": "en",
+        "forObject": "xbrla:summation-concept",
+        "value": "Relationship type that indicates the source contributes to the target as part of a summation (aggregation) with an associated weight."
+      },
+      {
+        "labelType": "xbrl:documentation",
+        "language": "en",
+        "forObject": "xbrla:concept-aggDimension",
+        "value": "Relationship type that links a concept to a dimension when the concept represents an aggregation over that dimension (aggregation specified on the relationship)."
+      },
       {
         "labelType": "xbrl:label",
         "language": "en",
@@ -431,6 +571,12 @@
         "language": "en",
         "forObject": "xbrla:instant-contra",
         "value": "Relationship type indicating an instant concept is the contra (opposite sign) of a duration concept."
+      },
+      {
+        "labelType": "xbrl:documentation",
+        "language": "en",
+        "forObject": "xbrla:concept-refDimension",
+        "value": "The concept-refDimension relationship links a concept to a dimension indicating that the value of the concept in a detailed cube may be the key of a dimension is a summarized cube."
       },
       {
         "labelType": "xbrl:documentation",
@@ -540,7 +686,7 @@
                 "value": "Aggregated"
               }
             ],
-            "target": "xbrl:aggregation"
+            "target": "xbrla:aggregation"
           },
           {
             "source": "xbrla:completeTimeSeries",

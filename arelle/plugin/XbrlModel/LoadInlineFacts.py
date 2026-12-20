@@ -1,9 +1,9 @@
 """
-LoadInlineFacts.py -- built-in ``xbrl:inline-XBRL-1.1`` fact map (SKELETON / POC).
+LoadInlineFacts.py -- built-in ``xbrlfs:inline-XBRL-1.1`` fact map (SKELETON / POC).
 
 Materializes OIM ``XbrlFact`` / ``XbrlFootnote`` objects from an
 Inline XBRL 1.1 report (or IXDS document set) referenced by a ``factSource`` whose
-``factMapName`` is ``xbrl:inline-XBRL-1.1``.
+``factMapName`` is ``xbrlfs:inline-XBRL-1.1``.
 
 Design (see the session design notes / project memory ``project-factmap`` and
 ``project_legacy_taxonomy_loader``):
@@ -34,7 +34,7 @@ Design (see the session design notes / project memory ``project-factmap`` and
   and does NOT bake in the transformed value. The transformed value is *derived*
   content: it belongs in a ``derivedContent`` derived-fact object that extends this
   model fact (emitted at save time by ``SaveModel``), not in the model fact itself.
-    - Value source: ``fact.valueSource`` has a source locator with an ``xbrl:htmlElementId`` property =
+    - Value source: ``fact.valueSource`` has a source locator with an ``xbrlfs:htmlElementId`` property =
       the ix element's ``@id`` (the point of truth), together with the fact's
       ``transformation`` (= ``imf.format``), ``scale`` and ``sign`` -- so
       the value is *re-derivable* from the document by ``FactValueResolver`` (read the
@@ -56,8 +56,8 @@ Design (see the session design notes / project memory ``project-factmap`` and
       hidden fact a displayed element refers to through a hidden-style property
       (``-sec-ix-hidden``, ``-esef-ix-hidden``, ``-ix-hidden``): it is a displayed fact,
       carrying the hidden element's value together with a value source locating the
-      displayed element -- by ``xbrl:htmlElementId`` if that element has an id, else by
-      ``xbrl:htmlElementPointer``. Nothing locates the hidden element itself.
+      displayed element -- by ``xbrlfs:htmlElementId`` if that element has an id, else by
+      ``xbrlx:htmlElementPointer``. Nothing locates the hidden element itself.
     - Transient: ``fact._sourceInlineFact = imf`` -- an in-memory, non-serialized
       back-ref to the live ``ModelInlineFact`` for Xule / rich error messages, giving
       lossless access to the already-parsed tree without a file re-parse. Never
@@ -70,9 +70,9 @@ under "Inline XBRL 1.1 fact map". ``TODO`` markers flag the parts still to fill 
 
 NOTE (wiring): a fact with a ``valueSource`` requires the factMap to define a
 ``factLocatorType`` (oim-taxonomy.md, oimte:factValueLocatorRequiredForValueSources).
-The built-in ``xbrl:inline-XBRL-1.1`` factMap is registered in resources/core.json
-with ``factLocatorType: xbrl:xhtmlElementLocatorType`` (whose locator property
-``xbrl:htmlElementId`` the value source carries), so ``ValidateFacts`` ->
+The built-in ``xbrlfs:inline-XBRL-1.1`` factMap is registered in the xbrlfs:factSource registry module (resources/registry-modules/factSource.json)
+with ``factLocatorType: xbrlx:xhtmlElementLocatorType`` (whose locator property
+``xbrlfs:htmlElementId`` the value source carries), so ``ValidateFacts`` ->
 ``validateAndResolveValueSources`` validates the locator chain and required/allowed
 properties and, when the source document is available, resolves and re-derives the
 value for data-type validation. Resolution parses the source document once per URL
@@ -86,7 +86,7 @@ from typing import Optional
 from arelle.ModelValue import QName
 
 from .ModelValueMore import SQName
-from .XbrlConst import xbrl as xbrlNs
+from .XbrlConst import xbrl as xbrlNs, xbrlfs as xbrlfsNs, xbrlx as xbrlxNs
 from .XbrlConcept import XbrlConcept
 from .XbrlCube import conceptCoreDim, periodCoreDim, entityCoreDim, unitCoreDim, languageCoreDim
 from .XbrlFact import XbrlFact, XbrlValueSource, XbrlSourceLocator
@@ -101,12 +101,12 @@ from .LoadFactsCommon import (
 
 #: Locator property QName written into each fact's source locator. This is the
 #: spec-defined html-element-id property required by the built-in
-#: xbrl:xhtmlElementLocatorType, which the built-in inline factMaps
-#: references as its factLocatorType (see resources/core.json).
-qnHtmlElementId = QName("xbrl", xbrlNs, "htmlElementId")
+#: xbrlx:xhtmlElementLocatorType, which the built-in inline factMaps
+#: references as its factLocatorType (see resources/registry-modules/factSource.json).
+qnHtmlElementId = QName("xbrlfs", xbrlfsNs, "htmlElementId")
 #: Locator for a displayed element without an id (an XPointer element() child sequence),
 #: used for the element that displays a hidden fact through a hidden-style property.
-qnHtmlElementPointer = QName("xbrl", xbrlNs, "htmlElementPointer")
+qnHtmlElementPointer = QName("xbrlx", xbrlxNs, "htmlElementPointer")
 
 #: The transformation of a displayed nil fact's fact value: its displayed text yields no value.
 
@@ -564,14 +564,14 @@ def _decimalsValue(decimals):
 
 
 def _htmlValueSource(imf, fact) -> Optional["XbrlSourceLocator"]:
-    """Build the source locator of fact.valueSource: an ``xbrl:htmlElementId`` property = the
+    """Build the source locator of fact.valueSource: an ``xbrlfs:htmlElementId`` property = the
     ix element's ``@id``, the durable point of truth from which the value is re-derived
     (element text -> transformation -> scale -> sign). The built-in
-    ``xbrl:inline-XBRL-1.0`` and ``-1.1`` factMaps declare ``xbrl:xhtmlElementLocatorType`` as their
-    factLocatorType, which requires this property (resources/core.json).
+    ``xbrlx:inline-XBRL-1.0`` and ``-1.1`` factMaps declare ``xbrlx:xhtmlElementLocatorType`` as their
+    factLocatorType, which requires this property (resources/registry-modules/factSource.json).
 
-    An ix element without an ``@id`` is located by ``xbrl:htmlElementPointer`` (tavi-import:
-    "otherwise by the xbrl:htmlElementPointer property") -- but only in a single-document
+    An ix element without an ``@id`` is located by ``xbrlx:htmlElementPointer`` (tavi-import:
+    "otherwise by the xbrlx:htmlElementPointer property") -- but only in a single-document
     report. In a multi-document IXDS a pointer such as ``/1/2/14`` resolves in every document,
     and which document a value source names (``reportSource``) is not yet settled in the spec,
     so there None is returned and the caller keeps the literal ``fact.value``.
@@ -586,7 +586,7 @@ def _htmlValueSource(imf, fact) -> Optional["XbrlSourceLocator"]:
         return _pointerValueSource(imf, fact)
     prop = XbrlProperty()
     prop.property = qnHtmlElementId
-    # xbrl:htmlElementId is declared xbrlr:stringCollection (resources/core.json), so its value
+    # xbrlfs:htmlElementId is declared xbrlr:stringCollection (resources/registry-modules/factSource.json), so its value
     # is a LIST even for one id. A bare string is silently wrong: a consumer that spreads the
     # collection gets one "id" per character and matches nothing, which is what an unbound
     # viewer looks like -- the document renders, the facts load, and no fact is located.

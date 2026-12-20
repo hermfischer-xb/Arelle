@@ -8,8 +8,8 @@ A fact may provide its value in two ways:
 1. **Literal**: a ``value`` property whose string is validated against the
    concept's data type. This is the legacy / OIM-JSON path.
 2. **External**: a ``valueSource`` whose ``sources`` (source locator objects) use
-   locator properties (e.g. ``xbrl:htmlElementId``,
-   ``xbrl:htmlDataAttribute``, PDF ``page`` + ``mcid``, tabular ``tabularPath``)
+   locator properties (e.g. ``xbrlfs:htmlElementId``,
+   ``xbrlfs:htmlDataAttribute``, PDF ``page`` + ``mcid``, tabular ``tabularPath``)
    to point at content of an external source document (HTML / PDF / tabular).
 
 When a fact has a literal ``value``, its ``valueSource`` only locates the corresponding
@@ -515,7 +515,7 @@ def _propertyValues(source) -> Dict[Any, Any]:
             continue
         v = getattr(p, "value", None)
         out[qn] = v
-        # also key by localName for tolerant lookup ("htmlElementId" vs "xbrl:htmlElementId")
+        # also key by localName for tolerant lookup ("htmlElementId" vs "xbrlfs:htmlElementId")
         ln = getattr(qn, "localName", None)
         if ln:
             out.setdefault(ln, v)
@@ -584,11 +584,11 @@ def _resolveHtmlValueSource(source, locatorType, fact, compMdl) -> Optional[str]
 
     Supports the standard locator properties:
 
-      * ``xbrl:htmlElementId`` -- element by ``id``
-      * ``xbrl:htmlElementPointer`` -- element by XPointer element() child sequence, for
+      * ``xbrlfs:htmlElementId`` -- element by ``id``
+      * ``xbrlx:htmlElementPointer`` -- element by XPointer element() child sequence, for
         an element without an id (e.g. one displaying a hidden fact through a
         hidden-style property)
-      * ``xbrl:htmlDataAttribute`` -- element by ``data-*`` attribute lookup
+      * ``xbrlfs:htmlDataAttribute`` -- element by ``data-*`` attribute lookup
         (value may be ``"attrName"`` or ``"attrName=attrValue"``)
 
     Returns ``None`` when:
@@ -647,7 +647,7 @@ def _resolveHtmlValueSource(source, locatorType, fact, compMdl) -> Optional[str]
 
 
 def _resolveElementPointer(compMdl, url, pointer):
-    """Resolve an ``xbrl:htmlElementPointer`` against ``url``, or None.
+    """Resolve an ``xbrlx:htmlElementPointer`` against ``url``, or None.
 
     A child sequence counts element children, so it must be resolved against the same
     tree structure it was built on. An inline document is XHTML and the importer builds
@@ -701,7 +701,7 @@ def _fileSourceCanRead(compMdl, url: str) -> bool:
 
 registerValueSourceResolver("text/html", _resolveHtmlValueSource)
 registerValueSourceResolver("html", _resolveHtmlValueSource)
-# xbrl:xhtmlElementLocatorType (the inline fact maps): ids resolve the same way; element
+# xbrlx:xhtmlElementLocatorType (the inline fact maps): ids resolve the same way; element
 # pointers are resolved against the XML parse (_resolveElementPointer).
 registerValueSourceResolver("application/xhtml+xml", _resolveHtmlValueSource)
 

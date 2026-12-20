@@ -5,18 +5,27 @@
         "namespaces": {
             "xbrl": "https://xbrl.org/2026",
             "xbrlr": "https://xbrl.org/2026/report",
-            "xbrlm": "https://xbrl.org/2026/model",
             "xbrlx": "https://arelle.org/2026/oim-taxonomy/experimental",
-            "xs": "http://www.w3.org/2001/XMLSchema"
+            "xs": "http://www.w3.org/2001/XMLSchema",
+            "xbrlfs": "https://xbrl.org/2026/factSource"
         },
         "documentNamespacePrefix": "xbrlx",
-        "description": "PROVISIONAL. Locator types and addressing properties that are implemented in this tool ahead of the OIM taxonomy specification, so that proposals can be demonstrated on real documents before the specification settles them. Nothing in this module is normative, and every object here is expected either to move into the xbrl: namespace on acceptance -- a mechanical prefix rename -- or to be withdrawn. It is a separate module rather than an addition to core.json for two reasons: objects must be declared in their own module's namespace (oimte:objectNamespaceMismatch), and xbrl: is a reserved prefix; and core.json is overwritten wholesale whenever the specification resources are re-synced, which would silently revert anything provisional placed there."
+        "description": "PROVISIONAL. Locator types and addressing properties that are implemented in this tool ahead of the OIM taxonomy specification, so that proposals can be demonstrated on real documents before the specification settles them. Nothing in this module is normative, and every object here is expected either to move into the xbrl: namespace on acceptance -- a mechanical prefix rename -- or to be withdrawn. It is a separate module rather than an addition to core.json for two reasons: objects must be declared in their own module's namespace (oimte:objectNamespaceMismatch), and xbrl: is a reserved prefix; and core.json is overwritten wholesale whenever the specification resources are re-synced, which would silently revert anything provisional placed there.",
+        "importMapping": {
+            "xbrlfs:factSource": "registry-modules/factSource.json"
+        }
     },
     "xbrlModel": {
         "name": "xbrlx:experimentalModule",
         "importedTaxonomies": [
             {
-                "xbrlModelName": "xbrlm:base"
+                "xbrlModelName": "xbrl:base"
+            },
+            {
+                "xbrlModelName": "xbrlr:dataTypes"
+            },
+            {
+                "xbrlModelName": "xbrlfs:factSource"
             }
         ],
         "collectionTypes": [
@@ -75,20 +84,37 @@
                 "allowedObjects": [
                     "xbrl:sourceLocatorObject"
                 ]
+            },
+            {
+                "name": "xbrlx:usable",
+                "dataType": "xs:boolean",
+                "definitional": false,
+                "allowedObjects": [
+                    "xbrl:relationshipObject"
+                ]
             }
         ],
         "factLocatorTypes": [
+            {
+                "name": "xbrlx:xhtmlElementLocatorType",
+                "sourceMediaType": "application/xhtml+xml",
+                "optionalProperties": [
+                    "xbrlfs:htmlElementId",
+                    "xbrlx:htmlElementPointer"
+                ],
+                "additionalPropertiesAllowed": false
+            },
             {
                 "name": "xbrlx:xhtmlPointerLocatorType",
                 "sourceMediaType": "application/xhtml+xml",
                 "requiredProperties": [
                     "xbrlx:htmlElementPointer"
                 ],
-                "allowedProperties": [
-                    "xbrlx:htmlElementPointer",
+                "optionalProperties": [
                     "xbrlx:htmlTextQuote",
                     "xbrlx:htmlTextOffset"
-                ]
+                ],
+                "additionalPropertiesAllowed": false
             },
             {
                 "name": "xbrlx:htmlPointerLocatorType",
@@ -96,27 +122,34 @@
                 "requiredProperties": [
                     "xbrlx:htmlElementPointer"
                 ],
-                "allowedProperties": [
-                    "xbrlx:htmlElementPointer",
+                "optionalProperties": [
                     "xbrlx:htmlTextQuote",
                     "xbrlx:htmlTextOffset"
-                ]
+                ],
+                "additionalPropertiesAllowed": false
             },
             {
                 "name": "xbrlx:pdfTextLocatorType",
                 "sourceMediaType": "application/pdf",
                 "requiredProperties": [
-                    "xbrl:pdfPage",
-                    "xbrl:pdfMcid",
+                    "xbrlfs:pdfPage",
+                    "xbrlfs:pdfMcid",
                     "xbrlx:pdfTextOffset"
                 ],
-                "allowedProperties": [
-                    "xbrl:pdfPage",
-                    "xbrl:pdfMcid",
-                    "xbrlx:pdfTextOffset",
+                "optionalProperties": [
                     "xbrlx:pdfTextQuote",
                     "xbrl:pdfBBox"
-                ]
+                ],
+                "additionalPropertiesAllowed": false
+            }
+        ],
+        "factMaps": [
+            {
+                "name": "xbrlx:inline-XBRL-1.0",
+                "factLocatorType": "xbrlx:xhtmlElementLocatorType"
+            },
+            {
+                "name": "xbrlx:xBRL-CSV"
             }
         ],
         "labels": [
@@ -130,7 +163,7 @@
                 "labelType": "xbrl:documentation",
                 "language": "en",
                 "forObject": "xbrlx:htmlElementPointer",
-                "value": "An XPointer element() scheme child sequence identifying an element in the source document, written without the element(...) wrapper: \"f1\" names the element whose id is f1, \"/1/14\" is the 14th element child of the root element, and \"currentAssets/2/1\" starts from the element with id currentAssets and walks down. Integers are 1-based and count element children only. This addresses an element without requiring the document to carry an id on it, so a document that is signed, checksummed, owned by someone else, or otherwise not modifiable can still be tagged. A pointer that is a bare NCName is equivalent to xbrl:htmlElementId with the same value."
+                "value": "An XPointer element() scheme child sequence identifying an element in the source document, written without the element(...) wrapper: \"f1\" names the element whose id is f1, \"/1/14\" is the 14th element child of the root element, and \"currentAssets/2/1\" starts from the element with id currentAssets and walks down. Integers are 1-based and count element children only. This addresses an element without requiring the document to carry an id on it, so a document that is signed, checksummed, owned by someone else, or otherwise not modifiable can still be tagged. A pointer that is a bare NCName is equivalent to xbrlfs:htmlElementId with the same value."
             },
             {
                 "labelType": "xbrl:label",
@@ -190,7 +223,7 @@
                 "labelType": "xbrl:documentation",
                 "language": "en",
                 "forObject": "xbrlx:pdfTextOffset",
-                "value": "The 0-based character offset of the fact's value within the text of the marked-content item named by xbrl:pdfMcid. A marked-content item is often coarser than a fact: one MCID may carry a whole table row, so its text reads \"7,404 72\" where the fact's value is \"72\". The offset addresses the value inside that text, which xbrl:pdfBBox cannot do -- a bounding box identifies a rectangle, not a run of characters, so a fact located only by a box has no source text for its transformation to consume. The end of the value is implied by the length of xbrlx:pdfTextQuote where that is present. Values are ordered to match xbrl:pdfMcid: fragment i has offset i."
+                "value": "The 0-based character offset of the fact's value within the text of the marked-content item named by xbrlfs:pdfMcid. A marked-content item is often coarser than a fact: one MCID may carry a whole table row, so its text reads \"7,404 72\" where the fact's value is \"72\". The offset addresses the value inside that text, which xbrl:pdfBBox cannot do -- a bounding box identifies a rectangle, not a run of characters, so a fact located only by a box has no source text for its transformation to consume. The end of the value is implied by the length of xbrlx:pdfTextQuote where that is present. Values are ordered to match xbrlfs:pdfMcid: fragment i has offset i."
             },
             {
                 "labelType": "xbrl:label",
@@ -202,7 +235,7 @@
                 "labelType": "xbrl:documentation",
                 "language": "en",
                 "forObject": "xbrlx:pdfTextQuote",
-                "value": "The exact source text of the fact's value as it appears in the marked-content item, unstripped and unnormalized. It corroborates xbrlx:pdfTextOffset: a document regenerated by its producer may shift offsets, and the quote is what lets a consumer detect that rather than silently reading the wrong characters. Ordered to match xbrl:pdfMcid."
+                "value": "The exact source text of the fact's value as it appears in the marked-content item, unstripped and unnormalized. It corroborates xbrlx:pdfTextOffset: a document regenerated by its producer may shift offsets, and the quote is what lets a consumer detect that rather than silently reading the wrong characters. Ordered to match xbrlfs:pdfMcid."
             },
             {
                 "labelType": "xbrl:label",
@@ -239,6 +272,54 @@
                 "language": "en",
                 "forObject": "xbrlx:textOffsetSequence",
                 "value": "An ordered collection of 0-based character offsets, in which duplicates are permitted. Offsets are integers, not strings: an offset is counted and compared as a number, and encoding one as a string invites a consumer to compare \"10\" against \"9\" lexically. Duplicates are ordinary -- two fragments of one value commonly both begin at offset 0 of their respective elements."
+            },
+            {
+                "labelType": "xbrl:label",
+                "language": "en",
+                "forObject": "xbrlx:usable",
+                "value": "Usable"
+            },
+            {
+                "labelType": "xbrl:documentation",
+                "language": "en",
+                "forObject": "xbrlx:usable",
+                "value": "On a domain network relationship, false where the target member is a structural heading on that branch: it shapes the domain but is not a value of the dimension there (XBRL Dimensions xbrldt:usable). The specification has no counterpart; a member that is a heading everywhere is better a heading object."
+            },
+            {
+                "labelType": "xbrl:label",
+                "language": "en",
+                "forObject": "xbrlx:xhtmlElementLocatorType",
+                "value": "XHTML Element Locator Type"
+            },
+            {
+                "labelType": "xbrl:documentation",
+                "language": "en",
+                "forObject": "xbrlx:xhtmlElementLocatorType",
+                "value": "Locates content in an XHTML (Inline XBRL) document by element id, or by an element pointer where the element has no id."
+            },
+            {
+                "labelType": "xbrl:label",
+                "language": "en",
+                "forObject": "xbrlx:inline-XBRL-1.0",
+                "value": "Inline XBRL 1.0"
+            },
+            {
+                "labelType": "xbrl:documentation",
+                "language": "en",
+                "forObject": "xbrlx:inline-XBRL-1.0",
+                "value": "Maps facts from an Inline XBRL 1.0 document (as EDINET publishes) to fact objects, as xbrlfs:inline-XBRL-1.1 does for Inline XBRL 1.1."
+            },
+            {
+                "labelType": "xbrl:label",
+                "language": "en",
+                "forObject": "xbrlx:xBRL-CSV",
+                "value": "xBRL-CSV"
+            },
+            {
+                "labelType": "xbrl:documentation",
+                "language": "en",
+                "forObject": "xbrlx:xBRL-CSV",
+                "value": "Maps facts from an xBRL-CSV report to fact objects."
             }
         ]
     }

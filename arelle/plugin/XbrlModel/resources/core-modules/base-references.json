@@ -1,0 +1,33 @@
+{
+    "$schema": "../schemas/tavi-schema.json",
+    "documentInfo": {
+        "documentType": "https://xbrl.org/2026/resourceBundle",
+        "namespaces": {
+            "xbrl": "https://xbrl.org/2026",
+            "ref": "https://xbrl.org/2026/ref",
+            "xbrl-refs": "https://xbrl.org/2026/baseReferences"
+        },
+        "documentNamespacePrefix": "xbrl-refs"
+    },
+    "xbrlModel": {
+        "name": "xbrl-refs:base-references",
+        "frameworkName": "Core",
+        "version": "2026",
+        "referenceModel": "ref:referenceProperties",
+        "references": [
+            {
+                "name": "xbrl-refs:PrefixedContentRequirementReference",
+                "forObjects": [
+                    "xbrl:prefixedContent"
+                ],
+                "referenceType": "xbrl:dataTypeRequirement",
+                "properties": [
+                    {
+                        "property": "ref:Requirement",
+                        "value": "This data type acts as a supertype for all custom types that rely on namespace-prefix bindings. It allows processors to 'fail fast' if presented with prefixed content that they do not understand, rather than silently breaking or changing the semantics of such values."
+                    }
+                ]
+            }
+        ]
+    }
+}

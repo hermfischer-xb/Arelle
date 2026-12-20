@@ -127,7 +127,7 @@ from arelle import ModelDocument, PackageManager, UrlUtil, XmlValidate
 
 from .XbrlHeading import XbrlHeading
 from .XbrlConcept import XbrlConcept, XbrlDataType
-from .XbrlConst import qnErrorQname, builtInPrefixTaxonomies
+from .XbrlConst import qnErrorQname, builtInModuleFiles, registryModuleFileFor
 from .XbrlCube import (XbrlCube, XbrlCubeDimension, XbrlPeriodConstraint, XbrlDateResolution,
                        XbrlCubeType, coreDimensionsByLocalname)
 from .XbrlDimension import XbrlDimension, XbrlDomainNetwork
@@ -153,7 +153,7 @@ from .SelectImportedObjects import validateImportSelections, applyDeferredImport
 from .ModelValueMore import SQName, QNameAt
 from .ViewXbrlTaxonomyObject import viewXbrlTaxonomyObject, viewXbrlObjectJson, findObjects, XbrlCubeFacts
 from .XbrlConst import (xbrl, oimTaxonomyDocTypePattern, oimTaxonomyDocTypes, oimBundleDocTypes,
-                        oimReferenceBundleDocType, xbrlTaxonomyObjects,
+                        oimCompiledDocType, xbrlTaxonomyObjects,
                         isOimTaxonomyDocType, normalizeNamespace, namespaceStatus,
                         isAcceptedNamespaceStatus, defaultNamespacePolicy, statusDate,
                         namespacePolicies, datedNamespaceParts, cbor2Module)
@@ -166,7 +166,19 @@ from arelle.oim.Load import (DUPJSONKEY, DUPJSONVALUE, EMPTY_DICT, EMPTY_LIST, U
                              OIMException, NotOIMException)
 
 RESOURCES_DIR = os.path.join(os.path.dirname(__file__), "resources")
-OIMT_SCHEMA = os.path.join(RESOURCES_DIR, "oim-taxonomy-schema.json")
+OIMT_SCHEMA = os.path.join(RESOURCES_DIR, "tavi-schema.json") # unmodified specification copy
+
+def _processorSchemaOverlay(schema):
+    """Admit this processor's own document type in the specification's JSON schema.
+
+    The compiled document type is not a specification document type (tavi-01 removed the compiled
+    module); this processor writes and reads it as its serialisation of a resolved model (SaveModel,
+    the ixbrl-viewer). The specification file stays unmodified so that it can be replaced wholesale.
+    """
+    docTypeEnum = schema["properties"]["documentInfo"]["properties"]["documentType"]["enum"]
+    if oimCompiledDocType not in docTypeEnum:
+        docTypeEnum.append(oimCompiledDocType)
+    return schema
 
 PROFILE_MIN_TIME = 0.1
 
@@ -517,7 +529,7 @@ def loadXbrlModule(cntlr, error, warning, modelXbrl, moduleFile, mappedUri, **kw
         if jsonschemaValidator is None:
             cntlr.showStatus(_("Loading schema validator schema file"))
             with io.open(OIMT_SCHEMA, mode="rt", encoding="utf-8") as fh:
-                jsonschemaValidator = jsonSchemaLoaderMethod(json.load(fh))
+                jsonschemaValidator = jsonSchemaLoaderMethod(_processorSchemaOverlay(json.load(fh)))
             modelXbrl.profileActivity("Load schema validator schema file", minTimeToShow=PROFILE_MIN_TIME)
         cntlr.showStatus(_("Schema validating: {0}").format(moduleFileBasename))
         """ JSON Schema Validation, support multiple validator libraries based on constant at top of module.
@@ -708,8 +720,10 @@ def loadXbrlModule(cntlr, error, warning, modelXbrl, moduleFile, mappedUri, **kw
                   _("Unable to obtain a valid taxonomy from URLs provided"),
                   sourceFileLine=href)
         # Built-in models are not pre-loaded: they are resolved on demand when a model imports them via
-        # importedTaxonomies (by reserved prefix -> resource file, see builtInPrefixTaxonomies; no
-        # importMapping, per oim-taxonomy §4.2.3). The former unconditional baked-in load was removed.
+        # importedTaxonomies (by expanded module name -> resource file, see XbrlConst.builtInModuleFiles;
+        # no importMapping, tavi-01 "Core modules"). The former unconditional baked-in load was removed.
+        # Registry modules are import-mapped; a mapping to a bundled registry module's file name loads
+        # the bundled copy (XbrlConst.registryModuleFileFor).
         namespacePrefixes = {}
         prefixNamespaces = {}
         namespaceUrls = {}
@@ -742,9 +756,8 @@ def loadXbrlModule(cntlr, error, warning, modelXbrl, moduleFile, mappedUri, **kw
         # The mapping key was renamed from urlMapping to importMapping in newer schemas.
         # Accept both keys and normalize values to a tuple of URLs.
         importMapping = documentInfo.get("importMapping") or EMPTY_DICT
-        isCompiledDocType = documentType == "https://xbrl.org/2026/compiled"
-        isBundleDocType = documentType in oimBundleDocTypes
-        isReferenceBundle = documentType == oimReferenceBundleDocType
+        isCompiledDocType = documentType == oimCompiledDocType
+        isBundleDocType = documentType in oimBundleDocTypes # a resource bundle module
 
         # Validate documentNamespacePrefix: required for module-type and bundle, forbidden for compiled.
         # (A bundle module defines its own namespace like a module; oim-taxonomy bundle tests.)
@@ -1101,27 +1114,26 @@ def loadXbrlModule(cntlr, error, warning, modelXbrl, moduleFile, mappedUri, **kw
         # model, the host provides that context and the bundle does NOT reload its referenceModel.
         _bundleRefModelQn = None
         if isBundleDocType and not importingTxmyObj:
-            # A standalone (entry-point) bundle always imports xbrlm:base so its label / reference objects
-            # resolve the built-in label / reference types (xbrl:label, …). It additionally loads its
+            # A standalone (entry-point) bundle always imports xbrl:base so its label / reference objects
+            # resolve the core label / reference types (xbrl:label, …). It additionally loads its
             # referenceModel (located via importMapping) so its labels'/references' forObjects resolve
-            # against the referenced model — but only when the bundle is well-formed (its one permitted
-            # content collection only: labels for a labelBundle, references for a referenceBundle). A
-            # malformed bundle that also defines other content objects is already reported
-            # (invalidBundleModuleContent); loading its referenceModel would just cascade duplicate errors.
-            importedTaxonomiesJson.append({"xbrlModelName": "xbrlm:base"})
-            _bundleContentKey = "references" if isReferenceBundle else "labels"
-            _bundleAllowedKeys = {"name", "version", "frameworkName", "modelForm", "modelType",
+            # against the referenced model — but only when the bundle is well-formed (label and
+            # reference objects only, tavi-01 "resource bundle module"). A malformed bundle that also
+            # defines other content objects is already reported (invalidBundleModuleContent); loading
+            # its referenceModel would just cascade duplicate errors.
+            importedTaxonomiesJson.append({"xbrlModelName": "xbrl:base"})
+            _bundleAllowedKeys = {"name", "version", "frameworkName", "modelForm", "moduleType",
                                   "duplicateFactsInModel", "referenceModel", "importedTaxonomies",
-                                  _bundleContentKey, "namespacePrefixes"}
+                                  "labels", "references", "namespacePrefixes"}
             _bundleContentOnly = not (set(moduleFileObj["xbrlModel"].keys()) - _bundleAllowedKeys)
             _refModelName = moduleFileObj["xbrlModel"].get("referenceModel")
             if _refModelName and _bundleContentOnly:
                 _bundleRefModelQn = qname(_refModelName, prefixNamespaces)
                 importedTaxonomiesJson.append({"xbrlModelName": _refModelName})
         # Import cycle guard: track the chain of modules currently being loaded (this module's
-        # ancestors on the load path). The built-in models form a legitimate cyclic graph
-        # (xbrlm:base -> utr:units / iso4217:currencyUnits / xbrla:accountingModule -> xbrlm:base),
-        # and diamonds are common. A diamond re-uses the already-loaded module (see the xbrlModels
+        # ancestors on the load path). Imports may form a cycle (a module importing one that
+        # imports it back), and diamonds are common (xbrlr:dataTypes, xbrla:accounting and the
+        # registry modules each import xbrl:base). A diamond re-uses the already-loaded module (see the xbrlModels
         # branch below); a true cycle -- an edge back to a module still loading higher on this path --
         # must NOT re-descend (that reloads the module, producing duplicate objects and a spurious
         # taxonomyNotFound). All modules merge into the one compiled model and QName references resolve
@@ -1159,8 +1171,12 @@ def loadXbrlModule(cntlr, error, warning, modelXbrl, moduleFile, mappedUri, **kw
                         impSchemaDoc = None
                         impTxModuleObj = None
                         # is it built in?
-                        if impModuleName.prefix in builtInPrefixTaxonomies:
-                            url = os.path.join(RESOURCES_DIR, builtInPrefixTaxonomies[impModuleName.prefix])
+                        if impModuleName in builtInModuleFiles:
+                            url = os.path.join(RESOURCES_DIR, builtInModuleFiles[impModuleName])
+                            impSchemaDoc = loadXbrlModule(cntlr, error, warning, modelXbrl, url, "BakedInXbrlSpecObjects", **kwargs)
+                        # an import-mapped registry module this processor bundles
+                        elif registryModuleFileFor(impModuleName, importMapping.get(impModuleName)):
+                            url = os.path.join(RESOURCES_DIR, registryModuleFileFor(impModuleName, importMapping[impModuleName]))
                             impSchemaDoc = loadXbrlModule(cntlr, error, warning, modelXbrl, url, "BakedInXbrlSpecObjects", **kwargs)
                         # is it present in importMapping?
                         elif impModuleName in importMapping:
@@ -1284,25 +1300,24 @@ def loadXbrlModule(cntlr, error, warning, modelXbrl, moduleFile, mappedUri, **kw
         # Retain the resolved importMapping (xbrlModelName QName -> URL) so the compiled-model
         # validation can verify all modules map each xbrlModelName to the same URL.
         newModule._importMapping = resolvedImportMapping
-        # Mark bundle modules (documentType https://xbrl.org/2026/bundle): they contain only label
-        # objects. A standalone bundle whose referenceModel was located and loaded has its labels
-        # validated against that model (so unresolved forObjects error rather than being silently
-        # orphan-cleaned); see cleanOrphanedForObjects.
+        # Mark resource bundle modules (documentType .../resourceBundle): they contain only label and
+        # reference objects. A standalone bundle whose referenceModel was located and loaded has its
+        # labels and references validated against that model (so unresolved forObjects error rather
+        # than being silently orphan-cleaned); see cleanOrphanedForObjects.
         newModule._isBundle = isBundleDocType
-        newModule._isReferenceBundle = isReferenceBundle
         # Decide whether an entry-point (non-imported) bundle's labels / references are validated
         # (unresolved forObject -> oimte:invalidQNameReference) versus silently orphan-cleaned. They ARE
         # validated when the bundle declares no referenceModel (the objects are simply invalid) OR its
         # referenceModel was located and loaded. When a declared referenceModel cannot be located
         # (oimte:taxonomyNotFound), the objects cannot be checked and are dropped rather than piling on
         # invalidQNameReference. A bundle imported into a host model binds to the host and its unresolved
-        # objects are always dropped. A labelBundle validates its labels; a referenceBundle its references.
+        # objects are always dropped.
         _refModelDeclared = moduleFileObj["xbrlModel"].get("referenceModel") is not None
         _referenceModelLoaded = _bundleRefModelQn is not None and _bundleRefModelQn in impTxmyNameModuleObjs
         _bundleValidate = (isBundleDocType and not importingTxmyObj
                            and (not _refModelDeclared or _referenceModelLoaded))
-        newModule._bundleValidateLabels = _bundleValidate and not isReferenceBundle
-        newModule._bundleValidateReferences = _bundleValidate and isReferenceBundle
+        newModule._bundleValidateLabels = _bundleValidate
+        newModule._bundleValidateReferences = _bundleValidate
         schemaDoc._txmyModule = newModule
         if xbrlModelName is not None:
             xbrlCompMdl.xbrlModels[xbrlModelName] = newModule

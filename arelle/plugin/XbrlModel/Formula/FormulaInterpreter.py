@@ -2932,7 +2932,7 @@ def _navComponentValue(nav, name: str, propChain, ctx, prefix=None) -> FormulaVa
     from .FormulaProperties import getProperty
     if prefix:
         # A prefixed return component names a link property of the relationship
-        # by QName -- `returns xbrl:weight` -- rather than a built-in component.
+        # by QName -- `returns xbrla:weight` -- rather than a built-in component.
         qn = ctx.globalCtx.resolveQName(prefix, name)
         value = getProperty(_navValue(nav, ctx), "property",
                             [FormulaValue(FormulaValueType.QNAME, qn)], ctx)
