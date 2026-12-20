@@ -20,10 +20,10 @@ from .XbrlConst import (xbrl, xbrla, qnXbrlReferenceObj, qnXbrlLabelObj, qnXbrlH
                         qnXbrlMemberObj, qnXbrlEntityObj, qnXbrlUnitObj, qnXbrlPeriodObj, qnXbrlImportTaxonomyObj,
                         reservedPrefixNamespaces, qnXbrlLabelObj, qnXbrlPropertyObj,
                         qnXbrlDimensionObj, qnXbrlRootSource, qnXbrlGroupTree, qnXbrlGroupContent, EMPTY_FROZENSET)
-from .XbrlCube import (XbrlCube, XbrlCubeType, baseCubeTypes, XbrlCubeDimension,
+from .XbrlCube import (XbrlCube, XbrlCubeType, XbrlCubeDimension,
                        periodCoreDim, conceptCoreDim, entityCoreDim, unitCoreDim, languageCoreDim, coreDimensions,
                     conceptDomainClass, entityDomainClass, unitDomainClass, languageDomainClass, periodDomainClass,
-                    defaultCubeType, reportCubeType, timeSeriesCubeType,
+                    reportCubeType, negativeCubeType, timeSeriesCubeType, referenceCubeType,
                     timeSeriesPropType, intervalOfMeasurementPropType, intervalConventionPropType, excludedIntervalsPropType,
                     completeTimeSeriesPropType, aggregationPropType,
                     periodConstraintPeriodPattern)
@@ -166,12 +166,12 @@ def validateFactQualifiers(compMdl, module):
 perCnstrtFmtStartEndPattern = re.compile(r".*@(start|end)")
 
 
-def _isBaseCubeType(cubeType, targetLocalName, compMdl):
-    """Walk the baseCubeType inheritance chain to check if cubeType or any ancestor has the given localName."""
+def _isBaseCubeType(cubeType, targetQn, compMdl):
+    """Walk the baseCubeType inheritance chain to check if cubeType or any ancestor is targetQn."""
     ct = cubeType
     seen = set()
     while ct is not None and isinstance(ct, XbrlCubeType) and ct.name not in seen:
-        if ct.name.localName == targetLocalName:
+        if ct.name == targetQn:
             return True
         seen.add(ct.name)
         ct = compMdl.namedObjects.get(ct.baseCubeType) if ct.baseCubeType else None
@@ -810,9 +810,9 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
         # An open cube still requires a concept dimension (cubeMissingConceptDimension) and allows the
         # same dimensions a report cube does, so no other check changes.
         isOpenCube = cubeObj.cubeType is None
-        isTimeSeriesCubeType = cubeType and _isBaseCubeType(cubeType, "timeSeriesCube", compMdl)
-        isNegativeCubeType = cubeType and cubeType.name.localName == "negativeCube"
-        isReferenceCubeType = cubeType and _isBaseCubeType(cubeType, "referenceCube", compMdl)
+        isTimeSeriesCubeType = cubeType and _isBaseCubeType(cubeType, timeSeriesCubeType, compMdl)
+        isNegativeCubeType = cubeType and cubeType.name == negativeCubeType
+        isReferenceCubeType = cubeType and _isBaseCubeType(cubeType, referenceCubeType, compMdl)
 
         if cubeObj.extends:
             extendCubeObj = validateQNameReference(compMdl, cubeObj, "extends", XbrlCube,
@@ -1043,8 +1043,7 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
         # check cube dims against cube type; extension cubes inherit concept dim from target.
         # An empty cubeDimensions is also missing the concept core dimension (reported here in
         # addition to the invalidEmptySet raised at load).
-        if (cubeType.basemostCubeType(compMdl) != defaultCubeType
-                and conceptCoreDim not in dimQnCounts.keys()
+        if (conceptCoreDim not in dimQnCounts.keys()
                 and not getattr(cubeObj, 'extends', None)):
             compMdl.error("oimte:cubeMissingConceptDimension",
                         _("The cubeDimensions of cube %(name)s, type %(cubeType)s, must have a concept core dimension"),
@@ -1151,7 +1150,7 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
                                                       invalidTypeMsgCode="oimte:invalidObjectType",
                                                       qnRef=(exclCubeObj.cubeType or reportCubeType),
                                                       isOptional=True)
-                if exclCubeType is not None and exclCubeType.name.localName != "negativeCube":
+                if exclCubeType is not None and exclCubeType.name != negativeCubeType:
                     compMdl.error("oimte:invalidNegativeCubeReference",
                                   _("The cube %(name)s excludeCubes reference %(referenceName)s MUST have cubeType xbrl:negativeCube."),
                                   xbrlObject=cubeObj, name=name, referenceName=exclCubeQn)
@@ -1996,7 +1995,7 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
                 validateQNameReference(compMdl, modTpObj, f"{propSetName}[{i+1}]", XbrlPropertyType, qnDefault=propQn)
 
     # Materialize facts (and footnotes) from factSources referencing a built-in
-    # fact map (xbrlfs:xBRL-XML, xbrl:OIM-JSON), registering them on the module so
+    # fact map (xbrlfs:xBRL-XML, xbrlfs:xBRL-JSON), registering them on the module so
     # they flow through the resolveFact / cube / vector-search passes below.
     if module.factSources:
         from .FactPipeline import materializeFactSourceFacts

@@ -277,6 +277,27 @@ class _Emit:
                 set(self.domainClasses) | set(self.headings))
 
 
+def _memberDomainClasses(domainNetworks: list[dict], members: dict[str, dict]) -> None:
+    """Give each member the domain classes of the domain networks it appears in.
+
+    tavi-01 requires every member in a domain network to list that network's domainClass
+    in its domainClasses (oimte:invalidDomainClassReference). A legacy DTS has no such
+    declaration: a domain member belongs to whichever domains reach it, so the classes are
+    collected from the networks once they are all built. Sources and targets that are not
+    members (xbrl:rootSource, concepts in a concept domain) are skipped."""
+    for dn in domainNetworks:
+        domCls = dn.get("domainClass")
+        if not domCls:
+            continue
+        for rel in dn.get("relationships", ()):
+            for end in (rel.get("source"), rel.get("target")):
+                mem = members.get(end)
+                if mem is not None:
+                    classes = mem.setdefault("domainClasses", [])
+                    if domCls not in classes:
+                        classes.append(domCls)
+
+
 _builtInRelTypeCache = None
 
 
@@ -795,6 +816,7 @@ def legacyTaxonomyToOimModule(modelXbrl, moduleName: Optional[str] = None,
                          groupContents, labels)
     # ---- 2f. labels, once every object's kind is settled ----
     labels.extend(_conceptLabels(modelXbrl, emit.emitted(), labelTypes, pfx))
+    _memberDomainClasses(domainNetworks, members)
 
     m = oim["xbrlModel"] = OrderedDict()
     m["name"] = modelName
@@ -869,7 +891,7 @@ def _calculationNetworks(modelXbrl, pfx, emit, networks, groupContents, roleGrou
     Appendix B of the calculation proposal: a calculation extended link role becomes one
     network object, and a calculationArc becomes a summation-concept relationship carrying the
     arc's weight as the xbrla:weight link property. Both the XBRL 2.1 and the Calculations
-    1.1 arcroles translate to xbrl:summation-concept.
+    1.1 arcroles translate to xbrla:summation-concept.
 
     Prohibited and overridden arcs are already resolved: relationshipSet() returns the
     effective relationship set, so use=prohibited arcs never reach here.

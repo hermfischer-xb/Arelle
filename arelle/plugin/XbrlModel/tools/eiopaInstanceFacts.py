@@ -145,7 +145,7 @@ def parseUnits(root, usedPrefixes):
             prefix, localName = m.text.strip().split(":")
             ns = m.nsmap[prefix]
             if ns == XBRLI and localName == "pure":
-                names.append("xbrlr:pure")  # the model's built-in pure unit, as LoadFactsCommon folds it
+                continue # Tavi has no pure unit; LoadFactsCommon drops pure measures the same way
             else:
                 names.append(f"{prefixFor(ns, m.nsmap, usedPrefixes)}:{localName}")
         return sorted(names)
@@ -159,10 +159,10 @@ def parseUnits(root, usedPrefixes):
         if divide is not None:
             num = emit(measures(divide.find(f"{{{XBRLI}}}unitNumerator")))
             den = emit(measures(divide.find(f"{{{XBRLI}}}unitDenominator")))
-            units[unit.get("id")] = f"{num}/{den}"
+            units[unit.get("id")] = (f"{num}/{den}" if num and den else num) or None
         else:
             names = measures(unit)
-            units[unit.get("id")] = None if names == ["xbrlr:pure"] else emit(names)
+            units[unit.get("id")] = emit(names) or None
     return units
 
 

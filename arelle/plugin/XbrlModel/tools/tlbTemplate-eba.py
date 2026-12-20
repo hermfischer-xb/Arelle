@@ -8,7 +8,7 @@ Purpose
 Companion to ``tlbTemplate-eiopa.py`` (EIOPA).  The EBA DPM annotated templates (DORA,
 COREP, FINREP, ...) use a different authoring convention from EIOPA, so this is a
 separate parser that emits the same kind of output: an ``https://xbrl.org/2026/module``
-document importing ``xbrlm:base``, with a ``gridLayout`` data table per worksheet and a
+document importing ``xbrl:base``, with a ``gridLayout`` data table per worksheet and a
 report cube per table.  All generated objects fold into one authority namespace
 (``dora:``), source codes kept in the local name (see tlbTemplate-eiopa for the rationale).
 
@@ -53,6 +53,33 @@ import regex as re
 from openpyxl import load_workbook
 from collections import OrderedDict, defaultdict
 from ordered_set import OrderedSet
+
+# tavi-01 shapes shared by the generated objects.
+# Monetary is a quantity type (xbrlq:quantityTypes), not a data type: a monetary concept is
+# xs:decimal with quantityType xbrlq:monetary.
+MONETARY = "monetary" # internal marker for a monetary concept, resolved by conceptObject()
+def conceptObject(name, dataType, periodType):
+    if dataType == MONETARY:
+        return {"name": name, "dataType": "xs:decimal", "quantityType": "xbrlq:monetary", "periodType": periodType}
+    return {"name": name, "dataType": dataType, "periodType": periodType}
+# A domain network names its domainClass; the class is not part of the hierarchy, so the
+# top-level items are targets of relationships from xbrl:rootSource.
+def domainNetwork(name, domainClass, targets):
+    dn = {"name": name, "domainClass": domainClass}
+    if targets: # relationships is a non-empty set when present
+        dn["relationships"] = [{"source": "xbrl:rootSource", "target": t} for t in targets]
+    return dn
+# Each member lists the domain classes of the domain networks it is in
+# (oimte:invalidDomainClassReference otherwise).
+def memberObjects(memberNames, domainNetworks):
+    classesOf = defaultdict(list)
+    for dn in domainNetworks:
+        for rel in dn.get("relationships", ()):
+            for end in (rel["source"], rel["target"]):
+                if dn["domainClass"] not in classesOf[end]:
+                    classesOf[end].append(dn["domainClass"])
+    return [dict(name=m, domainClasses=classesOf[m]) if classesOf.get(m) else {"name": m}
+            for m in sorted(memberNames)]
 
 EXCELWB = "/Users/hermf/Documents/projects/XBRL.org/oim/specifications/oim-taxonomy/examples/TLB/DORA 4.0 Templates.xlsx"
 FMT = "dora"                              # authority prefix = single module namespace
@@ -99,7 +126,7 @@ def foldMember(domCode, memCode, label=None):
 
 # EBA property code -> XBRL data type (first letter of the code)
 def conceptDataType(propID):
-    return {"m": "xbrlr:monetary", "i": "xs:integer", "d": "xs:date",
+    return {"m": MONETARY, "i": "xs:integer", "d": "xs:date",
             "p": "xbrlr:percent", "b": "xs:boolean"}.get(propID[0], "xs:string")
 
 reConcept = re.compile(r"\((\w+)\)\s*(.*)")            # (propID) label...
@@ -204,8 +231,7 @@ for ws in wb.worksheets:
     conceptDomName = None
     if tableConcepts:
         conceptDomName = f"{qnTable}_ConceptDom"
-        domainNetworks.append({"name": conceptDomName, "root": "xbrl:conceptDomain",
-                               "relationships": [{"source": "xbrl:conceptDomain", "target": c} for c in tableConcepts]})
+        domainNetworks.append(domainNetwork(conceptDomName, "xbrl:conceptDomain", tableConcepts))
     cubeName = f"{qnTable}_Cube"
     conceptDim = {"dimension": "xbrl:concept"}
     if conceptDomName:
@@ -234,20 +260,20 @@ docInfo["namespaces"] = {
     PFX: targetNamespace,
     "xbrl": "https://xbrl.org/2026",
     "xbrlr": "https://xbrl.org/2026/report",
-    "xbrlm": "https://xbrl.org/2026/model",
+    "xbrlq": "https://xbrl.org/2026/quantity",
     "xs": "http://www.w3.org/2001/XMLSchema",
 }
 docInfo["documentNamespacePrefix"] = PFX
 oim["xbrlModel"] = m = OrderedDict()
 m["name"] = f"{PFX}:{FMT}Example"
 m["version"] = "0.9"
-m["importedTaxonomies"] = [{"xbrlModelName": "xbrlm:base"}]
-m["concepts"] = [{"name": c, "dataType": conceptDataType(c.rpartition('_')[2]), "periodType": "duration"}
+m["importedTaxonomies"] = [{"xbrlModelName": "xbrl:base"}, {"xbrlModelName": "xbrlr:dataTypes"}, {"xbrlModelName": "xbrlq:quantityTypes"}]
+m["concepts"] = [conceptObject(c, conceptDataType(c.rpartition('_')[2]), "duration")
                  for c in sorted(concepts)]
 m["cubes"] = cubes
 m["dimensions"] = [{"name": d, "domainClass": f"{d}Cls"} for d in sorted(dims)]
 m["domainClasses"] = [{"name": f"{d}Cls", "allowedDomainItem": "xbrl:memberObject"} for d in sorted(dims)]
-m["members"] = [{"name": x} for x in sorted(members)]
+m["members"] = memberObjects(members, domainNetworks)
 m["domainNetworks"] = domainNetworks
 definedNames = concepts | members | dims
 m["labels"] = [{"forObject": r, "language": "en", "value": l, "labelType": "xbrl:label"}

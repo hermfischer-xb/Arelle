@@ -92,6 +92,22 @@
                 "allowedObjects": [
                     "xbrl:relationshipObject"
                 ]
+            },
+            {
+                "name": "xbrlx:pdfBBox",
+                "dataType": "xs:string",
+                "definitional": false,
+                "allowedObjects": [
+                    "xbrl:sourceLocatorObject"
+                ]
+            },
+            {
+                "name": "xbrlx:pdfImageHash",
+                "dataType": "xs:string",
+                "definitional": false,
+                "allowedObjects": [
+                    "xbrl:sourceLocatorObject"
+                ]
             }
         ],
         "factLocatorTypes": [
@@ -138,7 +154,19 @@
                 ],
                 "optionalProperties": [
                     "xbrlx:pdfTextQuote",
-                    "xbrl:pdfBBox"
+                    "xbrlx:pdfBBox"
+                ],
+                "additionalPropertiesAllowed": false
+            },
+            {
+                "name": "xbrlx:pdfImageLocatorType",
+                "sourceMediaType": "application/pdf",
+                "requiredProperties": [
+                    "xbrlfs:pdfPage",
+                    "xbrlx:pdfBBox"
+                ],
+                "optionalProperties": [
+                    "xbrlx:pdfImageHash"
                 ],
                 "additionalPropertiesAllowed": false
             }
@@ -223,7 +251,7 @@
                 "labelType": "xbrl:documentation",
                 "language": "en",
                 "forObject": "xbrlx:pdfTextOffset",
-                "value": "The 0-based character offset of the fact's value within the text of the marked-content item named by xbrlfs:pdfMcid. A marked-content item is often coarser than a fact: one MCID may carry a whole table row, so its text reads \"7,404 72\" where the fact's value is \"72\". The offset addresses the value inside that text, which xbrl:pdfBBox cannot do -- a bounding box identifies a rectangle, not a run of characters, so a fact located only by a box has no source text for its transformation to consume. The end of the value is implied by the length of xbrlx:pdfTextQuote where that is present. Values are ordered to match xbrlfs:pdfMcid: fragment i has offset i."
+                "value": "The 0-based character offset of the fact's value within the text of the marked-content item named by xbrlfs:pdfMcid. A marked-content item is often coarser than a fact: one MCID may carry a whole table row, so its text reads \"7,404 72\" where the fact's value is \"72\". The offset addresses the value inside that text, which xbrlx:pdfBBox cannot do -- a bounding box identifies a rectangle, not a run of characters, so a fact located only by a box has no source text for its transformation to consume. The end of the value is implied by the length of xbrlx:pdfTextQuote where that is present. Values are ordered to match xbrlfs:pdfMcid: fragment i has offset i."
             },
             {
                 "labelType": "xbrl:label",
@@ -247,7 +275,7 @@
                 "labelType": "xbrl:documentation",
                 "language": "en",
                 "forObject": "xbrlx:pdfTextLocatorType",
-                "value": "Locates a fact's value as a character range within marked-content text, rather than as a rectangle. This is the PDF counterpart of xbrlx:htmlPointerLocatorType: both address a container and then an offset within that container's text, so both preserve the source-text-to-value chain that a fact's transformation depends on. xbrl:pdfBBox is permitted alongside as a rendering hint for highlighting, but it is not the value locator."
+                "value": "Locates a fact's value as a character range within marked-content text, rather than as a rectangle. This is the PDF counterpart of xbrlx:htmlPointerLocatorType: both address a container and then an offset within that container's text, so both preserve the source-text-to-value chain that a fact's transformation depends on. xbrlx:pdfBBox is permitted alongside as a rendering hint for highlighting, but it is not the value locator."
             },
             {
                 "labelType": "xbrl:label",
@@ -320,6 +348,42 @@
                 "language": "en",
                 "forObject": "xbrlx:xBRL-CSV",
                 "value": "Maps facts from an xBRL-CSV report to fact objects."
+            },
+            {
+                "labelType": "xbrl:label",
+                "language": "en",
+                "forObject": "xbrlx:pdfBBox",
+                "value": "PDF Bounding Box"
+            },
+            {
+                "labelType": "xbrl:documentation",
+                "language": "en",
+                "forObject": "xbrlx:pdfBBox",
+                "value": "A rectangle on the page named by xbrlfs:pdfPage, written \"x0 y0 x1 y1\" in PDF user-space points with the origin at the lower left. It locates a value that has no marked content of its own, such as a figure in a chart image, or serves as a highlighting hint beside a text locator. A rectangle identifies a region, not a run of characters, so it gives a transformation no source text to consume."
+            },
+            {
+                "labelType": "xbrl:label",
+                "language": "en",
+                "forObject": "xbrlx:pdfImageHash",
+                "value": "PDF Image Hash"
+            },
+            {
+                "labelType": "xbrl:documentation",
+                "language": "en",
+                "forObject": "xbrlx:pdfImageHash",
+                "value": "A digest of the image inside the xbrlx:pdfBBox rectangle, written \"md5:\" followed by the hex digest. It is a pairing aid recorded when the locator is authored, so a later tool can tell whether the region still shows the same image."
+            },
+            {
+                "labelType": "xbrl:label",
+                "language": "en",
+                "forObject": "xbrlx:pdfImageLocatorType",
+                "value": "PDF Image Locator Type"
+            },
+            {
+                "labelType": "xbrl:documentation",
+                "language": "en",
+                "forObject": "xbrlx:pdfImageLocatorType",
+                "value": "Locates a fact's value as a rectangular region of a PDF page (xbrlfs:pdfPage + xbrlx:pdfBBox), optionally with a digest of the image in that region. Used for values shown in images, such as charts, that carry no marked content."
             }
         ]
     }

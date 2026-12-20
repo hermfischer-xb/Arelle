@@ -17,7 +17,7 @@ encodes table structure visually (multi-level headers, dimension/member labels,
 Z-axis sheets, rollups, crossed-out gaps) using the cell conventions described
 below.  The module decodes that structure and emits a single JSON file — an
 ``https://xbrl.org/2026/module`` document that imports the base taxonomy
-(``xbrlm:base``) — containing a taxonomy (concepts, dimensions, members, cubes,
+(``xbrl:base``) — containing a taxonomy (concepts, dimensions, members, cubes,
 labels) and a ``layout`` object whose ``dataTables`` correspond one-to-one with
 the Excel worksheets.  All generated objects are folded into one authority-prefixed
 namespace (e.g. ``eiopa:``), because a module may only define objects in its own
@@ -175,6 +175,33 @@ from openpyxl import load_workbook
 from collections import OrderedDict, defaultdict
 from ordered_set import OrderedSet
 
+# tavi-01 shapes shared by the generated objects.
+# Monetary is a quantity type (xbrlq:quantityTypes), not a data type: a monetary concept is
+# xs:decimal with quantityType xbrlq:monetary.
+MONETARY = "monetary" # internal marker for a monetary concept, resolved by conceptObject()
+def conceptObject(name, dataType, periodType):
+    if dataType == MONETARY:
+        return {"name": name, "dataType": "xs:decimal", "quantityType": "xbrlq:monetary", "periodType": periodType}
+    return {"name": name, "dataType": dataType, "periodType": periodType}
+# A domain network names its domainClass; the class is not part of the hierarchy, so the
+# top-level items are targets of relationships from xbrl:rootSource.
+def domainNetwork(name, domainClass, targets):
+    dn = {"name": name, "domainClass": domainClass}
+    if targets: # relationships is a non-empty set when present
+        dn["relationships"] = [{"source": "xbrl:rootSource", "target": t} for t in targets]
+    return dn
+# Each member lists the domain classes of the domain networks it is in
+# (oimte:invalidDomainClassReference otherwise).
+def memberObjects(memberNames, domainNetworks):
+    classesOf = defaultdict(list)
+    for dn in domainNetworks:
+        for rel in dn.get("relationships", ()):
+            for end in (rel["source"], rel["target"]):
+                if dn["domainClass"] not in classesOf[end]:
+                    classesOf[end].append(dn["domainClass"])
+    return [dict(name=m, domainClasses=classesOf[m]) if classesOf.get(m) else {"name": m}
+            for m in sorted(memberNames)]
+
 EXCELWB = "/Users/hermf/Documents/projects/Arelle/ArelleProject/hermfischer-xb/temp/EIOPA_Solvency_II_DPM_Annotated_Templates_2.8.2_Hotfix.xlsx"
 FMT = "EIOPA" # EBA or EIOPA
 fmt = FMT.lower() # for model prefixes specific to this authority
@@ -324,9 +351,8 @@ def exclDomain(dim, members):
     key = (dim, tuple(members))
     if key not in exclDomains:
         name = f"{extensionPrefix}:excl{len(exclDomains)+1}Dom"
-        root = "xbrl:conceptDomain" if dim == "xbrl:concept" else f"{dim}Cls"
-        domains.append({"name": name, "root": root,
-                        "relationships": [{"source": root, "target": m} for m in members]})
+        domCls = "xbrl:conceptDomain" if dim == "xbrl:concept" else f"{dim}Cls"
+        domains.append(domainNetwork(name, domCls, members))
         exclDomains[key] = name
     return exclDomains[key]
 
@@ -916,8 +942,7 @@ for ws in wb.worksheets:
     conceptDomName = None
     if tableConcepts:
         conceptDomName = f"{qnTable}_ConceptDom"
-        domains.append({"name": conceptDomName, "root": "xbrl:conceptDomain",
-                        "relationships": [{"source": "xbrl:conceptDomain", "target": c} for c in tableConcepts]})
+        domains.append(domainNetwork(conceptDomName, "xbrl:conceptDomain", tableConcepts))
 
     cubeName = f"{qnTable}_Cube"
     dt["cubeName"] = cubeName
@@ -1103,9 +1128,7 @@ def resolveZGroups():
             key = (d, tuple(memQns))
             if key not in zDomains:
                 zDomains[key] = f"{extensionPrefix}:z{len(zDomains)+1}Dom"
-                root = f"{d}Cls"
-                domains.append({"name": zDomains[key], "root": root,
-                                "relationships": [{"source": root, "target": m} for m in memQns]})
+                domains.append(domainNetwork(zDomains[key], f"{d}Cls", memQns))
             if zid:
                 groups[d]["axisIds"] = [zid]
             groups[d]["axisNetwork"] = zDomains[key]
@@ -1127,7 +1150,7 @@ docInfo["namespaces"] = namespaces = {
     extensionPrefix: targetNamespace,         # the authority (fmt) namespace: every generated object
     "xbrl": "https://xbrl.org/2026",
     "xbrlr": "https://xbrl.org/2026/report",  # was xbrli:.../2025/instance
-    "xbrlm": "https://xbrl.org/2026/model",
+    "xbrlq": "https://xbrl.org/2026/quantity",
     "xs": "http://www.w3.org/2001/XMLSchema"
     }
 docInfo["documentNamespacePrefix"] = extensionPrefix
@@ -1136,9 +1159,9 @@ oimTxmy["xbrlModel"] = xbrlMdl = OrderedDict()
 # provide consistent order to taxonomy properties and objects
 xbrlMdl["name"] = f"{extensionPrefix}:{FMT.lower()}Example"
 xbrlMdl["version"] = "0.9"
-# import the base taxonomy so built-in QNames (xbrl:label, xbrlr:monetary,
+# import the core modules so built-in QNames (xbrl:label, xbrlq:monetary,
 # xbrl:period/entity/unit/concept, xbrl:conceptDomain, xbrl:reportCube, ...) resolve
-xbrlMdl["importedTaxonomies"] = [{"xbrlModelName": "xbrlm:base"}]
+xbrlMdl["importedTaxonomies"] = [{"xbrlModelName": "xbrl:base"}, {"xbrlModelName": "xbrlr:dataTypes"}, {"xbrlModelName": "xbrlq:quantityTypes"}]
 # NB: the schema has no `modelForm` or `abstracts` top-level properties, so they are
 # not emitted.
 # An EIOPA metric's local name codes its data type and period type in its first two letters
@@ -1148,7 +1171,7 @@ def metricCode(qn):
     return qn.rpartition(":")[2].rpartition("_")[2]
 def dt(qn):
     ln = metricCode(qn)
-    return {"m":"xbrlr:monetary",
+    return {"m": MONETARY,
             "e":"xs:QName",
             "i": "xs:integer",
             "b": "xs:boolean",
@@ -1159,7 +1182,7 @@ def pt(qn):
     return "instant" if len(ln) > 1 and ln[1] == "i" else "duration"
 xbrlMdl["concepts"] = []
 for c in sorted(concepts):
-    o = {"name": c, "dataType": dt(c), "periodType": pt(c)} 
+    o = conceptObject(c, dt(c), pt(c))
     if c in enumConceptMembers:
         o["enumerationDomain"] = f"{c}Domain"
     xbrlMdl["concepts"].append(o)
@@ -1173,18 +1196,17 @@ xbrlMdl["domainClasses"] = [{"name":f"{d}Cls", "allowedDomainItem": "xs:string" 
 mems = set(v for vls in dimMems.values() for v in vls)
 for m in enumConceptMembers.values():
     mems.update(m)
-xbrlMdl["members"] = [{"name":f"{m}"} for m in sorted(mems)]
+xbrlMdl["members"] = None # filled in below, once every domain network is built
 doms = set(f"{c}Domain" for c in enumConceptMembers.keys())
 xbrlMdl["domainNetworks"] = domains # schema top-level key is `domainNetworks`, not `domains`
 for d in sorted(doms):
-    dom = {"name": d, "root": "xbrl:traitDomain"}
-    if d.endswith("Domain") and d[:-6] in enumConceptMembers:
-        dom["relationships"] = [{"source": "xbrl:traitDomain","target":m} for m in enumConceptMembers[d[:-6]]]
-    domains.append(dom)
+    domains.append(domainNetwork(d, "xbrl:traitDomain",
+                                 enumConceptMembers[d[:-6]] if d.endswith("Domain") and d[:-6] in enumConceptMembers else ()))
 # label object uses `forObject` (an SQName), not `relatedName`.  A label is emitted only
 # for objects that are actually defined — a name misread into the dimension slot (and so
 # dropped) may have left a stored label that would otherwise dangle.
 definedNames = concepts | mems | dims
+xbrlMdl["members"] = memberObjects(mems, domains)
 xbrlMdl["labels"] = labels = [{"forObject":r,"language":"en","value":l,"labelType":"xbrl:label"}
                               for r,l in labels.items() if r in definedNames]
 # networks / labelTypes are non-empty sets in the schema — omit them when empty

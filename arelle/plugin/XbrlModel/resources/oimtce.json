@@ -287,7 +287,7 @@
             {
                 "forObject": "oimtce:invalidWeight",
                 "language": "en",
-                "value": "The value of xbrl:weight on a summation-concept relationship must be 1 or -1.",
+                "value": "The value of xbrla:weight on a summation-concept relationship must be 1 or -1.",
                 "labelType": "xbrl:errorMessage"
             },
             {
@@ -311,7 +311,7 @@
             {
                 "forObject": "oimtce:summationConceptBalanceInconsistent",
                 "language": "en",
-                "value": "The combination of xbrl:weight, reconciliation and the balance of the total and contributing concept is not a permitted combination.",
+                "value": "The combination of xbrla:weight, xbrla:reconciliation and the balance of the total and contributing concept is not a permitted combination.",
                 "labelType": "xbrl:errorMessage"
             },
             {

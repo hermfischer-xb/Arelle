@@ -50,7 +50,7 @@ schema, `us-gaap`/`dei`/`ecd` fetched and cached):
 | wall clock | ~6 s (first run slower — the base taxonomies download) |
 | compiled model | 9.3 MB, one file, **no separate taxonomy needed** |
 | | 12,488 concepts · 124 cubes · 145 networks · 129 groups · groupTree |
-| | 1,829 facts, 1,827 of them located by `xbrl:htmlElementId` |
+| | 1,829 facts, 1,827 of them located by `xbrlfs:htmlElementId` |
 | in the viewer | **2,146 bound fact overlays** over the inline document |
 | log | 42 messages: **31 findings** — 21 calculation inconsistencies and 10 on `ecd:` compensation members declared as concepts rather than members — and 11 informational |
 
@@ -139,7 +139,7 @@ wired to the command line (see §4):
 | **Match** facts onto an existing tagged PDF | [`tools/alignFactsToSurface.py`](tools/alignFactsToSurface.py) | A filer/Acrobat PDF exists and looks better than anything rendered |
 | **Match** facts onto an existing HTML5 document | [`tools/alignFactsToSurface.py`](tools/alignFactsToSurface.py) (`alignToHtml5`) | A published report carries no XBRL — the website case above |
 
-All three consume facts whose fact values carry `xbrl:htmlElementId` locators: a
+All three consume facts whose fact values carry `xbrlfs:htmlElementId` locators: a
 compiled model saved by `--saveOIMmodel` (any mode), or the *html-locator* facts file
 produced by `saveOIMFacts` (`--plugins saveOIMFacts --SaveOIMFactspace facts.json`).
 They rewrite those locators to the target surface's: PDF page/MCID/bbox, or the
@@ -170,10 +170,15 @@ and all three also run as standalone scripts
 
 | Locator type | Properties | Resolves to | Produced for |
 |---|---|---|---|
-| `xbrl:pdfContentLocatorType` | `pdfPage` (int) + `pdfMcid` (int array) | marked-content glyphs | visible facts whose value fills their MCID(s) |
-| `xbrl:pdfImageLocatorType` | `pdfPage` + `pdfBBox` (`"x0 y0 x1 y1"`) + optional `pdfImageHash` (`md5:…`) | a rectangular region | a chart **image**, or a sub-MCID text value's glyph box (see below) |
-| `xbrl:pdfFormFieldLocatorType` | `pdfFormField` | an AcroForm field value | facts sourced from PDF form fields |
-| `xbrl:htmlElementLocatorType` | `htmlElementId` | HTML element text | fallback for facts not located in the PDF |
+| `xbrlfs:pdfContentLocatorType` | `pdfPage` (int) + `pdfMcid` (int array) | marked-content glyphs | visible facts whose value fills their MCID(s) |
+| `xbrlx:pdfImageLocatorType` | `pdfPage` + `pdfBBox` (`"x0 y0 x1 y1"`) + optional `pdfImageHash` (`md5:…`) | a rectangular region | a chart **image**, or a sub-MCID text value's glyph box (see below) |
+| `xbrlfs:pdfFormFieldLocatorType` | `pdfFormField` | an AcroForm field value | facts sourced from PDF form fields |
+| `xbrlfs:htmlElementLocatorType` | `htmlElementId` | HTML element text | fallback for facts not located in the PDF |
+
+The `xbrlfs` locator types come from the fact source registry module
+(`resources/registry-modules/factSource.json`). The image locator type and its
+`pdfBBox` and `pdfImageHash` properties are not in that module; they are provisional
+and declared in `resources/xbrlx.json`, like the two below.
 
 Two further locator types address an HTML element that carries no `id`, and are
 provisional — declared in `resources/xbrlx.json` under an `arelle.org` namespace

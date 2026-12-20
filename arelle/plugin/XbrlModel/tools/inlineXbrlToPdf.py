@@ -21,16 +21,16 @@ Pipeline (this tool performs steps 2-4; step 1 is ``saveOIMFacts``)
 -------------------------------------------------------------------
 1. ``saveOIMFacts`` loads the inline document through Arelle and writes an
    OIM-Taxonomy facts file whose facts carry a ``valueSource`` using the
-   ``xbrl:htmlElementId`` locator (the inline fact element's ``id``).
+   ``xbrlfs:htmlElementId`` locator (the inline fact element's ``id``).
 2. Render the same HTML to a tagged PDF with WeasyPrint, hooking its
    structure-tree builder to record ``htmlId -> [(page, mcid), ...]`` in
    document order. (A future extension can also set each PDF structure
-   element's ``/ID`` to the HTML id so the ``xbrl:pdfElementId`` locator
-   resolves directly; the current tool emits ``xbrl:pdfPage`` + ``xbrl:pdfMcid``
+   element's ``/ID`` to the HTML id so the ``xbrlfs:pdfElementId`` locator
+   resolves directly; the current tool emits ``xbrlfs:pdfPage`` + ``xbrlfs:pdfMcid``
    sources, which round-trip 100% for numeric facts.)
-3. Rewrite the facts file: swap each ``xbrl:htmlElementId`` value source for
-   ``xbrl:pdfPage`` + ``xbrl:pdfMcid`` sources, retarget ``sourceMappings`` to
-   the PDF, and switch the fact map to ``xbrl:pdfContentLocatorType``.
+3. Rewrite the facts file: swap each ``xbrlfs:htmlElementId`` value source for
+   ``xbrlfs:pdfPage`` + ``xbrlfs:pdfMcid`` sources, retarget ``sourceMappings`` to
+   the PDF, and switch the fact map to ``xbrlfs:pdfContentLocatorType``.
 4. Embed the rewritten facts file inside the PDF as an attachment so the report
    travels as a single file (mirrors ``loadFromPDF`` in reverse).
 
@@ -61,11 +61,11 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 # --------------------------------------------------------------------------
 # Locator property / object QNames (oim-taxonomy.md "Fact locator types")
 # --------------------------------------------------------------------------
-HTML_ELEMENT_ID = "xbrl:htmlElementId"
-PDF_PAGE = "xbrl:pdfPage"
-PDF_MCID = "xbrl:pdfMcid"
-PDF_ELEMENT_ID = "xbrl:pdfElementId"
-PDF_CONTENT_LOCATOR_TYPE = "xbrl:pdfContentLocatorType"
+HTML_ELEMENT_ID = "xbrlfs:htmlElementId"
+PDF_PAGE = "xbrlfs:pdfPage"
+PDF_MCID = "xbrlfs:pdfMcid"
+PDF_ELEMENT_ID = "xbrlfs:pdfElementId"
+PDF_CONTENT_LOCATOR_TYPE = "xbrlfs:pdfContentLocatorType"
 
 # ix elements that carry no rendered display content and must be hidden so
 # WeasyPrint does not lay them out (mirrors what inline viewers do via CSS).
@@ -363,8 +363,8 @@ def _pdfValueSources(pageMcids: List[Tuple[int, int]]) -> List[Dict[str, Any]]:
     (aapl-10K-...-factset-pdf.json):
 
         {"properties": [
-            {"property": "xbrl:pdfPage", "value": <int>},        # scalar
-            {"property": "xbrl:pdfMcid", "value": [<int>, ...]}  # array
+            {"property": "xbrlfs:pdfPage", "value": <int>},        # scalar
+            {"property": "xbrlfs:pdfMcid", "value": [<int>, ...]}  # array
         ]}
 
     ``pdfPage`` is a scalar integer; ``pdfMcid`` is an array of integer MCIDs

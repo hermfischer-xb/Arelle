@@ -4,7 +4,7 @@ See COPYRIGHT.md for copyright information.
 
 from arelle.ModelValue import qname, QName
 from .XbrlConcept import XbrlConcept
-from .XbrlCube import XbrlCube, conceptCoreDim, periodCoreDim, entityCoreDim, unitCoreDim
+from .XbrlCube import XbrlCube, negativeCubeType, conceptCoreDim, periodCoreDim, entityCoreDim, unitCoreDim
 from .XbrlDimension import XbrlDimension, XbrlDomainNetwork
 from .XbrlFact import XbrlFact
 from .UnitSignature import canonicalUnitValue
@@ -38,8 +38,7 @@ def isNegativeCube(compMdl, cubeObj):
        not provide a valid fact space. Uses the effective cubeType so an extension of a negative
        cube is recognized as negative."""
     cubeTypeQn = effectiveCubeType(compMdl, cubeObj)
-    cubeTypeObj = compMdl.namedObjects.get(cubeTypeQn) if cubeTypeQn is not None else None
-    return getattr(getattr(cubeTypeObj, "name", None), "localName", None) == "negativeCube"
+    return cubeTypeQn == negativeCubeType
 
 
 def isExtensionAddition(cubeObj):

@@ -10,7 +10,7 @@ Third sibling to ``tlbTemplate-eiopa.py`` and ``tlbTemplate-eba.py``.  Unlike th
 **dictionary-driven**: the ``T…`` template sheets are presentation only (labels + ids),
 and the meaning lives in the dictionary + a fully-resolved ``Data Points`` sheet.  So this
 is a different ingest that emits the same kind of output — an ``https://xbrl.org/2026/module``
-document importing ``xbrlm:base``, one ``gridLayout`` table per template, all objects folded
+document importing ``xbrl:base``, one ``gridLayout`` table per template, all objects folded
 into a single ``dnb:`` namespace.
 
 Sources used
@@ -34,6 +34,22 @@ import regex as re
 from openpyxl import load_workbook
 from collections import OrderedDict, defaultdict
 from ordered_set import OrderedSet
+
+# tavi-01 shapes shared by the generated objects.
+# Monetary is a quantity type (xbrlq:quantityTypes), not a data type: a monetary concept is
+# xs:decimal with quantityType xbrlq:monetary.
+MONETARY = "monetary" # internal marker for a monetary concept, resolved by conceptObject()
+def conceptObject(name, dataType, periodType):
+    if dataType == MONETARY:
+        return {"name": name, "dataType": "xs:decimal", "quantityType": "xbrlq:monetary", "periodType": periodType}
+    return {"name": name, "dataType": dataType, "periodType": periodType}
+# A domain network names its domainClass; the class is not part of the hierarchy, so the
+# top-level items are targets of relationships from xbrl:rootSource.
+def domainNetwork(name, domainClass, targets):
+    dn = {"name": name, "domainClass": domainClass}
+    if targets: # relationships is a non-empty set when present
+        dn["relationships"] = [{"source": "xbrl:rootSource", "target": t} for t in targets]
+    return dn
 
 EXCELWB = "/Users/hermf/Documents/projects/XBRL.org/oim/specifications/oim-taxonomy/examples/TLB/dnb-mes-dpm-dictionary-and-annotated-templates-4-0-0.xlsx"
 FMT = "dnb"
@@ -59,7 +75,7 @@ def headerIndex(ws):
     return {ws.cell(1, c).value: c for c in range(1, ws.max_column + 1) if ws.cell(1, c).value}
 
 # ---- Dict Metrics: metric code -> XBRL data type ----
-DTYPE = {"monetaryItemType": "xbrlr:monetary", "percentItemType": "xbrlr:percent",
+DTYPE = {"monetaryItemType": MONETARY, "percentItemType": "xbrlr:percent",
          "integerItemType": "xs:integer", "dateItemType": "xs:date",
          "booleanItemType": "xs:boolean", "decimalItemType": "xs:decimal"}
 def dataTypeOf(metricType):
@@ -154,8 +170,7 @@ for tc, cells in tableCells.items():
     conceptDomName = None
     if tableConcepts:
         conceptDomName = f"{qnTable}_ConceptDom"
-        domainNetworks.append({"name": conceptDomName, "root": "xbrl:conceptDomain",
-                               "relationships": [{"source": "xbrl:conceptDomain", "target": c} for c in tableConcepts]})
+        domainNetworks.append(domainNetwork(conceptDomName, "xbrl:conceptDomain", tableConcepts))
     cubeName = f"{qnTable}_Cube"
     conceptDim = {"dimension": "xbrl:concept"}
     if conceptDomName:
@@ -181,14 +196,14 @@ oim = OrderedDict()
 oim["documentInfo"] = docInfo = OrderedDict()
 docInfo["documentType"] = "https://xbrl.org/2026/module"
 docInfo["namespaces"] = {PFX: targetNamespace, "xbrl": "https://xbrl.org/2026",
-                         "xbrlr": "https://xbrl.org/2026/report", "xbrlm": "https://xbrl.org/2026/model",
+                         "xbrlr": "https://xbrl.org/2026/report", "xbrlq": "https://xbrl.org/2026/quantity",
                          "xs": "http://www.w3.org/2001/XMLSchema"}
 docInfo["documentNamespacePrefix"] = PFX
 oim["xbrlModel"] = m = OrderedDict()
 m["name"] = f"{PFX}:{FMT}Example"
 m["version"] = "0.9"
-m["importedTaxonomies"] = [{"xbrlModelName": "xbrlm:base"}]
-m["concepts"] = [{"name": c, "dataType": dt, "periodType": "instant"} for c, dt in sorted(concepts.items())]
+m["importedTaxonomies"] = [{"xbrlModelName": "xbrl:base"}, {"xbrlModelName": "xbrlr:dataTypes"}, {"xbrlModelName": "xbrlq:quantityTypes"}]
+m["concepts"] = [conceptObject(c, dt, "instant") for c, dt in sorted(concepts.items())]
 m["cubes"] = cubes
 m["domainNetworks"] = domainNetworks
 m["layouts"] = [{"name": f"{PFX}:{FMT}Layout", "tableConstruction": "topDown", "dataTables": dataTables}]

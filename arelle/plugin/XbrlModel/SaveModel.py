@@ -172,6 +172,12 @@ def saveableObjects(mdlObj, mdlName, **kwargs):
                     if isinstance(setObj, XbrlModelClass):
                         if pruneSkip(setObj, retained, reportMode):
                             continue # outside the prune closure
+                        if getattr(setObj, "_extendResolved", False):
+                            # A network with extends whose relationships validation already
+                            # appended to the network it extends (ValidateNetworkObjects):
+                            # emitting it too would repeat each relationship, and a compiled
+                            # model carries no extending objects.
+                            continue
                         saveVal.append(saveableObjects(setObj, mdlPropName, **kwargs))
                     else:
                         saveVal.append(saveableValue(setObj, mdlPropName, **kwargs))

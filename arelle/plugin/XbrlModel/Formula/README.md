@@ -20,7 +20,7 @@ That specification replaces the earlier `oim-formula.md` draft on branch
 * **`role` is replaced by four scope clauses** — `network`, `domain`, `group`,
   `cube` — and `taxonomy` by `model`.
 * **Arc attributes are link properties.**  `weight` and `preferredLabel` are
-  reached as `property(xbrl:weight)` or by the property-name shorthand.
+  reached as `property(xbrla:weight)` or by the property-name shorthand.
 * **Fact queries de-duplicate.**  See `FormulaDuplicates.py`.
 
 [tavi]: https://gitlab.xbrl.org/oim/oim/-/blob/master/specifications/tavi/tavi.md

@@ -9892,7 +9892,7 @@
                     },
                     {
                         "property": "xbrl:conformanceTestDescription",
-                        "value": "A summation-concept relationship uses xbrl:weight with a value of '2', which does not conform to the allowed values of -1 or 1 for the xbrl:weight property data type."
+                        "value": "A summation-concept relationship uses xbrla:weight with a value of '2', which does not conform to the allowed values of -1 or 1 for the xbrl:weight property data type."
                     },
                     {
                         "property": "xbrl:specificationErrorURI",

@@ -29,7 +29,7 @@ producing a ``valueSource`` for it without any rendering:
 1. **Visible facts** (fees, returns, prose) are matched by aligning the
    document-order word-token streams of the HTML and of the PDF marked content,
    then mapping each fact's html token range to the covering ``(page, mcid)``
-   set — emitted with ``xbrl:pdfContentLocatorType`` (page + mcid).
+   set — emitted with ``xbrlfs:pdfContentLocatorType`` (page + mcid).
    The alignment is a recursive *patience* alignment (anchor on tokens locally
    unique within each gap, recurse, difflib only on tiny base gaps) so it runs
    in well under a second on ~360k-token streams where a global difflib never
@@ -41,7 +41,7 @@ producing a ``valueSource`` for it without any rendering:
    tagged text to align to. Each such hidden data table is paired to its sibling
    chart ``<img>``; the image is matched to the PDF by content hash and its
    placement (page + bounding box) is recovered from the content-stream CTM.
-   Those facts are emitted with ``xbrl:pdfImageLocatorType`` (page + bbox +
+   Those facts are emitted with ``xbrlx:pdfImageLocatorType`` (page + bbox +
    imageHash) so a viewer can highlight the chart when any of them is selected.
 
 Clip-hidden subtrees are excluded from the text alignment (they are not in the
@@ -58,7 +58,7 @@ Usage
             --facts report-html-facts.json --html5 annual-report.html \
             [--into model|derivedContent] [--out-facts report-html5-facts.json]
 
-``--facts`` holds facts with ``xbrl:htmlElementId`` locators: a compiled model saved by
+``--facts`` holds facts with ``xbrlfs:htmlElementId`` locators: a compiled model saved by
 ``--saveOIMmodel`` (best in ``report`` mode, where each fact keeps its value beside
 ``valueSource`` that then only locates it), or the facts file from ``saveOIMFacts``. A fact keeps its form: the
 locators are rewritten where the fact has them. The PDF must be tagged (marked content) for the text path;
@@ -99,12 +99,13 @@ from difflib import SequenceMatcher
 from typing import Any, Dict, List, Optional, Set, Tuple
 
 IXNS = "http://www.xbrl.org/2013/inlineXBRL"
-HTML_ELEMENT_ID = "xbrl:htmlElementId"
-PDF_PAGE, PDF_MCID = "xbrl:pdfPage", "xbrl:pdfMcid"
-PDF_BBOX, PDF_IMAGE_HASH = "xbrl:pdfBBox", "xbrl:pdfImageHash"
-PDF_CONTENT_LOCATOR = "xbrl:pdfContentLocatorType"
-PDF_IMAGE_LOCATOR = "xbrl:pdfImageLocatorType"
+HTML_ELEMENT_ID = "xbrlfs:htmlElementId"
+PDF_PAGE, PDF_MCID = "xbrlfs:pdfPage", "xbrlfs:pdfMcid"
+PDF_BBOX, PDF_IMAGE_HASH = "xbrlx:pdfBBox", "xbrlx:pdfImageHash"
+PDF_CONTENT_LOCATOR = "xbrlfs:pdfContentLocatorType"
+PDF_IMAGE_LOCATOR = "xbrlx:pdfImageLocatorType"
 XBRLX_NS = "https://arelle.org/2026/oim-taxonomy/experimental"
+XBRLFS_NS = "https://xbrl.org/2026/factSource"
 HTML_ELEMENT_POINTER = "xbrlx:htmlElementPointer"
 HTML_TEXT_OFFSET = "xbrlx:htmlTextOffset"
 HTML_TEXT_QUOTE = "xbrlx:htmlTextQuote"
@@ -718,7 +719,7 @@ def _html_image_hash(imgEl, htmlDir: str) -> Optional[str]:
 # --------------------------------------------------------------------------
 # Perceptual-hash (dHash) fallback: pairs an HTML chart image to a PDF image
 # when Acrobat re-encoded the JPEG so their exact bytes differ. This is only a
-# pairing aid at authoring time -- the value stored in xbrl:pdfImageHash is
+# pairing aid at authoring time -- the value stored in xbrlx:pdfImageHash is
 # still the matched PDF image's EXACT md5 (which a resolver verifies exactly).
 # --------------------------------------------------------------------------
 _PHASH_THRESHOLD = 10   # max Hamming distance (64-bit dHash) to accept a match
@@ -1620,6 +1621,10 @@ def _rewrite(factsDoc, perFV, pmsByFV, imgLocByFactId, pdfBasename,
         {"name": cMap, "factLocatorType": PDF_CONTENT_LOCATOR},
         {"name": iMap, "factLocatorType": PDF_IMAGE_LOCATOR},
     ]
+    # the locator QNames: xbrlfs (content locators) and xbrlx (image locators)
+    namespaces = di.setdefault("namespaces", {})
+    namespaces.setdefault("xbrlfs", XBRLFS_NS)
+    namespaces.setdefault("xbrlx", XBRLX_NS)
     stats = {"row": 0, "token": 0, "phrase": 0, "content": 0, "bbox": 0, "image": 0, "unmapped": 0, "total": 0}
     # (page, magnitude key) -> [mcids]: lets a row-placed value that is exactly one
     # whole MCID keep the structural, reflow-robust pdfMcid rather than a bbox. Keyed

@@ -3,7 +3,7 @@ See COPYRIGHT.md for copyright information.
 
 OIM-JSON (xBRL-JSON) built-in fact map.
 
-Implements the ``xbrl:OIM-JSON`` built-in fact map defined in the OIM Taxonomy
+Implements the ``xbrlfs:xBRL-JSON`` fact map defined in the OIM Taxonomy
 specification ("OIM JSON fact map" section). It maps the facts of an xBRL-JSON
 report document into ``XbrlFact`` objects, and facts whose
 ``dimensions.concept`` is ``xbrl:note`` into ``XbrlFootnote`` objects.

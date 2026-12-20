@@ -310,16 +310,17 @@ class XbrlCubeType(XbrlReferencableModelObject):
             return baseCubeType.basemostCubeType(compMdl)
         return self.name
 
-eventCubeType = qname(xbrl, "xbrl:eventCube")
-positionCubeType = qname(xbrl, "xbrl:positionCube")
-referenceCubeType = qname(xbrl, "xbrl:referenceCube")
+# Cube types: xbrl:reportCube and xbrl:negativeCube are in xbrl:base; the others are in the
+# xbrla:accounting core module. A cube with no cubeType is an open cube (tavi-01).
 reportCubeType = qname(xbrl, "xbrl:reportCube")
-journalCubeType = qname(xbrl, "xbrl:journalCube")
-eventDetailsCubeType = qname(xbrl, "xbrl:eventDetailsCube")
-timeSeriesCubeType = qname(xbrl, "xbrl:timeSeriesCube")
-defaultCubeType = qname(xbrl, "xbrl:defaultCube")
-baseCubeTypes = {eventCubeType, positionCubeType, referenceCubeType, reportCubeType, journalCubeType,
-                 eventDetailsCubeType, timeSeriesCubeType, defaultCubeType}
+negativeCubeType = qname(xbrl, "xbrl:negativeCube")
+eventCubeType = qname(xbrla, "xbrla:eventCube")
+eventDetailsCubeType = qname(xbrla, "xbrla:eventDetailsCube")
+journalCubeType = qname(xbrla, "xbrla:journalCube")
+timeSeriesCubeType = qname(xbrla, "xbrla:timeSeriesCube")
+positionCubeType = qname(xbrla, "xbrla:positionCube")
+listingCubeType = qname(xbrla, "xbrla:listingCube")
+referenceCubeType = qname(xbrla, "xbrla:referenceCube")
 timeSeriesPropType = qname(xbrla, "xbrla:timeSeriesType")
 intervalOfMeasurementPropType = qname(xbrla, "xbrla:intervalOfMeasurement")
 intervalConventionPropType = qname(xbrla, "xbrla:intervalConvention")
