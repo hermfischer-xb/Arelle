@@ -485,7 +485,7 @@
                     },
                     {
                         "source": "oimte:OIMErrorClassDomain",
-                        "target": "oimte:missingRequiredModelTypeProperty",
+                        "target": "oimte:missingRequiredModuleTypeProperty",
                         "order": 62.4
                     },
                     {
@@ -1342,7 +1342,7 @@
                 ]
             },
             {
-                "name": "oimte:disallowedObjectModelType",
+                "name": "oimte:objectDisallowedForModuleType",
                 "domainClasses": [
                     "oimte:OIMErrorClassDomain"
                 ],
@@ -1354,7 +1354,19 @@
                 ]
             },
             {
-                "name": "oimte:missingRequiredModelTypeProperty",
+                "name": "oimte:missingRequiredModuleTypeProperty",
+                "domainClasses": [
+                    "oimte:OIMErrorClassDomain"
+                ],
+                "properties": [
+                    {
+                        "property": "xbrl:severity",
+                        "value": "error"
+                    }
+                ]
+            },
+            {
+                "name": "oimte:propertyDisallowedForModuleType",
                 "domainClasses": [
                     "oimte:OIMErrorClassDomain"
                 ],
@@ -3184,7 +3196,7 @@
                     },
                     {
                         "source": "xbrl:rootSource",
-                        "target": "xbrl:xbrlModelObject"
+                        "target": "xbrl:XBRLModelObject"
                     },
                     {
                         "source": "xbrl:rootSource",
@@ -3228,7 +3240,7 @@
                     },
                     {
                         "source": "xbrl:rootSource",
-                        "target": "xbrl:modelTypeObject"
+                        "target": "xbrl:moduleTypeObject"
                     },
                     {
                         "source": "xbrl:rootSource",
@@ -3346,27 +3358,27 @@
                         "order": 6
                     },
                     {
-                        "source": "xbrl:xbrlModelObject",
+                        "source": "xbrl:XBRLModelObject",
                         "target": "oimte:duplicateObjects",
                         "order": 1
                     },
                     {
-                        "source": "xbrl:xbrlModelObject",
+                        "source": "xbrl:XBRLModelObject",
                         "target": "oimte:invalidQNameReference",
                         "order": 2
                     },
                     {
-                        "source": "xbrl:xbrlModelObject",
+                        "source": "xbrl:XBRLModelObject",
                         "target": "oimte:propertyValueDataTypeMismatch",
                         "order": 3
                     },
                     {
-                        "source": "xbrl:xbrlModelObject",
+                        "source": "xbrl:XBRLModelObject",
                         "target": "oimte:invalidEmptySet",
                         "order": 6
                     },
                     {
-                        "source": "xbrl:xbrlModelObject",
+                        "source": "xbrl:XBRLModelObject",
                         "target": "oimte:invalidLanguage",
                         "order": 3
                     },
@@ -3511,17 +3523,22 @@
                         "order": 1
                     },
                     {
-                        "source": "xbrl:modelTypeObject",
-                        "target": "oimte:disallowedObjectModelType",
+                        "source": "xbrl:moduleTypeObject",
+                        "target": "oimte:objectDisallowedForModuleType",
                         "order": 1
                     },
                     {
-                        "source": "xbrl:modelTypeObject",
-                        "target": "oimte:missingRequiredModelTypeProperty",
+                        "source": "xbrl:moduleTypeObject",
+                        "target": "oimte:missingRequiredModuleTypeProperty",
                         "order": 2
                     },
                     {
-                        "source": "xbrl:modelTypeObject",
+                        "source": "xbrl:moduleTypeObject",
+                        "target": "oimte:propertyDisallowedForModuleType",
+                        "order": 2
+                    },
+                    {
+                        "source": "xbrl:moduleTypeObject",
                         "target": "oimte:invalidEmptySet",
                         "order": 3
                     },
@@ -3701,19 +3718,19 @@
                         "order": 8
                     },
                     {
-                        "source": "xbrl:xbrlModelObject",
+                        "source": "xbrl:XBRLModelObject",
                         "target": "oimte:canonicalFormRequiresCompiledModel"
                     },
                     {
-                        "source": "xbrl:xbrlModelObject",
+                        "source": "xbrl:XBRLModelObject",
                         "target": "oimte:nonSemanticPropertyInCanonicalForm"
                     },
                     {
-                        "source": "xbrl:xbrlModelObject",
+                        "source": "xbrl:XBRLModelObject",
                         "target": "oimte:unsortedArrayInCanonicalForm"
                     },
                     {
-                        "source": "xbrl:xbrlModelObject",
+                        "source": "xbrl:XBRLModelObject",
                         "target": "oimte:invalidJSONStructure"
                     },
                     {
@@ -4584,37 +4601,49 @@
                 "labelType": "xbrl:errorMessage"
             },
             {
-                "forObject": "oimte:disallowedObjectModelType",
+                "forObject": "oimte:objectDisallowedForModuleType",
                 "language": "en",
                 "value": "Disallowed Object Model Type",
                 "labelType": "xbrl:label"
             },
             {
-                "forObject": "oimte:disallowedObjectModelType",
+                "forObject": "oimte:objectDisallowedForModuleType",
                 "language": "en",
                 "value": "Object type '{objectType}' is not allowed in modelType '{modelType}'. The object '{firstObjectName}' violates the allowedObjects constraint. This constraint only applies to objects in the document namespace when documentType is 'module' or undefined.",
                 "labelType": "xbrl:errorMessage"
             },
             {
-                "forObject": "oimte:disallowedObjectModelType",
+                "forObject": "oimte:objectDisallowedForModuleType",
                 "language": "en",
                 "value": "This error occurs when an xbrlModel with a modelType attribute contains object types that are not in the modelType's allowedObjects array. The constraint only applies to objects defined in the same namespace as the xbrlModel's documentNamespacePrefix when documentType is 'module' or undefined. Objects included via importTaxonomy are not subject to this constraint.",
                 "labelType": "xbrl:documentation"
             },
             {
-                "forObject": "oimte:missingRequiredModelTypeProperty",
+                "forObject": "oimte:missingRequiredModuleTypeProperty",
                 "language": "en",
-                "value": "Missing Required Model Type Property",
+                "value": "Missing Required Module Type Property",
                 "labelType": "xbrl:label"
             },
             {
-                "forObject": "oimte:missingRequiredModelTypeProperty",
+                "forObject": "oimte:propertyDisallowedForModuleType",
+                "language": "en",
+                "value": "Property Disallowed For Module Type",
+                "labelType": "xbrl:label"
+            },
+            {
+                "forObject": "oimte:propertyDisallowedForModuleType",
+                "language": "en",
+                "value": "The module type's additionalPropertiesAllowed is false, so each property of the XBRL model object MUST be in its requiredProperties or optionalProperties set.",
+                "labelType": "xbrl:documentation"
+            },
+            {
+                "forObject": "oimte:missingRequiredModuleTypeProperty",
                 "language": "en",
                 "value": "The xbrlModel is missing required property '{requiredProperty}' for modelType '{modelType}'. All properties defined in the modelType's requiredProperties array must be present on the xbrlModel.",
                 "labelType": "xbrl:errorMessage"
             },
             {
-                "forObject": "oimte:missingRequiredModelTypeProperty",
+                "forObject": "oimte:missingRequiredModuleTypeProperty",
                 "language": "en",
                 "value": "This error occurs when an xbrlModel with a modelType attribute does not define all properties specified in the modelType's requiredProperties array. Each property listed in requiredProperties must be included as a property of the xbrlModel for the model to be valid according to the modelType specification.",
                 "labelType": "xbrl:documentation"
@@ -16593,9 +16622,9 @@
                 ]
             },
             {
-                "name": "oimte:disallowedObjectModelTypeConformanceReference",
+                "name": "oimte:objectDisallowedForModuleTypeConformanceReference",
                 "forObjects": [
-                    "oimte:disallowedObjectModelType"
+                    "oimte:objectDisallowedForModuleType"
                 ],
                 "referenceType": "xbrl:conformanceTestReference",
                 "language": "en",
@@ -16619,9 +16648,9 @@
                 ]
             },
             {
-                "name": "oimte:disallowedObjectModelTypeInvalidInstanceConformanceReference",
+                "name": "oimte:objectDisallowedForModuleTypeInvalidInstanceConformanceReference",
                 "forObjects": [
-                    "oimte:disallowedObjectModelType"
+                    "oimte:objectDisallowedForModuleType"
                 ],
                 "referenceType": "xbrl:conformanceTestReference",
                 "language": "en",
@@ -16645,9 +16674,9 @@
                 ]
             },
             {
-                "name": "oimte:disallowedObjectModelTypeInvalidInstanceAbstractConformanceReference",
+                "name": "oimte:objectDisallowedForModuleTypeInvalidInstanceAbstractConformanceReference",
                 "forObjects": [
-                    "oimte:disallowedObjectModelType"
+                    "oimte:objectDisallowedForModuleType"
                 ],
                 "referenceType": "xbrl:conformanceTestReference",
                 "language": "en",
@@ -16671,9 +16700,9 @@
                 ]
             },
             {
-                "name": "oimte:disallowedObjectModelTypeInvalidInstanceDataTypeConformanceReference",
+                "name": "oimte:objectDisallowedForModuleTypeInvalidInstanceDataTypeConformanceReference",
                 "forObjects": [
-                    "oimte:disallowedObjectModelType"
+                    "oimte:objectDisallowedForModuleType"
                 ],
                 "referenceType": "xbrl:conformanceTestReference",
                 "language": "en",
@@ -16697,9 +16726,9 @@
                 ]
             },
             {
-                "name": "oimte:disallowedObjectModelTypeInvalidTaxonomyConformanceReference",
+                "name": "oimte:objectDisallowedForModuleTypeInvalidTaxonomyConformanceReference",
                 "forObjects": [
-                    "oimte:disallowedObjectModelType"
+                    "oimte:objectDisallowedForModuleType"
                 ],
                 "referenceType": "xbrl:conformanceTestReference",
                 "language": "en",
@@ -16723,9 +16752,9 @@
                 ]
             },
             {
-                "name": "oimte:disallowedObjectModelTypeInvalidInstanceMemberConformanceReference",
+                "name": "oimte:objectDisallowedForModuleTypeInvalidInstanceMemberConformanceReference",
                 "forObjects": [
-                    "oimte:disallowedObjectModelType"
+                    "oimte:objectDisallowedForModuleType"
                 ],
                 "referenceType": "xbrl:conformanceTestReference",
                 "language": "en",
@@ -16749,9 +16778,9 @@
                 ]
             },
             {
-                "name": "oimte:missingRequiredModelTypePropertyConformanceReference",
+                "name": "oimte:missingRequiredModuleTypePropertyConformanceReference",
                 "forObjects": [
-                    "oimte:missingRequiredModelTypeProperty"
+                    "oimte:missingRequiredModuleTypeProperty"
                 ],
                 "referenceType": "xbrl:conformanceTestReference",
                 "language": "en",
@@ -21619,9 +21648,9 @@
                 ]
             },
             {
-                "name": "oimte:disallowedObjectModelTypeSpecReference",
+                "name": "oimte:objectDisallowedForModuleTypeSpecReference",
                 "forObjects": [
-                    "oimte:disallowedObjectModelType"
+                    "oimte:objectDisallowedForModuleType"
                 ],
                 "referenceType": "xbrl:specificationErrorReference",
                 "language": "en",
@@ -21633,9 +21662,9 @@
                 ]
             },
             {
-                "name": "oimte:missingRequiredModelTypePropertySpecReference",
+                "name": "oimte:missingRequiredModuleTypePropertySpecReference",
                 "forObjects": [
-                    "oimte:missingRequiredModelTypeProperty"
+                    "oimte:missingRequiredModuleTypeProperty"
                 ],
                 "referenceType": "xbrl:specificationErrorReference",
                 "language": "en",

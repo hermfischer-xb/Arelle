@@ -474,25 +474,22 @@ def validateCompleteReportCubes(txmyMdl):
       zero facts, ``oimte:factMissingFromCube`` fires; if it has at least one fact,
       no error is raised even if none land in the required cube's domain.
 
-    Taxonomy-only models (every module with a ``modelType`` set to ``xbrl:taxonomy``,
+    Taxonomy-only models (every module with a ``moduleType`` set to ``xbrl:taxonomy``,
     with no co-loaded report module) are wholly exempt from completeness checks.
     """
     from .ValidateCalculations import validateCubeCalculations
     from .ValidateCubes import validateCompleteCube, validateCubeDuplicates
     from .XbrlConst import xbrl
 
-    qnTaxonomyModelType = qname(xbrl, "xbrl:taxonomy")
+    qnTaxonomyModuleType = qname(xbrl, "xbrl:taxonomy")
+    qnUnrestrictedModuleType = qname(xbrl, "xbrl:module")  # also the meaning of an omitted moduleType
     hasFacts = any(True for _ in txmyMdl.filterNamedObjects(XbrlFact))
-    # isReportModel: any module has an explicit non-taxonomy modelType (e.g. xbrl:report)
-    isReportModel = any(
-        getattr(mod, "modelType", None) is not None and getattr(mod, "modelType", None) != qnTaxonomyModelType
-        for mod in txmyMdl.xbrlModels.values()
-    )
-    # isTaxonomyModel: all modules with a modelType are xbrl:taxonomy (none are report)
-    isTaxonomyModel = not isReportModel and any(
-        getattr(mod, "modelType", None) == qnTaxonomyModelType
-        for mod in txmyMdl.xbrlModels.values()
-    )
+    moduleTypes = [mod.moduleType for mod in txmyMdl.xbrlModels.values()
+                   if mod.moduleType is not None and mod.moduleType != qnUnrestrictedModuleType]
+    # isReportModel: any module declares a module type other than xbrl:taxonomy (e.g. xbrl:report)
+    isReportModel = any(mt != qnTaxonomyModuleType for mt in moduleTypes)
+    # isTaxonomyModel: some module declares xbrl:taxonomy and none declares a report-like type
+    isTaxonomyModel = not isReportModel and qnTaxonomyModuleType in moduleTypes
     if isTaxonomyModel:
         return  # taxonomy-only models are exempt from cube completeness checks
     # Collect all cubes including anonymous extension cubes (not in namedObjects).

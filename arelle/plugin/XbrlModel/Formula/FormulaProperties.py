@@ -1142,12 +1142,12 @@ def _taxonomyProp(txmy, propName: str, args, ctx) -> FormulaValue:
             FormulaValue(vtype, o) for o in objs))
 
     if propName in ("name", "frameworkName", "version", "duplicateFactsInModel",
-                    "modelType"):
+                    "moduleType"):
         value = getattr(txmy, propName, None)
         if value is None or (propName == "name" and not isinstance(value, QName)):
             entry = _entryModule(txmy)
             value = getattr(entry, propName, None) if entry is not None else None
-        if propName == "modelType":
+        if propName == "moduleType":
             return _objValue(txmy, value)
         return _wrap(value, FormulaValueType.QNAME if propName == "name"
                      else FormulaValueType.STRING)

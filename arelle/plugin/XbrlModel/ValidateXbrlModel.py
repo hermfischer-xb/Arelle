@@ -39,7 +39,7 @@ from .XbrlObject import XbrlReferencableModelObject
 from .XbrlProperty import XbrlPropertyType
 from .XbrlReference import XbrlReference, XbrlReferenceType
 from .XbrlFact import XbrlFact, XbrlFootnote, XbrlFactSource, XbrlTableTemplate
-from .XbrlModule import XbrlModule, XbrlModelType, xbrlObjectTypes, referencableObjectTypes, xbrlObjectQNames
+from .XbrlModule import XbrlModule, XbrlModuleType, xbrlObjectTypes, referencableObjectTypes, xbrlObjectQNames
 from .XbrlUnit import XbrlUnit, parseUnitString
 from .XbrlConst import qnXsQName, qnXsDate, qnXsDateTime, qnXsDuration, objectsWithProperties
 from .ValidateConceptObjects import validateConceptFamily
@@ -258,7 +258,7 @@ def cleanOrphanedForObjects(compMdl):
 # groupContents, ...), so no explicit map is needed.
 _RESOLVED_COUNT_KEYS = frozenset((
     "Concepts", "Headings", "Members", "Cubes", "Dimensions", "DomainNetworks", "DomainClasses",
-    "Networks", "Labels", "References", "PropertyTypes", "ModelTypes", "LabelTypes", "ReferenceTypes",
+    "Networks", "Labels", "References", "PropertyTypes", "ModuleTypes", "LabelTypes", "ReferenceTypes",
     "RelationshipTypes", "CubeTypes", "DataTypes", "Units", "Entities", "Groups", "GroupContents",
     "Facts", "Transforms", "FactMaps", "FactSources", "Layouts", "TableTemplates", "CollectionTypes",
     "ImpliedObjects", "Footnotes"))
@@ -663,7 +663,7 @@ def validateProperties(compMdl, oimFile, module, obj):
 
 def validateXbrlModule(compMdl, module, mdlLvlChecks):
     """Validate an XBRL module within an assembled compiled model, including validating all objects within the module and
-        checking for consistency with the module's modelType.
+        checking for consistency with the module's moduleType.
 
         Args:
             compMdl: the compiled model
@@ -1873,16 +1873,17 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
                           _("The unit string representation of unit %(name)s is also a compositeUnitRepresentation of unit %(otherName)s."),
                           xbrlObject=unitObj, name=unitObj.name, otherName=otherUnitQn)
 
-    # ModelType Objects
-    for mdlTpObj in module.modelTypes or ():
-        assertObjectType(compMdl, mdlTpObj, XbrlModelType)
-        for allowedObjQn in (mdlTpObj.allowedObjects or ()):
+    # ModuleType Objects
+    for modTpObj in module.moduleTypes or ():
+        assertObjectType(compMdl, modTpObj, XbrlModuleType)
+        for allowedObjQn in (modTpObj.allowedObjects or ()):
             if allowedObjQn not in xbrlObjectTypes:
                 compMdl.error("oimte:invalidAllowedObject",
-                          _("The modelType %(name)s has an invalid allowed object %(allowedObj)s"),
-                          xbrlObject=mdlTpObj, name=mdlTpObj.name, allowedObj=allowedObjQn)
-        for i, reqPropQn in enumerate(mdlTpObj.requiredProperties or ()):
-            validateQNameReference(compMdl, mdlTpObj, f"requiredProperties[{i+1}]", XbrlPropertyType, qnDefault=reqPropQn)
+                          _("The moduleType %(name)s has an invalid allowed object %(allowedObj)s"),
+                          xbrlObject=modTpObj, name=modTpObj.name, allowedObj=allowedObjQn)
+        for propSetName in ("requiredProperties", "optionalProperties"):
+            for i, propQn in enumerate(getattr(modTpObj, propSetName) or ()):
+                validateQNameReference(compMdl, modTpObj, f"{propSetName}[{i+1}]", XbrlPropertyType, qnDefault=propQn)
 
     # Materialize facts (and footnotes) from factSources referencing a built-in
     # fact map (xbrlfs:xBRL-XML, xbrl:OIM-JSON), registering them on the module so

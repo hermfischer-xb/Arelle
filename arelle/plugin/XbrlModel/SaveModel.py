@@ -45,7 +45,7 @@ COMPILED_DOCTYPE = "https://xbrl.org/2026/compiled"
 _COMPILED_STRIP_KEYS = frozenset({"importedTaxonomies", "referenceModel"})
 
 # Scalar module metadata carried onto the merged compiled model from the entry module.
-_MODULE_SCALAR_KEYS = ("frameworkName", "version", "modelType", "duplicateFactsInModel")
+_MODULE_SCALAR_KEYS = ("frameworkName", "version", "moduleType", "duplicateFactsInModel")
 
 
 def _jsonDefault(o):

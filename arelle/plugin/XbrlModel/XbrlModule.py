@@ -29,15 +29,16 @@ from .XbrlTypes import XbrlModuleAlias, QNameKeyType, NonemptySet
 from .XbrlObject import XbrlModelObject, XbrlReferencableModelObject
 from .XbrlLayout import XbrlLayout, XbrlDataTable, XbrlAxis, XbrlAxisHeader
 
-class XbrlModelType(XbrlReferencableModelObject):
-    """ Model Type Object
-        Reference: oim-taxonomy#modeltype-object
+class XbrlModuleType(XbrlReferencableModelObject):
+    """ Module Type Object
+        Reference: tavi-01#moduletype-object
     """
     module: XbrlModuleAlias
-    name: QNameKeyType # (required) The name is a QName that uniquely identifies the model type object.
-    allowedObjects: Optional[NonemptySet[QName]] # (optional) Defines a set of QNames representing the object types that may use the modelType. If no value is provided then the modelType can be used with any object type.
-    allowedProperties: Optional[NonemptySet[QName]] # (optional) Defines a set of property QNames that can be used with the model type. If no value is provided then any property can be used with the model type.
-    requiredProperties: Optional[NonemptySet[QName]] # (optional) Defines a set of property QNames that must be properties of the xbrl:xbrlModelObject. The set MUST NOT be empty.
+    name: QNameKeyType # (required) The name is a QName that uniquely identifies the module type object.
+    allowedObjects: set[QName] # (required, may be empty) Object class names a module of this type may define; descendants of an allowed class are allowed too. Empty means any object type.
+    requiredProperties: set[QName] # (required, may be empty) Property types that MUST be model-defined properties of the XBRL model object of a module of this type.
+    optionalProperties: set[QName] # (required, may be empty) Property types that MAY be model-defined properties of the XBRL model object, in addition to requiredProperties.
+    additionalPropertiesAllowed: Optional[bool] # (optional, default true) If false, the XBRL model object may have only properties in requiredProperties or optionalProperties.
 
 class XbrlNamespacePrefix(XbrlReferencableModelObject):
     """ Namespace Prefix Object
@@ -67,7 +68,7 @@ class XbrlModule(XbrlModelObject):
     frameworkName: Optional[str] # (optional) The framework name of the taxonomy such as "US-GAAP" that indicates the taxonomy broad taxonomy family. The framework name stays consistent between regular taxonomy releases of the same taxonomy domain.
     version: Optional[str] # (optional) Used to identify the version of the taxonomy such as the year of release.
     modelForm: Optional[str] # (optional) Indicates if the model is a compiled or is modularized. If no value is provided the model defaults to module. Possible values are compiled, module
-    modelType: Optional[QName]
+    moduleType: Optional[QName] # (required in the model; an omitted moduleType is xbrl:module) The module type object this module meets.
     duplicateFactsInModel: Optional[str] # (optional) A string value that indicates if the model validates duplicate facts. It can be one of the following: no duplicates, complete duplicates,consistent duplicates, or inconsistent duplicates. If no string value is provided the default value is inconsistent duplicates. The value of duplicateFactsInModel sets the default value of duplicateFactsInCube. The value of duplicateFactsInCube has precedence over duplicateFactsInModel
     roundingMode: Optional[str] # (optional) How the facts of this model were obtained from the values they represent, `roundToNearest` or `truncation`. A fact value's own roundingMode takes precedence; where neither is present `roundToNearest` applies.
     concepts: Optional[NonemptySet[XbrlConcept]] # ordered set of concept objects.
@@ -93,7 +94,7 @@ class XbrlModule(XbrlModelObject):
     labels: Optional[NonemptySet[XbrlLabel]] # (optional) ordered set of label objects.
     layouts: Optional[NonemptySet[XbrlLayout]] # (optional) A layout object that defines the layout of a data structure that conforms with a XBRL model. The layout object is used to define how facts in a model or are rendered in a form or user interface.
     members: Optional[NonemptySet[XbrlMember]] #  (optional) ordered set of member objects.
-    modelTypes: Optional[NonemptySet[XbrlModelType]] # (optional) ordered set of modelType objects.
+    moduleTypes: Optional[NonemptySet[XbrlModuleType]] # (optional) ordered set of module type objects.
     networks: Optional[NonemptySet[XbrlNetwork]] # (optional) ordered set of network objects.
     propertyTypes: Optional[NonemptySet[XbrlPropertyType]] # (optional) ordered set of propertyType objects.
     references: Optional[NonemptySet[XbrlReference]] # (optional) ordered set of reference objects.
@@ -115,7 +116,7 @@ class XbrlModule(XbrlModelObject):
 """ Referencable Object Types
     These are the object types that can be referenced by other objects in the taxonomy or report."""
 referencableObjectTypes = {
-        qname(xbrl, "xbrl:xbrlModelObject"): XbrlModule,
+        qname(xbrl, "xbrl:XBRLModelObject"): XbrlModule,
         qname(xbrl, "xbrl:conceptObject"): XbrlConcept,
         qname(xbrl, "xbrl:collectionTypeObject"): XbrlCollectionType,
         qname(xbrl, "xbrl:headingObject"): XbrlHeading,
@@ -143,12 +144,12 @@ referencableObjectTypes = {
         qname(xbrl, "xbrl:labelTypeObject"): XbrlLabelType,
         qname(xbrl, "xbrl:referenceTypeObject"): XbrlReferenceType,
         qname(xbrl, "xbrl:cubeTypeObject"): XbrlCubeType,
-        # qname(xbrl, "xbrl:taxonomyObject"): XbrlModule,  # xbrl:taxonomyObject is xbrl:modelObject
-        qname(xbrl, "xbrl:modelTypeObject"): XbrlModelType,
+        qname(xbrl, "xbrl:moduleTypeObject"): XbrlModuleType,
+        qname(xbrl, "xbrl:transformObject"): XbrlTransform,
         qname(xbrl, "xbrl:layoutObject"): XbrlLayout,
         qname(xbrl, "xbrl:tableTemplateObject"): XbrlTableTemplate,
         qname(xbrl, "xbrl:dataTableObject"): XbrlDataTable,
-        qname(xbrl, "xbrl:xmlTemplateMapObject"): XbrlXMLTemplateMap,
+        qname(xbrl, "xbrl:XMLTemplateMapObject"): XbrlXMLTemplateMap,
     }
 nonReferencableObjectTypes = {
         qname(xbrl, "xbrl:importTaxonomyObject"): XbrlImportTaxonomy,
@@ -156,7 +157,8 @@ nonReferencableObjectTypes = {
         qname(xbrl, "xbrl:valueSourceObject"): XbrlValueSource,
         qname(xbrl, "xbrl:sourceLocatorObject"): XbrlSourceLocator,
         qname(xbrl, "xbrl:groupContentObject"): XbrlGroupContent,
-        qname(xbrl, "xbrl:impliedObject"): XbrlImpliedObject,
+        qname(xbrl, "xbrl:impliedObjectObject"): XbrlImpliedObject,
+        qname(xbrl, "xbrl:namespacePrefixObject"): XbrlNamespacePrefix,
         qname(xbrl, "xbrl:periodConstraintObject"): XbrlPeriodConstraint,
         qname(xbrl, "xbrl:dateResolutionObject"): XbrlDateResolution,
         qname(xbrl, "xbrl:relationshipObject"): XbrlRelationship,
@@ -168,3 +170,9 @@ nonReferencableObjectTypes = {
     }
 xbrlObjectTypes = referencableObjectTypes | nonReferencableObjectTypes
 xbrlObjectQNames = dict((v,k) for k,v in xbrlObjectTypes.items())
+# The xbrlfs:factSource registry module at the tavi-spec pin names the Part 03 value source and source
+# locator objects xbrl:factValueSourceObject and xbrl:factValueAnchorObject (in allowedObjects of its
+# locator property types), where Part 03 names them xbrl:valueSourceObject and xbrl:sourceLocatorObject.
+# Accept the registry's names as aliases until the two agree; xbrlObjectQNames keeps the Part 03 names.
+xbrlObjectTypes[qname(xbrl, "xbrl:factValueSourceObject")] = XbrlValueSource
+xbrlObjectTypes[qname(xbrl, "xbrl:factValueAnchorObject")] = XbrlSourceLocator

@@ -49,7 +49,7 @@ _DROP_CLASSES = frozenset({
 # them (a concept's properties, a label's labelType, a network's relationshipTypeName, ...).
 _TYPEDEF_CLASSES = frozenset({
     "XbrlPropertyType", "XbrlLabelType", "XbrlReferenceType", "XbrlRelationshipType",
-    "XbrlCubeType", "XbrlCollectionType", "XbrlModelType"})
+    "XbrlCubeType", "XbrlCollectionType", "XbrlModuleType"})
 
 # Everything else (facts, footnotes, factMaps/factSources/factLocatorTypes -- retained
 # deliberately as the chain by which a consumer locates the source document -- entities,

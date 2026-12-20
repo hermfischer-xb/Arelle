@@ -306,7 +306,7 @@ qnBuiltInCoreObjectsTaxonomy = qname(xbrl, "xbrl:BuiltInCoreObjectsTaxonomy")
 qnErrorQname = qname(None, "InvalidQName")
 
 objectsWithProperties = {
-    qname(xbrl, "xbrl:xbrlModelObject"),
+    qname(xbrl, "xbrl:XBRLModelObject"),
     qnXbrlConceptObj,   
     qnXbrlHeadingObj,
     qname(xbrl, "xbrl:cubeObject"),

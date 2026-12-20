@@ -49,7 +49,7 @@ def validateImportFamily(compMdl, module, oimFile, *, assertObjectType, validate
                     pass
                 elif clsForObjType == XbrlModule:
                     emit_error(compMdl, "oimte:invalidImportObjectType",
-                               _("The importObjectTypes property MUST not include the xbrlModelObject (taxonomy root): %(qname)s."),
+                               _("The importObjectTypes property MUST not include the xbrl:XBRLModelObject (model root): %(qname)s."),
                                xbrlObject=impTxObj, qname=qnObjType)
                 elif clsForObjType == XbrlFinalTaxonomy:
                     emit_error(compMdl, "oimte:invalidImportObjectType",

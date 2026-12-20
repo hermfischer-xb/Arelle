@@ -4,23 +4,25 @@ See COPYRIGHT.md for copyright information.
 from arelle.ModelValue import QName
 from .ErrorCatalog import emit_error
 from .XbrlConst import reservedPrefixNamespaces, qnXbrlPropertyObj
-from .XbrlModule import XbrlModule, XbrlModelType, xbrlObjectQNames
+from .XbrlModule import XbrlModule, XbrlModuleType, xbrlObjectQNames
 from .XbrlTypes import collectionInfo
 
 
 def validateNamespaceFamily(compMdl, module, oimFile, *, assertObjectType, validateQNameReference, validateProperties):
-    """Validate module-level namespace, modelType and self-properties of the taxonomy module."""
+    """Validate module-level namespace, moduleType and self-properties of the taxonomy module."""
     txmyNamespace = module.name.namespaceURI
     isCompiledModel = module.modelForm == "compiled"
 
     # Taxonomy object
     assertObjectType(compMdl, module, XbrlModule)
 
-    # modelType
-    if module.modelType:
-        modelTpObj = validateQNameReference(compMdl, module, "modelType", XbrlModelType)
-        if modelTpObj:
-            if modelTpObj.allowedObjects:
+    # moduleType (tavi-01 module type object constraints). An omitted moduleType is xbrl:module, which
+    # places no restrictions, so only a declared one is checked. The constraints apply to the module's own
+    # objects and to the properties of its own XBRL model object, before any import or extension.
+    if module.moduleType:
+        modTpObj = validateQNameReference(compMdl, module, "moduleType", XbrlModuleType)
+        if modTpObj:
+            if modTpObj.allowedObjects:
                 disallowedObjs = set()
                 for propName, propType in XbrlModule.propertyNameTypes(skipParentProperty=True):
                     cInfo = collectionInfo(propType)
@@ -29,19 +31,27 @@ def validateNamespaceFamily(compMdl, module, oimFile, *, assertObjectType, valid
                         objTypeQn = xbrlObjectQNames.get(eltType)
                         if objTypeQn is not None:
                             disallowedObjs.add(objTypeQn)
-                disallowedObjs -= modelTpObj.allowedObjects | {qnXbrlPropertyObj}
+                disallowedObjs -= modTpObj.allowedObjects | {qnXbrlPropertyObj}
                 if disallowedObjs:
-                    emit_error(compMdl, "oimte:disallowedObjectModelType",
-                               _("The modelType %(moduleType)s does not allow objects %(objNames)s."),
-                               xbrlObject=module, moduleType=module.modelType,
+                    emit_error(compMdl, "oimte:objectDisallowedForModuleType",
+                               _("The moduleType %(moduleType)s does not allow objects %(objNames)s."),
+                               xbrlObject=module, moduleType=module.moduleType,
                                objNames=", ".join(str(p) for p in disallowedObjs))
-            if modelTpObj.requiredProperties:
-                missingReqProps = modelTpObj.requiredProperties - set(p.property for p in module.properties or ())
-                if missingReqProps:
-                    emit_error(compMdl, "oimte:missingRequiredModelTypeProperty",
-                               _("The modelType %(moduleType)s requires properties %(propNames)s."),
-                               xbrlObject=module, moduleType=module.modelType,
-                               propNames=", ".join(str(p) for p in missingReqProps))
+            modulePropQns = set(p.property for p in module.properties or ())
+            reqProps = modTpObj.requiredProperties or set()
+            missingReqProps = reqProps - modulePropQns
+            if missingReqProps:
+                emit_error(compMdl, "oimte:missingRequiredModuleTypeProperty",
+                           _("The moduleType %(moduleType)s requires properties %(propNames)s."),
+                           xbrlObject=module, moduleType=module.moduleType,
+                           propNames=", ".join(str(p) for p in missingReqProps))
+            if modTpObj.additionalPropertiesAllowed is False:
+                extraProps = modulePropQns - reqProps - (modTpObj.optionalProperties or set())
+                if extraProps:
+                    emit_error(compMdl, "oimte:propertyDisallowedForModuleType",
+                               _("The moduleType %(moduleType)s does not allow properties %(propNames)s."),
+                               xbrlObject=module, moduleType=module.moduleType,
+                               propNames=", ".join(str(p) for p in extraProps))
 
     # object-namespace checks across all module collections.
     # Use the resolved documentNamespaceURI when available; fall back to the module name's namespace.
