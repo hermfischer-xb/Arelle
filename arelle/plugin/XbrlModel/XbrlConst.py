@@ -317,6 +317,9 @@ objectsWithProperties = {
     qname(xbrl, "xbrl:factObject"),
     qname(xbrl, "xbrl:valueSourceObject"),
     qname(xbrl, "xbrl:sourceLocatorObject"),
+    # the xbrlfs:factSource registry module's names for the two above (see XbrlModule.xbrlObjectTypes)
+    qname(xbrl, "xbrl:factValueSourceObject"),
+    qname(xbrl, "xbrl:factValueAnchorObject"),
     qname(xbrl, "xbrl:groupObject"),
     qname(xbrl, "xbrl:networkObject"),
     qnXbrlLabelObj,
@@ -590,6 +593,7 @@ def bundledModuleImports(*moduleQns):
     return namespaces, imports, mapping
 
 qnBaseModule = qname(xbrl, "xbrl:base")
+qnXsTypesModule = qname(xsd, "xs:XMLSchemaTypes")
 qnDataTypesModule = qname(xbrlr, "xbrlr:dataTypes")
 qnQuantityTypesModule = qname(xbrlq, "xbrlq:quantityTypes")
 qnAccountingModule = qname(xbrla, "xbrla:accounting")

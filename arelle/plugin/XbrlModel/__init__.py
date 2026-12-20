@@ -127,7 +127,7 @@ from arelle import ModelDocument, PackageManager, UrlUtil, XmlValidate
 
 from .XbrlHeading import XbrlHeading
 from .XbrlConcept import XbrlConcept, XbrlDataType
-from .XbrlConst import qnErrorQname, builtInModuleFiles, registryModuleFileFor
+from .XbrlConst import qnErrorQname, builtInModuleFiles, registryModuleFileFor, qnBaseModule, qnXsTypesModule
 from .XbrlCube import (XbrlCube, XbrlCubeDimension, XbrlPeriodConstraint, XbrlDateResolution,
                        XbrlCubeType, coreDimensionsByLocalname)
 from .XbrlDimension import XbrlDimension, XbrlDomainNetwork
@@ -1172,6 +1172,15 @@ def loadXbrlModule(cntlr, error, warning, modelXbrl, moduleFile, mappedUri, **kw
                         impTxModuleObj = None
                         # is it built in?
                         if impModuleName in builtInModuleFiles:
+                            # tavi-01: the XML Schema built-in datatypes are available in every resolved
+                            # model without an import. xbrl:base and the registry modules use them but
+                            # do not import xs:XMLSchemaTypes (only xbrlr:dataTypes does), so loading
+                            # xbrl:base loads the module that defines them as well.
+                            if impModuleName == qnBaseModule and qnXsTypesModule not in xbrlCompMdl.xbrlModels \
+                                    and qnXsTypesModule not in xbrlCompMdl._loadingInProgress:
+                                loadXbrlModule(cntlr, error, warning, modelXbrl,
+                                               os.path.join(RESOURCES_DIR, builtInModuleFiles[qnXsTypesModule]),
+                                               "BakedInXbrlSpecObjects", **kwargs)
                             url = os.path.join(RESOURCES_DIR, builtInModuleFiles[impModuleName])
                             impSchemaDoc = loadXbrlModule(cntlr, error, warning, modelXbrl, url, "BakedInXbrlSpecObjects", **kwargs)
                         # an import-mapped registry module this processor bundles
