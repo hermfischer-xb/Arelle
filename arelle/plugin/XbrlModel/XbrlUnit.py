@@ -7,16 +7,37 @@ from typing import Optional
 from arelle.ModelValue import QName, qname
 from arelle.oim.Load import OIMException
 from ordered_set import OrderedSet
-from .XbrlTypes import XbrlModuleAlias, SQNameKeyType, NonemptySet
-from .XbrlObject import XbrlReferencableModelObject
+from .XbrlTypes import XbrlModuleAlias, SQNameKeyType, QNameKeyType, NonemptySet, OptionalList
+from .XbrlObject import XbrlModelObject, XbrlReferencableModelObject
 
 class XbrlUnit(XbrlReferencableModelObject):
     """ Unit Object
-        Reference: oim-taxonomy#unit-object"""
+        Reference: tavi-01#unit-object"""
     module: XbrlModuleAlias
     name: SQNameKeyType # (required) The unitQName that identifies the unit so it can be referenced by other objects.
-    dataType: QName # (required) Indicates the dataType of the unit. These are provided as a QName based on the datatypes specified in the XBRL 2.1 specification and any custom datatype defined in the taxonomy.
-    compositeUnitRepresentation: Optional[NonemptySet[str]] # (optional) A set of unit string representations that are equivalent to the defined unit. Multiple unit string representations can be defined for a defined unit. 
+    quantity: QName # (required) The quantity type object that the unit measures.
+    compositeUnitRepresentation: Optional[NonemptySet[str]] # (required, may be empty) Composite units equivalent to this unit. tavi-01 describes allowed units entries; tavi-schema.json and the utr registry module use unit string representations, which is the form read here.
+
+class XbrlAllowedUnitsEntry(XbrlModelObject):
+    """ Allowed Units Entry
+        A numerator and a denominator multiset of unit components: the expanded name of a unit
+        object, or of a domain network whose domainClass is xbrl:unitDomain (offering each unit
+        that is the target of one of its relationships).
+        Reference: tavi-01#quantity-type-object"""
+    numeratorComponents: OptionalList[QName] # (required, may be empty) components whose units are multiplied together
+    denominatorComponents: OptionalList[QName] # (required, may be empty) components whose units divide them
+
+class XbrlQuantityType(XbrlReferencableModelObject):
+    """ Quantity Type Object
+        A base quantity declares none of base, numeratorQuantities and denominatorQuantities; a
+        composed quantity declares a composition and no base; a restricted quantity declares a base.
+        Reference: tavi-01#quantity-type-object"""
+    module: XbrlModuleAlias
+    name: QNameKeyType # (required) The expanded name that identifies the quantity type.
+    base: Optional[QName] # (optional) The quantity this quantity restricts.
+    numeratorQuantities: OptionalList[QName] # (required, may be empty) multiset of quantities whose units are multiplied together
+    denominatorQuantities: OptionalList[QName] # (required, may be empty) multiset of quantities whose units divide them
+    allowedUnits: OptionalList[XbrlAllowedUnitsEntry] # (required, may be empty) the units that may be reported for this quantity
 
 def parseUnitString(uStr, unitObj, reportObj, txmyMdl):
     _mul, _sep, _div = uStr.partition('/')

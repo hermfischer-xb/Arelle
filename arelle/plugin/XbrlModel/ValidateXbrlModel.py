@@ -40,7 +40,9 @@ from .XbrlProperty import XbrlPropertyType
 from .XbrlReference import XbrlReference, XbrlReferenceType
 from .XbrlFact import XbrlFact, XbrlFootnote, XbrlFactSource, XbrlTableTemplate
 from .XbrlModule import XbrlModule, XbrlModuleType, xbrlObjectTypes, referencableObjectTypes, xbrlObjectQNames
-from .XbrlUnit import XbrlUnit, parseUnitString
+from .XbrlUnit import XbrlUnit, XbrlQuantityType, parseUnitString
+from .UnitSignature import (quantitySignature, compositionSignature, isComposed, quantityCycle,
+                            signaturesEqual, signatureString, entrySignatureMismatch)
 from .XbrlConst import qnXsQName, qnXsDate, qnXsDateTime, qnXsDuration, objectsWithProperties
 from .ValidateConceptObjects import validateConceptFamily
 from .ValidateCubeTypeObjects import validateCubeTypeFamily
@@ -1830,23 +1832,8 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
     for unitObj in module.units or ():
         assertObjectType(compMdl, unitObj, XbrlUnit)
         name = unitObj.name
-        dtQn = getattr(unitObj, "dataType", None)
-        if dtQn:
-            dtObj = validateQNameReference(compMdl, unitObj, "dataType", XbrlDataType,
-                                           msgCode="oimte:invalidUnitDataType", qnRef=dtQn)
-            if dtObj is not None:
-                if dtObj.allowedObjects and qnXbrlUnitObj not in dtObj.allowedObjects:
-                    compMdl.error("oimte:disallowedObjectDataType",
-                                  _("The unit %(name)s is not allowed for dataType %(dataType)s."),
-                              xbrlObject=unitObj, name=unitObj.name, dataType=dtQn)
-                if not dtObj.isNumeric(compMdl):
-                    compMdl.error("oimte:invalidUnitDataType",
-                                  _("The unit %(name)s dataType %(dataType)s MUST be a numeric data type."),
-                                  xbrlObject=unitObj, name=unitObj.name, dataType=dtQn)
-            if dtQn.namespaceURI == "http://www.w3.org/2001/XMLSchema":
-                compMdl.error("oimte:invalidUnitDataType",
-                              _("The unit %(name)s dataType %(dataType)s MUST NOT be defined in the xs schema namespace."),
-                              xbrlObject=unitObj, name=unitObj.name, dataType=dtQn)
+        validateQNameReference(compMdl, unitObj, "quantity", XbrlQuantityType,
+                               invalidTypeMsgCode="oimte:invalidObjectType")
 
         unitObj._unitsMeasures = [parseUnitString(uStr, unitObj, module, compMdl) for uStr in unitObj.compositeUnitRepresentation or ()]
         for uMeas in unitObj._unitsMeasures:
@@ -1862,16 +1849,65 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
                         compMdl.error("oimce:invalidUnitStringRepresentation",
                                   _("The unit %(name)s measure %(measure)s must exist in the taxonomy model."),
                                   xbrlObject=unitObj, name=unitObj.name, measure=m)
-            # canonicalisation of a reported unit value requires the unit object of a composite
-            # representation to be unique (tavi.md "Unit object constraints")
+                    elif not isinstance(compMdl.namedObjects[m], XbrlUnit):
+                        compMdl.error("oimte:invalidObjectType",
+                                  _("The unit %(name)s compositeUnitRepresentation component %(measure)s MUST be a unit object."),
+                                  xbrlObject=unitObj, name=unitObj.name, measure=m)
+            # canonicalisation of a reported unit value requires the unit object of a composite unit
+            # equivalence to be unique; tavi-01 forbids two units in the same namespace declaring the
+            # same one (where the namespaces differ, the first unit declaring it is used)
             if not hasattr(compMdl, "_compositeRepresentationUnit"):
                 compMdl._compositeRepresentationUnit = {}
-            uMeasKey = tuple(tuple(sorted(str(m) for m in md)) for md in uMeas)
+            uMeasKey = (name.namespaceURI,) + tuple(tuple(sorted(str(m) for m in md)) for md in uMeas)
             otherUnitQn = compMdl._compositeRepresentationUnit.setdefault(uMeasKey, name)
             if otherUnitQn != name:
-                compMdl.error("oimte:duplicateUnitStringRepresentation",
-                          _("The unit string representation of unit %(name)s is also a compositeUnitRepresentation of unit %(otherName)s."),
+                compMdl.error("oimte:duplicateUnitDefinition",
+                          _("The unit %(name)s declares a composite unit equivalence also declared by unit %(otherName)s."),
                           xbrlObject=unitObj, name=unitObj.name, otherName=otherUnitQn)
+
+    # Quantity Type Objects (tavi-01 quantity type object constraints)
+    for qtObj in module.quantityTypes or ():
+        assertObjectType(compMdl, qtObj, XbrlQuantityType)
+        if qtObj.base is not None:
+            validateQNameReference(compMdl, qtObj, "base", XbrlQuantityType,
+                                   invalidTypeMsgCode="oimte:invalidObjectType")
+        for propName in ("numeratorQuantities", "denominatorQuantities"):
+            for i, qtQn in enumerate(getattr(qtObj, propName) or ()):
+                validateQNameReference(compMdl, qtObj, f"{propName}[{i+1}]", XbrlQuantityType,
+                                       invalidTypeMsgCode="oimte:invalidObjectType", qnDefault=qtQn)
+        if quantityCycle(qtObj, compMdl):
+            compMdl.error("oimte:circularQuantityDefinition",
+                      _("The quantityType %(name)s names itself, directly or through the quantities it names."),
+                      xbrlObject=qtObj, name=qtObj.name)
+            continue
+        qtSig = quantitySignature(qtObj.name, compMdl)
+        if qtObj.base is not None and isComposed(qtObj) and \
+                not signaturesEqual(compositionSignature(qtObj, compMdl), qtSig):
+            compMdl.error("oimte:invalidQuantityRestriction",
+                      _("The quantityType %(name)s composition has signature %(compSig)s, not that of its base %(base)s, %(baseSig)s."),
+                      xbrlObject=qtObj, name=qtObj.name, base=qtObj.base,
+                      compSig=signatureString(compositionSignature(qtObj, compMdl)), baseSig=signatureString(qtSig))
+        for entry in qtObj.allowedUnits or ():
+            components = tuple(entry.numeratorComponents or ()) + tuple(entry.denominatorComponents or ())
+            if not components:
+                compMdl.error("oimte:invalidQuantityRestriction",
+                          _("The quantityType %(name)s has an allowedUnits entry naming no unit component."),
+                          xbrlObject=qtObj, name=qtObj.name)
+                continue
+            badComponent = False
+            for compQn in components:
+                compObj = compMdl.namedObjects.get(compQn)
+                if not (isinstance(compObj, XbrlUnit) or
+                        (isinstance(compObj, XbrlDomainNetwork) and
+                         (getattr(compObj, "domainClass", None) or getattr(compObj, "root", None)) == unitDomainClass)):
+                    badComponent = True
+                    compMdl.error("oimte:invalidObjectType",
+                              _("The quantityType %(name)s allowedUnits component %(component)s MUST be a unit object or a domain network of xbrl:unitDomain."),
+                              xbrlObject=qtObj, name=qtObj.name, component=compQn)
+            if not badComponent and entrySignatureMismatch(entry, qtSig, compMdl):
+                compMdl.error("oimte:invalidQuantityRestriction",
+                          _("The quantityType %(name)s has an allowedUnits entry offering units whose signature is not %(signature)s."),
+                          xbrlObject=qtObj, name=qtObj.name, signature=signatureString(qtSig))
 
     # ModuleType Objects
     for modTpObj in module.moduleTypes or ():

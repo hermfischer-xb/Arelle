@@ -26,7 +26,7 @@ from typing import Optional
 
 from arelle.ModelValue import QName
 
-from .XbrlConst import xbrl as xbrlNs, xbrla as xbrlaNs, xbrlr as xbrlrNs
+from .XbrlConst import xbrl as xbrlNs, xbrla as xbrlaNs
 
 # XBRL 2.1 namespaces (fixed by the XBRL 2.1 / dimensions specifications).
 XBRLI = "http://www.xbrl.org/2003/instance"
@@ -40,18 +40,18 @@ XMLNS = "http://www.w3.org/XML/1998/namespace"
 qnNil = QName("xbrl", xbrlNs, "nil")
 qnUnknownNilReason = QName("xbrl", xbrlNs, "unknownNilReason")
 
-# xbrli:pure. A unit of pure (the domain value of xbrl:unit) is equivalent to no
-# unit, so a lone pure numerator is dropped when building the OIM unit string.
+# xbrli:pure. Tavi has no pure unit: a numeric concept without a quantityType is
+# dimensionless and its facts have no unit (tavi-01 concept quantityType), so a pure measure
+# contributes nothing to the OIM unit string and is dropped wherever it appears.
 qnPure = QName("xbrli", XBRLI, "pure")
 
 # The two measures XBRL 2.1 defines in its own namespace have built-in unit objects in
 # the model under other names, so a legacy measure is folded onto the built-in unit, as
 # the legacy taxonomy loader folds xbrli:sharesItemType onto xbrla:sharesType.  Left
 # unfolded, xbrli:shares resolves to no unit object, so its unit signature is empty and
-# every shares and per-share fact fails oimte:factUnitDatatypeMismatch.
+# every shares and per-share fact fails oimte:factUnitQuantityMismatch.
 LEGACY_MEASURES = {
     QName("xbrli", XBRLI, "shares"): QName("xbrla", xbrlaNs, "shares"),
-    qnPure: QName("xbrlr", xbrlrNs, "pure"),
 }
 
 
@@ -174,14 +174,14 @@ def modulePrefixedName(module, qn) -> str:
 def oimUnit(unitElt, module) -> Optional[str]:
     """Map an ``xbrli:unit`` element to an OIM unit string representation.
 
-    A single ``xbrli:pure`` numerator with no denominator is dropped (returns
-    None): a unit of pure is equivalent to no unit, so such facts are unit-less.
+    ``xbrli:pure`` measures are dropped: Tavi has no pure unit, so a unit of pure
+    alone maps to no unit (returns None).
     """
     def measureQNames(parent) -> list:
         qns = []
         for m in parent.findall(clark(XBRLI, "measure")):
             qn = resolvePrefixedName((m.text or "").strip(), m.nsmap)
-            if qn is not None:
+            if qn is not None and qn != qnPure:
                 qns.append(LEGACY_MEASURES.get(qn, qn))
         return qns
 
@@ -197,14 +197,14 @@ def oimUnit(unitElt, module) -> Optional[str]:
         den = divide.find(clark(XBRLI, "unitDenominator"))
         nums = measureQNames(num) if num is not None else []
         dens = measureQNames(den) if den is not None else []
+        if not nums and not dens:
+            return None
         numStr = emit(nums)
         denStr = emit(dens)
         return f"{numStr}/{denStr}" if denStr else numStr
     nums = measureQNames(unitElt)
     if not nums:
         return None
-    if len(nums) == 1 and nums[0] == LEGACY_MEASURES[qnPure]:
-        return None  # a lone xbrli:pure numerator is equivalent to no unit
     return emit(nums)
 
 

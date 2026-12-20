@@ -169,7 +169,8 @@ RESOURCES_DIR = os.path.join(os.path.dirname(__file__), "resources")
 OIMT_SCHEMA = os.path.join(RESOURCES_DIR, "tavi-schema.json") # unmodified specification copy
 
 def _processorSchemaOverlay(schema):
-    """Admit this processor's own document type in the specification's JSON schema.
+    """Admit this processor's own document type in the specification's JSON schema, and correct a
+    stale requirement in it.
 
     The compiled document type is not a specification document type (tavi-01 removed the compiled
     module); this processor writes and reads it as its serialisation of a resolved model (SaveModel,
@@ -178,6 +179,12 @@ def _processorSchemaOverlay(schema):
     docTypeEnum = schema["properties"]["documentInfo"]["properties"]["documentType"]["enum"]
     if oimCompiledDocType not in docTypeEnum:
         docTypeEnum.append(oimCompiledDocType)
+    # At the tavi-spec pin the fact item lists the property `dimensions` (tavi-03, after the fact value
+    # collapse) but its oneOf/not still require `factDimensions`, so no fact validates. Require the
+    # listed property name until the schema is corrected.
+    factItem = schema["properties"]["xbrlModel"]["properties"]["facts"]["items"]
+    for required in [factItem["oneOf"][0]["required"], factItem["not"]["anyOf"][0]["required"]]:
+        required[:] = ["dimensions" if r == "factDimensions" else r for r in required]
     return schema
 
 PROFILE_MIN_TIME = 0.1

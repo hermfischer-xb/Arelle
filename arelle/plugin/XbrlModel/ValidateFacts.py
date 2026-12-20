@@ -15,11 +15,6 @@ from .XbrlConst import unsupportedTypedDimensionDataTypes, qnXbrlMemberObj, xbrl
 # xBRL-XML xsi:nil="true" fact). Such facts carry no value to type-validate.
 from .XbrlFact import qnFactNilProperty
 
-# xbrlr:pure is the domain value of the xbrl:unit dimension: oim-taxonomy "Unit dimension"
-# states that a unit of xbrlr:pure is equivalent to no unit, and that a numeric fact with no
-# xbrl:unit dimension is treated as having a unit of xbrlr:pure. A fact whose dataType is
-# derived from the pure unit's dataType therefore never *requires* an explicit unit.
-qnPureUnit = QName("xbrlr", xbrlrNs, "pure")
 from .XbrlConcept import XbrlConcept, XbrlDataType
 from .XbrlCube import (XbrlCube, conceptCoreDim, entityCoreDim, languageCoreDim, periodCoreDim,
                        unitCoreDim, coreDimensions, isUnusableMember)
@@ -27,8 +22,8 @@ from .XbrlDimension import XbrlDimension, XbrlDomainClass, XbrlMember
 from .XbrlEntity import XbrlEntity
 from .XbrlFact import XbrlFact, XbrlTableTemplate
 from .XbrlUnit import parseUnitString, XbrlUnit
-from .UnitSignature import (dataTypeSignature, isEmptySignature, signaturesEqual,
-                            signatureString, unitDimensionSignature, unitNamespacesFor)
+from .UnitSignature import (factQuantitySignature, isEmptySignature, signaturesEqual, signatureString,
+                            unitDimensionSignature, unitRestrictions, permittedByRestriction)
 from .ValidateXbrlModel import validateValue
 from .ValidateCubes import validateCubes, isNegativeCube, factMatchesPeriodConstraints, factExcludedFromCube
 from .ErrorCatalog import emit_error
@@ -161,60 +156,46 @@ def resolveFact(txmyMdl, txmyObj, fact):
             else:
                 unitQnTuple = parseUnitString(uStr, fact, txmyObj, txmyMdl)
                 fact.dimensions[unitCoreDim] = unitQnTuple
-                if unitQnTuple[0] == (qnPureUnit,) and not unitQnTuple[1]:
-                    # the pure unit is the value of an absent unit dimension; reporting it is an error
-                    txmyMdl.error("oime:illegalPureUnit",
-                                  _("Unit MUST NOT have single numerator measure %(unit)s with no denominators, the unit dimension is omitted instead."),
-                                  xbrlObject=fact, unit=uStr)
+                # tavi-03 "Unit validity": the signature of the unit dimension value -- the quantities
+                # its measures measure, expanded to base quantities -- must equal the signature of
+                # the fact's quantity (empty where the concept declares no quantityType); then the
+                # value must be permitted by every unit restriction that applies under that quantity.
+                unitSig = unitDimensionSignature(unitQnTuple, txmyMdl)
+                qtSig = factQuantitySignature(cObj, txmyMdl)
+                if not signaturesEqual(unitSig, qtSig):
+                    txmyMdl.error("oimte:factUnitQuantityMismatch",
+                                  _("Unit %(unit)s of signature %(unitSignature)s is not valid for concept %(concept)s "
+                                    "with quantityType %(quantityType)s of signature %(quantitySignature)s."),
+                                  xbrlObject=fact, name=fact.name,
+                                  unit=uStr, concept=cQn, quantityType=cObj.quantityType or "(none)",
+                                  unitSignature=signatureString(unitSig),
+                                  quantitySignature=signatureString(qtSig))
                     fact._xValid = INVALID
-                else:
-                    # The unit is valid where its signature -- the datatypes it measures, expanded
-                    # to base datatypes -- equals the signature of the fact's datatype.
-                    # Each measure must also be defined in a namespace its datatype authorises.
-                    # The two checks are independent and a unit dimension value must satisfy both,
-                    # so this runs whatever the signature comparison finds (tavi.md "Unit validity").
-                    for measures in unitQnTuple[:2]:
-                        for measureQn in measures:
-                            if measureQn == qnPureUnit:
-                                continue # the pure unit belongs to no namespace authority
-                            measureUnitObj = txmyMdl.namedObjects.get(measureQn)
-                            if not isinstance(measureUnitObj, XbrlUnit):
-                                continue # unresolved measure, reported as an invalid unit string
-                            allowedNamespaces = unitNamespacesFor(measureUnitObj.dataType, txmyMdl)
-                            if allowedNamespaces is not None and measureQn.namespaceURI not in allowedNamespaces:
-                                txmyMdl.error("oimte:factUnitNamespaceNotAllowed",
-                                              _("Unit %(unit)s is not defined in a namespace allowed for dataType %(unitDataType)s: %(allowedNamespaces)s."),
-                                              xbrlObject=fact, name=fact.name, unit=measureQn,
-                                              unitDataType=measureUnitObj.dataType,
-                                              allowedNamespaces=", ".join(sorted(allowedNamespaces)))
-                                fact._xValid = INVALID
-                    unitSignature = unitDimensionSignature(unitQnTuple, txmyMdl)
-                    dtSignature = dataTypeSignature(cObj.dataType, txmyMdl)
-                    if not signaturesEqual(unitSignature, dtSignature):
-                        txmyMdl.error("oimte:factUnitDatatypeMismatch",
-                                      _("Unit %(unit)s of signature %(unitSignature)s is not valid for concept %(concept)s "
-                                        "with dataType %(dataType)s of signature %(dataTypeSignature)s."),
-                                      xbrlObject=fact, name=fact.name,
-                                      unit=uStr, concept=cQn, dataType=cObj.dataType,
-                                      unitSignature=signatureString(unitSignature),
-                                      dataTypeSignature=signatureString(dtSignature))
-                        fact._xValid = INVALID
+                elif cObj.quantityType is not None:
+                    for qtObj in unitRestrictions(cObj.quantityType, txmyMdl):
+                        if not permittedByRestriction(unitQnTuple, qtObj, txmyMdl):
+                            txmyMdl.error("oimte:factUnitNotAllowed",
+                                          _("Unit %(unit)s of fact %(name)s is not among the allowedUnits of quantityType %(quantityType)s "
+                                            "that apply to concept %(concept)s."),
+                                          xbrlObject=fact, name=fact.name, unit=uStr, concept=cQn,
+                                          quantityType=qtObj.name)
+                            fact._xValid = INVALID
+                            break
         else:
             txmyMdl.error("oime:misplacedUnitDimension",
                           _("The unit core dimension MUST NOT be present on non-numeric facts: %(concept)s, unit %(unit)s."),
                           xbrlObject=fact, concept=cQn, unit=uStr)
             fact._xValid = INVALID
     elif uStr is None and cDataType.isNumeric(txmyMdl):
-        # No unit dimension: its value is the pure unit, whose signature is empty.  Where the
-        # signature of the fact's datatype is not empty, a unit is required -- there is no
-        # separate test of whether the datatype "has a defined unit".
-        dtSignature = dataTypeSignature(cObj.dataType, txmyMdl)
-        if not isEmptySignature(dtSignature):
+        # No unit dimension: its signature is empty, so a unit is required wherever the signature
+        # of the fact's quantity is not (tavi-03 fact unit dimension).
+        qtSig = factQuantitySignature(cObj, txmyMdl)
+        if not isEmptySignature(qtSig):
             txmyMdl.error("oimte:factMissingUnitDimension",
-                          _("Fact %(name)s requires a unit dimension of signature %(dataTypeSignature)s for concept "
-                            "%(concept)s with dataType %(dataType)s."),
-                          xbrlObject=fact, name=fact.name, concept=cQn, dataType=cObj.dataType,
-                          dataTypeSignature=signatureString(dtSignature))
+                          _("Fact %(name)s requires a unit dimension of signature %(quantitySignature)s for concept "
+                            "%(concept)s with quantityType %(quantityType)s."),
+                          xbrlObject=fact, name=fact.name, concept=cQn, quantityType=cObj.quantityType,
+                          quantitySignature=signatureString(qtSig))
             fact._xValid = INVALID
     updateDimVals = {} # compiled values
     for dimName, dimVal in fact.dimensions.items():

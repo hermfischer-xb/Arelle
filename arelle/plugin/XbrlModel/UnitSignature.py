@@ -1,33 +1,29 @@
 """
 See COPYRIGHT.md for copyright information.
 
-Unit signatures.
+Unit signatures, unit restrictions and unit equivalence.
 
-A datatype's `unitComposition` is an object of two multisets of datatype QNames: a
-numerator naming the datatypes whose units are multiplied together to form the units of
-that datatype, and a denominator naming the datatypes whose units divide them.  Expanding a composition recursively gives the
-datatype's unit signature, a pair of multisets of base datatypes.
+A quantity type object's quantity composition is its numeratorQuantities and
+denominatorQuantities, two multisets of quantity QNames.  Expanding a composition
+recursively gives the quantity's unit signature, a pair of multisets of base quantities.
+A unit's signature is the signature of its quantity.
 
 A fact's unit dimension is valid where the signature of its unit dimension value equals
-the signature of the fact's datatype, an absent unit dimension being the pure unit, whose
-signature is empty.  This replaces the earlier rule, which compared the concept's
-datatype with the datatype of each measure and could not accept, say, three feet measures
-for a volume.
+the signature of the fact's quantity (the concept's quantityType; a numeric fact whose
+concept declares none has the empty signature and no unit), and the unit dimension value
+is permitted by every unit restriction (allowedUnits) that applies under that quantity.
 
-Reference: tavi.md#sec-fact-unit-validation
+Reference: tavi-03 "Fact unit validation"; tavi-01 "Quantity type object".
 """
 from collections import Counter
+from itertools import product
 
-from arelle.ModelValue import QName, qname
-
-from .XbrlConst import reservedPrefixNamespaces
-from .XbrlConcept import XbrlDataType
-from .XbrlUnit import XbrlUnit
+from .XbrlUnit import XbrlUnit, XbrlQuantityType
 
 XSD_NAMESPACE = "http://www.w3.org/2001/XMLSchema"
 
 def emptySignature():
-    """((Counter, Counter)) -- the signature of a dimensionless datatype."""
+    """((Counter, Counter)) -- the signature of a dimensionless fact."""
     return (Counter(), Counter())
 
 def isEmptySignature(signature):
@@ -44,159 +40,111 @@ def signatureString(signature):
         return ", ".join(str(qn) for qn in sorted(counter.elements(), key=str))
     return f"( {side(signature[0])} ; {side(signature[1])} )"
 
-def unitCompositionQNames(dtObj, compMdl):
-    """((QName,...), (QName,...)) -- the numerator and denominator of a datatype's unitComposition, or None where it declares none.
+def isComposed(qtObj):
+    return bool(qtObj.numeratorQuantities or qtObj.denominatorQuantities)
 
-    A QName that did not resolve is dropped here, having been reported by the loader as
-    oimce:unboundPrefix.
+def compositionSignature(qtObj, compMdl, visiting=None):
+    """((Counter, Counter)) -- the signature of a quantity's composition: the union of the signatures
+    of its numeratorQuantities and of the inverses of those of its denominatorQuantities.  A base
+    quantity appearing in both multisets is not cancelled."""
+    numerators = Counter()
+    denominators = Counter()
+    for qtQn in qtObj.numeratorQuantities or ():
+        num, den = quantitySignature(qtQn, compMdl, visiting)
+        numerators += num
+        denominators += den
+    for qtQn in qtObj.denominatorQuantities or (): # inverted
+        num, den = quantitySignature(qtQn, compMdl, visiting)
+        numerators += den
+        denominators += num
+    return (numerators, denominators)
+
+def quantitySignature(qtQn, compMdl, visiting=None):
+    """((Counter, Counter)) -- the unit signature of a quantity, by the first rule that applies.
+
+    1. a restricted quantity (declares base): the signature of its base;
+    2. a composed quantity: the signature of its composition;
+    3. a base quantity: that quantity alone in the numerator multiset.
+
+    A QName that is not a quantity type object has the empty signature; it is reported where
+    it is referenced.  A cycle (oimte:circularQuantityDefinition) also yields the empty signature.
     """
-    try:
-        return dtObj._unitCompositionQNames
-    except AttributeError:
-        pass
-    result = None
-    composition = getattr(dtObj, "unitComposition", None)
-    if composition is not None:
-        result = (tuple(qn for qn in (getattr(composition, "numerator", None) or ()) if qn is not None),
-                  tuple(qn for qn in (getattr(composition, "denominator", None) or ()) if qn is not None))
-    dtObj._unitCompositionQNames = result
-    return result
-
-def unitDeclaredDataTypes(compMdl):
-    """(frozenset) -- the dataTypes that a unit object declares, other than the pure unit's.
-
-    A datatype in this set, declaring no composition, is a base datatype: units exist for
-    it and it is not composed of anything else.  The pure unit is excluded so that the
-    pure datatype is dimensionless, which is what makes an absent unit dimension valid
-    for a dimensionless fact.
-    """
-    try:
-        return compMdl._unitDeclaredDataTypes
-    except AttributeError:
-        from .ValidateFacts import qnPureUnit
-        pureUnitObj = compMdl.namedObjects.get(qnPureUnit)
-        pureDataType = getattr(pureUnitObj, "dataType", None)
-        compMdl._unitDeclaredDataTypes = frozenset(
-            obj.dataType for obj in compMdl.namedObjects.values()
-            if isinstance(obj, XbrlUnit) and obj.dataType is not None and obj.dataType != pureDataType)
-        return compMdl._unitDeclaredDataTypes
-
-def dataTypeSignature(dtQn, compMdl, visiting=None):
-    """((Counter, Counter)) -- the unit signature of a datatype, by the first rule that applies.
-
-    1. a dimensionless datatype: both multisets are empty;
-    2. a datatype declaring a unitComposition: the union of the signatures of its
-       numerator datatypes and of the inverses of the signatures of its denominators;
-    3. a base datatype: that datatype alone in the numerator multiset;
-    4. otherwise the signature of the datatype it derives from.
-
-    Rule 3 preceding rule 4 is what makes a datatype's own units take precedence over
-    those of the datatype it derives from.
-    """
-    if not hasattr(compMdl, "_unitSignatures"):
-        compMdl._unitSignatures = {}
-    signature = compMdl._unitSignatures.get(dtQn)
+    cache = getattr(compMdl, "_quantitySignatures", None)
+    if cache is None:
+        cache = compMdl._quantitySignatures = {}
+    signature = cache.get(qtQn)
     if signature is not None:
         return signature
     if visiting is None:
         visiting = set()
-    if dtQn in visiting: # cyclic composition, reported as oimte:circularUnitComposition
+    if qtQn in visiting:
         return emptySignature()
-    visiting.add(dtQn)
+    visiting.add(qtQn)
+    qtObj = compMdl.namedObjects.get(qtQn)
     numerators = Counter()
     denominators = Counter()
-    dtObj = compMdl.namedObjects.get(dtQn)
-    if isinstance(dtObj, XbrlDataType):
-        composition = unitCompositionQNames(dtObj, compMdl)
-        if composition is not None: # rule 2
-            for compQn in composition[0]:
-                num, den = dataTypeSignature(compQn, compMdl, visiting)
-                numerators += num
-                denominators += den
-            for compQn in composition[1]: # inverted: numerators of a denominator divide
-                num, den = dataTypeSignature(compQn, compMdl, visiting)
-                numerators += den
-                denominators += num
-        elif dtQn in unitDeclaredDataTypes(compMdl): # rule 3
-            numerators[dtQn] += 1
-        elif isinstance(compMdl.namedObjects.get(dtObj.baseType), XbrlDataType): # rule 4
-            numerators, denominators = dataTypeSignature(dtObj.baseType, compMdl, visiting)
-        # rule 1 otherwise: dimensionless, both multisets empty
-    visiting.discard(dtQn)
+    if isinstance(qtObj, XbrlQuantityType):
+        if qtObj.base is not None: # rule 1
+            numerators, denominators = quantitySignature(qtObj.base, compMdl, visiting)
+        elif isComposed(qtObj): # rule 2
+            numerators, denominators = compositionSignature(qtObj, compMdl, visiting)
+        else: # rule 3
+            numerators[qtQn] += 1
+    visiting.discard(qtQn)
     signature = (+Counter(numerators), +Counter(denominators)) # unary plus drops any zero counts
-    compMdl._unitSignatures[dtQn] = signature
+    cache[qtQn] = signature
     return signature
+
+def quantityCycle(qtObj, compMdl, visiting=None):
+    """(bool) -- True where a quantity names itself, directly or through the base, numeratorQuantities
+    or denominatorQuantities of the quantities it names."""
+    if visiting is None:
+        visiting = []
+    if qtObj.name in visiting:
+        return True
+    visiting.append(qtObj.name)
+    for qtQn in ((qtObj.base,) if qtObj.base is not None else ()) + tuple(qtObj.numeratorQuantities or ()) + tuple(qtObj.denominatorQuantities or ()):
+        refObj = compMdl.namedObjects.get(qtQn)
+        if isinstance(refObj, XbrlQuantityType) and quantityCycle(refObj, compMdl, visiting):
+            return True
+    visiting.pop()
+    return False
+
+def unitSignature(unitQn, compMdl):
+    """((Counter, Counter)) -- the signature of a unit object: that of its quantity."""
+    unitObj = compMdl.namedObjects.get(unitQn)
+    if not isinstance(unitObj, XbrlUnit) or unitObj.quantity is None:
+        return emptySignature()
+    return quantitySignature(unitObj.quantity, compMdl)
 
 def unitDimensionSignature(unitMeasures, compMdl):
     """((Counter, Counter)) -- the unit signature of a unit dimension value.
 
-    unitMeasures is the (numerators, denominators) tuple of measure QNames that
-    parseUnitString returns.  The pure unit contributes nothing, and the signature of a
-    denominator measure is inverted.  A measure resolving to no unit object is skipped;
-    it is reported as oimce:invalidUnitStringRepresentation where the fact is resolved.
+    unitMeasures is the (numerators, denominators) tuple of measure QNames that parseUnitString
+    returns.  The signature of a denominator measure is inverted.  A measure resolving to no unit
+    object is skipped; it is reported where the fact is resolved.
     """
-    from .ValidateFacts import qnPureUnit
     numerators = Counter()
     denominators = Counter()
     for isDenominator, measures in enumerate(unitMeasures[:2]):
         for measureQn in measures:
-            if measureQn == qnPureUnit:
+            if not isinstance(compMdl.namedObjects.get(measureQn), XbrlUnit):
                 continue
-            unitObj = compMdl.namedObjects.get(measureQn)
-            if not isinstance(unitObj, XbrlUnit):
-                continue
-            num, den = dataTypeSignature(unitObj.dataType, compMdl)
+            num, den = unitSignature(measureQn, compMdl)
             if isDenominator:
                 num, den = den, num
             numerators += num
             denominators += den
     return (+Counter(numerators), +Counter(denominators))
 
-def unitNamespacesFor(dtQn, compMdl, visiting=None):
-    """(frozenset or None) -- the namespace URIs a unit of this datatype may be defined in.
+def factQuantitySignature(conceptObj, compMdl):
+    """((Counter, Counter)) -- the signature of the fact's quantity, empty where the concept declares none."""
+    qtQn = getattr(conceptObj, "quantityType", None)
+    if qtQn is None:
+        return emptySignature()
+    return quantitySignature(qtQn, compMdl)
 
-    The most specific declaration in the datatype's derivation chain governs, matching how
-    unit signatures resolve; None where no datatype in the chain declares unitNamespaces, which
-    places no restriction.  A reserved prefix is resolved through the specification's reserved
-    prefix table and not through the prefixes a module declares.
-    Reference: tavi.md "Unit validity" and the dataType object's unitNamespaces property.
-    """
-    if not hasattr(compMdl, "_unitNamespaces"):
-        compMdl._unitNamespaces = {}
-    if dtQn in compMdl._unitNamespaces:
-        return compMdl._unitNamespaces[dtQn]
-    if visiting is None:
-        visiting = set()
-    result = None
-    if dtQn not in visiting:
-        visiting.add(dtQn)
-        dtObj = compMdl.namedObjects.get(dtQn)
-        if isinstance(dtObj, XbrlDataType):
-            declared = getattr(dtObj, "unitNamespaces", None)
-            if declared:
-                result = frozenset(reservedPrefixNamespaces.get(entry, entry) for entry in declared)
-            elif isinstance(compMdl.namedObjects.get(dtObj.baseType), XbrlDataType):
-                result = unitNamespacesFor(dtObj.baseType, compMdl, visiting)
-        visiting.discard(dtQn)
-    compMdl._unitNamespaces[dtQn] = result
-    return result
-
-def compositionCycle(dtObj, compMdl, visiting=None):
-    """(bool) -- True where a datatype appears in its own unitComposition, directly or transitively."""
-    if visiting is None:
-        visiting = set()
-    if dtObj.name in visiting:
-        return True
-    visiting.add(dtObj.name)
-    composition = unitCompositionQNames(dtObj, compMdl)
-    if composition is not None:
-        for side in composition:
-            for compQn in side:
-                compObj = compMdl.namedObjects.get(compQn)
-                if isinstance(compObj, XbrlDataType) and compositionCycle(compObj, compMdl, visiting):
-                    return True
-    visiting.discard(dtObj.name)
-    return False
+# ---- unit equivalence ----
 
 def _measuresKey(measures):
     """(tuple) -- an order-independent key for a (numerators, denominators) measure tuple."""
@@ -218,14 +166,13 @@ def unitByCompositeRepresentation(compMdl):
 def canonicalUnitValue(unitMeasures, compMdl):
     """((QName,...), (QName,...)) -- the canonical unit dimension value of reported measures.
 
-    Pure unit measures are removed, measures that are together the compositeUnitRepresentation
-    of a unit object are replaced by that unit's QName, and the measures that remain are ordered.
-    A fact reporting utr:ft*utr:sqft therefore reports the unit utr:ft3, and matches a cube whose
-    unit dimension is a domain containing utr:ft3.  Reference: tavi.md "Unit equivalence".
+    Measures that are together the compositeUnitRepresentation of a unit object are replaced by
+    that unit's QName, and the measures that remain are ordered.  A fact reporting
+    utr:ft*utr:sqft therefore reports the unit utr:ft3, and matches a cube whose unit dimension
+    is a domain containing utr:ft3.  Reference: tavi-03 "Unit equivalence".
     """
-    from .ValidateFacts import qnPureUnit
-    numerators = [m for m in unitMeasures[0] if m != qnPureUnit]
-    denominators = [m for m in unitMeasures[1] if m != qnPureUnit]
+    numerators = list(unitMeasures[0])
+    denominators = list(unitMeasures[1])
     index = unitByCompositeRepresentation(compMdl)
     seen = set()
     while True:
@@ -236,3 +183,118 @@ def canonicalUnitValue(unitMeasures, compMdl):
         seen.add(key)
         numerators, denominators = [unitQn], []
     return (tuple(sorted(numerators, key=str)), tuple(sorted(denominators, key=str)))
+
+# ---- unit restrictions ----
+
+def componentUnits(componentQn, compMdl):
+    """(frozenset) -- the unit objects a unit component offers: the unit itself, or every unit object
+    that is the target of a relationship of a domain network (whose domainClass is xbrl:unitDomain)."""
+    cache = getattr(compMdl, "_componentUnits", None)
+    if cache is None:
+        cache = compMdl._componentUnits = {}
+    units = cache.get(componentQn)
+    if units is None:
+        obj = compMdl.namedObjects.get(componentQn)
+        if isinstance(obj, XbrlUnit):
+            units = frozenset((componentQn,))
+        else:
+            units = frozenset(rel.target for rel in (getattr(obj, "relationships", None) or ())
+                              if isinstance(compMdl.namedObjects.get(rel.target), XbrlUnit))
+        cache[componentQn] = units
+    return units
+
+def unitRestrictions(qtQn, compMdl):
+    """([XbrlQuantityType]) -- the quantities whose allowedUnits apply under a quantity: the quantity
+    itself if it declares allowedUnits, and those that apply under its base.  A quantity's
+    composition contributes none."""
+    result = []
+    seen = set()
+    while qtQn is not None and qtQn not in seen:
+        seen.add(qtQn)
+        qtObj = compMdl.namedObjects.get(qtQn)
+        if not isinstance(qtObj, XbrlQuantityType):
+            break
+        if qtObj.allowedUnits:
+            result.append(qtObj)
+        qtQn = qtObj.base
+    return result
+
+def _matches(measures, components, compMdl):
+    """(bool) -- True where each measure can be paired with a distinct component offering it."""
+    if len(measures) != len(components):
+        return False
+    offered = [componentUnits(c, compMdl) for c in components]
+    used = [False] * len(offered)
+    def assign(i):
+        if i == len(measures):
+            return True
+        for j, units in enumerate(offered):
+            if not used[j] and measures[i] in units:
+                used[j] = True
+                if assign(i + 1):
+                    return True
+                used[j] = False
+        return False
+    return assign(0)
+
+def _equivalentForms(unitMeasures, compMdl):
+    """([(tuple, tuple)]) -- the measure tuples with the same canonical unit dimension value as
+    unitMeasures: the canonical value itself and every composite representation that canonicalises
+    to it.  Comparing allowed units against each of these is the same as comparing canonical
+    values, without enumerating the Cartesian product of a domain of units."""
+    canonical = canonicalUnitValue(unitMeasures, compMdl)
+    forms = [canonical, (tuple(unitMeasures[0]), tuple(unitMeasures[1]))]
+    pending = [canonical]
+    while pending:
+        nums, dens = pending.pop()
+        if len(nums) == 1 and not dens:
+            unitObj = compMdl.namedObjects.get(nums[0])
+            for measures in getattr(unitObj, "_unitsMeasures", None) or ():
+                form = (tuple(measures[0]), tuple(measures[1]))
+                if form not in forms:
+                    forms.append(form)
+                    if len(form[0]) == 1 and not form[1]: # a unit declared equal to another unit
+                        pending.append(form)
+    return forms
+
+def permittedByRestriction(unitMeasures, qtObj, compMdl):
+    """(bool) -- True where the unit dimension value equals, as canonical values, one of the allowed
+    units of one of the entries of the quantity's allowedUnits."""
+    for form in _equivalentForms(unitMeasures, compMdl):
+        for entry in qtObj.allowedUnits:
+            if (_matches(form[0], tuple(entry.numeratorComponents or ()), compMdl) and
+                    _matches(form[1], tuple(entry.denominatorComponents or ()), compMdl)):
+                return True
+            # an allowed unit may itself canonicalise (si:m*si:m*si:m -> si:cubic_m), so compare the
+            # canonical value of each choice where the entry is small enough to enumerate
+            nums = [componentUnits(c, compMdl) for c in entry.numeratorComponents or ()]
+            dens = [componentUnits(c, compMdl) for c in entry.denominatorComponents or ()]
+            size = 1
+            for units in nums + dens:
+                size *= max(len(units), 1)
+            if size <= 4096:
+                target = canonicalUnitValue(unitMeasures, compMdl)
+                for choice in product(*(nums + dens)):
+                    if canonicalUnitValue((choice[:len(nums)], choice[len(nums):]), compMdl) == target:
+                        return True
+    return False
+
+def entrySignatureMismatch(entry, qtSignature, compMdl):
+    """(bool) -- True where some allowed unit of the entry has a signature other than qtSignature."""
+    numerators = Counter()
+    denominators = Counter()
+    for isDenominator, components in enumerate((entry.numeratorComponents or (), entry.denominatorComponents or ())):
+        for componentQn in components:
+            signatures = {(_frozen(unitSignature(u, compMdl))) for u in componentUnits(componentQn, compMdl)}
+            if len(signatures) != 1:
+                return len(signatures) > 1 # units of different quantities; none at all is reported elsewhere
+            num, den = next(iter(signatures))
+            num, den = Counter(dict(num)), Counter(dict(den))
+            if isDenominator:
+                num, den = den, num
+            numerators += num
+            denominators += den
+    return not signaturesEqual((+numerators, +denominators), qtSignature)
+
+def _frozen(signature):
+    return (frozenset(signature[0].items()), frozenset(signature[1].items()))

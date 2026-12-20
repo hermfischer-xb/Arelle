@@ -3,20 +3,18 @@ See COPYRIGHT.md for copyright information.
 '''
 
 from arelle.ModelValue import qname
-from arelle.XbrlConst import isNumericXsdType
 from .ErrorCatalog import emit_error
 from .XbrlHeading import XbrlHeading
 from .XbrlConcept import XbrlCollectionType, XbrlConcept, XbrlDataType
-from .UnitSignature import XSD_NAMESPACE, compositionCycle, unitCompositionQNames
-from .XbrlConst import reservedPrefixNamespaces
-from arelle import UrlUtil
+from .XbrlUnit import XbrlQuantityType
 from .XbrlConst import qnXbrlConceptObj, xbrl
 from .XbrlDimension import XbrlDomainNetwork
 
 # Object types that may carry a dataType property (oim-taxonomy §dataType object allowedObjects).
 _DATATYPE_ALLOWED_OBJECT_TYPES = frozenset(qname(xbrl, "xbrl:" + ln) for ln in (
-    "conceptObject", "domainClassObject", "cubeDimension", "unitObject", "transformObject",
-    "collectionTypeObject", "propertyTypeObject", "dimensionConstraintObject", "cubeNetworkConstraintObject"))
+    "conceptObject", "domainClassObject", "cubeDimension", "transformObject", "collectionTypeObject",
+    "scalarTypeObject", "propertyTypeObject", "dimensionConstraintObject", "impliedObjectObject",
+    "cubeNetworkConstraintObject"))
 
 
 def validateConceptFamily(compMdl, module, oimFile, *, assertObjectType, validateQNameReference, validateProperties):
@@ -42,6 +40,15 @@ def validateConceptFamily(compMdl, module, oimFile, *, assertObjectType, validat
             emit_error(compMdl, "oimte:disallowedObjectDataType",
                        _("Concept %(name)s is not allowed for dataType %(dataType)s"),
                        xbrlObject=cncpt, name=cncpt.name, dataType=dtObj.name)
+        # quantityType: a quantity type object, and only on a concept with a numeric dataType
+        # (tavi-01 concept object; a numeric concept without one is dimensionless)
+        if cncpt.quantityType is not None:
+            validateQNameReference(compMdl, cncpt, "quantityType", XbrlQuantityType,
+                                   invalidTypeMsgCode="oimte:invalidObjectType")
+            if isinstance(dtObj, XbrlDataType) and not dtObj.isNumeric(compMdl):
+                emit_error(compMdl, "oimte:invalidConceptQuantity",
+                           _("Concept %(name)s declares quantityType %(quantityType)s but its dataType %(dataType)s is not numeric."),
+                           xbrlObject=cncpt, name=cncpt.name, quantityType=cncpt.quantityType, dataType=dtObj.name)
         if getattr(cncpt, "enumerationDomain", None):
             validateQNameReference(compMdl, cncpt, "enumerationDomain", XbrlDomainNetwork)
         validateProperties(compMdl, oimFile, module, cncpt)
@@ -51,46 +58,6 @@ def validateConceptFamily(compMdl, module, oimFile, *, assertObjectType, validat
         btQn = dtObj.baseType
         if btQn and btQn.namespaceURI != "http://www.w3.org/2001/XMLSchema":
             validateQNameReference(compMdl, dtObj, "baseType", XbrlDataType)
-        # unitComposition: two multisets of dataType QNames, each of which must resolve to a
-        # numeric datatype, and which must not name this datatype itself (tavi.md "Unit composition")
-        composition = unitCompositionQNames(dtObj, compMdl)
-        if composition is not None:
-            for side in composition:
-                for compQn in side:
-                    if compQn.namespaceURI == XSD_NAMESPACE:
-                        # a built-in XML Schema datatype needs no datatype object, but must still be numeric
-                        if not isNumericXsdType(compQn.localName):
-                            emit_error(compMdl, "oimte:invalidUnitDataType",
-                                       _("The dataType %(name)s unitComposition references %(dataType)s, which is not a numeric dataType."),
-                                       xbrlObject=dtObj, name=dtObj.name, dataType=compQn)
-                        continue
-                    compDtObj = compMdl.namedObjects.get(compQn)
-                    if not isinstance(compDtObj, XbrlDataType):
-                        emit_error(compMdl, "oimte:invalidQNameReference",
-                                   _("The dataType %(name)s unitComposition references %(dataType)s, which is not a dataType object."),
-                                   xbrlObject=dtObj, name=dtObj.name, dataType=compQn)
-                    elif not compDtObj.isNumeric(compMdl):
-                        emit_error(compMdl, "oimte:invalidUnitDataType",
-                                   _("The dataType %(name)s unitComposition references %(dataType)s, which is not a numeric dataType."),
-                                   xbrlObject=dtObj, name=dtObj.name, dataType=compQn)
-            if compositionCycle(dtObj, compMdl):
-                emit_error(compMdl, "oimte:circularUnitComposition",
-                           _("The dataType %(name)s appears in its own unitComposition, directly or through the unitComposition of a dataType it names."),
-                           xbrlObject=dtObj, name=dtObj.name)
-        # unitNamespaces: each entry is a reserved prefix or an absolute URI, and the property
-        # is meaningless on a datatype that has no units (tavi.md dataType object constraints)
-        unitNamespaces = getattr(dtObj, "unitNamespaces", None)
-        if unitNamespaces:
-            if not dtObj.isNumeric(compMdl):
-                emit_error(compMdl, "oimte:invalidUnitNamespace",
-                           _("The dataType %(name)s is not numeric and MUST NOT declare unitNamespaces."),
-                           xbrlObject=dtObj, name=dtObj.name)
-            for entry in unitNamespaces:
-                if entry not in reservedPrefixNamespaces and not UrlUtil.isAbsolute(entry):
-                    emit_error(compMdl, "oimte:invalidUnitNamespace",
-                               _("The dataType %(name)s unitNamespaces entry %(namespace)s is neither a reserved prefix nor an absolute URI."),
-                               xbrlObject=dtObj, name=dtObj.name, namespace=entry)
-
         # allowedObjects MUST be limited to object types that carry a dataType property
         badAllowed = [ao for ao in (dtObj.allowedObjects or ()) if ao not in _DATATYPE_ALLOWED_OBJECT_TYPES]
         if badAllowed:
@@ -120,7 +87,6 @@ def validateConceptFamily(compMdl, module, oimFile, *, assertObjectType, validat
 
 
 # whitespace restriction order: derived facet MUST NOT be less restrictive than base
-_WHITESPACE_RANK = {"preserve": 0, "replace": 1, "collapse": 2}
 
 
 def _baseDataTypeChain(compMdl, dtObj):
@@ -230,12 +196,3 @@ def _validateFacetRestrictions(compMdl, dtObj):
                            _("Derived dataType %(name)s maxExclusive %(d)s exceeds base dataType %(baseName)s maxExclusive %(b)s."),
                            xbrlObject=dtObj, name=name, baseName=baseName,
                            d=dtObj.maxExclusive, b=baseObj.maxExclusive)
-        # whiteSpace: derived must be >= base in restriction order
-        if dtObj.whiteSpace is not None and baseObj.whiteSpace is not None:
-            dRank = _WHITESPACE_RANK.get(dtObj.whiteSpace)
-            bRank = _WHITESPACE_RANK.get(baseObj.whiteSpace)
-            if dRank is not None and bRank is not None and dRank < bRank:
-                emit_error(compMdl, "oimte:illegalConstraint",
-                           _("Derived dataType %(name)s whiteSpace %(d)s is less restrictive than base dataType %(baseName)s whiteSpace %(b)s."),
-                           xbrlObject=dtObj, name=name, baseName=baseName,
-                           d=dtObj.whiteSpace, b=baseObj.whiteSpace)

@@ -22,6 +22,7 @@ class XbrlConcept(XbrlReferencableModelObject):
     module: XbrlModuleAlias
     name: QNameKeyType # (required) The name is a QName that uniquely identifies the concept object.
     dataType: QName # (required) Indicates the dataType of the concept. These are provided as a QName based on the datatypes specified in the XBRL 2.1 specification and any custom datatype defined in the taxonomy.
+    quantityType: Optional[QName] # (optional) The quantity type object the concept measures, constraining the units of its facts. Only on a concept with a numeric dataType; a numeric concept with no quantityType is dimensionless and its facts have no unit.
     periodType: str # (required) Indicates the period type of the concept. The property values can be either instant or duration. If the concept can be an atemporal value it must be defined as a duration. (i.e. the value does not change with the passage of time)
     enumerationDomain: Optional[QName] # (optional) Used to specify enumerated domain members that are associated with a domain defined in the taxonomy.
     nillable: Optional[bool] # (optional) Used to specify if the concept can have a nill value. The default value is true.
@@ -47,18 +48,6 @@ class XbrlCollectionType(XbrlReferencableModelObject):
     maxItems: Optional[int] # (optional) Defines an int value to indicate the maximum number of items in the collection.
     minItems: Optional[int] # (optional) Defines an int value to indicate the minimum number of items in the collection.
 
-XbrlDataTypeAlias: TypeAlias = "XbrlDataType"
-class XbrlUnitComposition(XbrlModelObject):
-    """ Unit Composition
-        The dataTypes whose units are multiplied together to form the units of the owning
-        dataType, and those whose units divide them.  Each is a multiset: a dataType may be
-        named more than once, and either may be absent, which is the empty multiset.
-        Reference: tavi.md#sec-fact-unit-validation"""
-    dataType: XbrlDataTypeAlias
-    numerator: OptionalList[QName] # (optional) The dataTypes whose units are multiplied together.
-    denominator: OptionalList[QName] # (optional) The dataTypes whose units divide them.
-
-
 class XbrlDataType(XbrlReferencableModelObject):
     """ Data Type Object
         Reference: oim-taxonomy.md#datatype-object
@@ -67,7 +56,6 @@ class XbrlDataType(XbrlReferencableModelObject):
     name: QNameKeyType # (required) The name is a QName that uniquely identifies the datatype object.
     baseType: QName # (required) The base type is a QName that uniquely identifies the base datatype the datatype is based on.
     enumeration: Optional[NonemptySet[Any]] # (optional) Defines an ordered set of enumerated values of the datatype if applicable
-    openEnumeration: Union[bool, DefaultFalse] # (optional) Indicates if the enumeration is open or closed. If true, the enumeration is open and additional values beyond those specified in the enumeration property are allowed. If false, the enumeration is closed and only the values specified in the enumeration property are allowed. Defaults to false if not provided.
     minInclusive: Optional[Decimal] # (optional) Defines a decimal value to indicate a min inclusive cardinal value for a type. Only applies to types based on float, double and decimal.
     maxInclusive: Optional[Decimal] # (optional) Defines a decimal value to indicate a max inclusive cardinal value for a type. Only applies to types based on float, double and decimal.
     minExclusive: Optional[Decimal] # (optional) Defines a decimal value to indicate a min exclusive cardinal value for a type. Only applies to types based on float, double and decimal.
@@ -77,12 +65,8 @@ class XbrlDataType(XbrlReferencableModelObject):
     length: Optional[int] # (optional) Defines an int value used to define the length of a string value.
     minLength: Optional[int] # (optional) Defines an int used to define minimum length of a string value.
     maxLength: Optional[int] # (optional) Defines an int used to define maximum length of a string value.
-    whiteSpace: Optional[str] # (optional) Defines a string one of preserve, replace or collapse.
     patterns: Optional[NonemptySet[str]] # (optional) Defines a string as a single regex expressions. At least one of the regex patterns must match. (Uses XML regex)
-    unitComposition: Optional[XbrlUnitComposition] # (optional) The unit composition of this dataType: the dataTypes whose units are multiplied together to form its units (numerator) and those whose units divide them (denominator). For example xbrlr:flow has a numerator of xbrlr:volume and a denominator of xbrlr:time.
-    unitNamespaces: Optional[NonemptySet[str]] # (optional) The namespaces from which the unit objects used with this dataType may be taken. Each entry is a reserved prefix or an absolute namespace URI. Constrains where a unit is defined, independently of what the unit signature says it measures.
     allowedObjects: Optional[NonemptySet[QName]] # (optional) Set of object type QNames that the data type can be used with. If no value is provided the property can be used with any object. The value provided is a set of model component objects. MUST NOT be empty if provided.
-    checksumAlgorithm: Optional[QName] # (optional) QName of a member object that defines checksum validation semantics for string/QName local-name values.
 
     def xsBaseType(self, compMdl, visitedTypes=None): # find base types thru dataType hierarchy
         """(str) -- returns the base XSD type name if this is an XSD-based type, otherwise None"""
@@ -154,7 +138,7 @@ class XbrlDataType(XbrlReferencableModelObject):
             it is not included in the dict. If a facet is defined for this type but has no value, it is not included in the dict.
         """
         facets = {}
-        for facet in ("enumeration", "minInclusive", "maxInclusive", "minExclusive", "maxExclusive", "totalDigits", "fractionDigits", "length", "minLength", "maxLength", "whiteSpace", "patterns"):
+        for facet in ("enumeration", "minInclusive", "maxInclusive", "minExclusive", "maxExclusive", "totalDigits", "fractionDigits", "length", "minLength", "maxLength", "patterns"):
             value = getattr(self, facet, None)
             if value is not None and not(isinstance(value, (set,list,OrderedSet)) and not value):
                 if facet == "enumeration":

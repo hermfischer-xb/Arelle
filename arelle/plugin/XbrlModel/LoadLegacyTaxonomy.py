@@ -73,19 +73,56 @@ _ITEM_TYPE_MAP = {
     "gYearMonthItemType": "xs:gYearMonth", "hexBinaryItemType": "xs:hexBinary",
     "intItemType": "xs:int", "integerItemType": "xs:integer",
     "languageItemType": "xs:language", "longItemType": "xs:long",
-    "monetaryItemType": "xbrlr:monetary", "NameItemType": "xs:Name",
+    "monetaryItemType": "xs:decimal", "NameItemType": "xs:Name",
     "NCNameItemType": "xs:NCName", "negativeIntegerItemType": "xs:negativeInteger",
     "nonNegativeIntegerItemType": "xs:nonNegativeInteger",
     "nonPositiveIntegerItemType": "xs:nonPositiveInteger",
     "normalizedStringItemType": "xs:normalizedString",
-    "positiveIntegerItemType": "xs:positiveInteger", "pureItemType": "xbrlr:pureType",
-    "QNameItemType": "xs:QName", "sharesItemType": "xbrla:sharesType",
-    "perShareItemType": "xbrla:MonetaryPerShare",
+    "positiveIntegerItemType": "xs:positiveInteger", "pureItemType": "xs:decimal",
+    "QNameItemType": "xs:QName", "sharesItemType": "xs:decimal",
+    "perShareItemType": "xs:decimal",
     "shortItemType": "xs:short", "stringItemType": "xs:string",
     "timeItemType": "xs:time", "tokenItemType": "xs:token",
     "unsignedByteItemType": "xs:unsignedByte", "unsignedIntItemType": "xs:unsignedInt",
     "unsignedLongItemType": "xs:unsignedLong", "unsignedShortItemType": "xs:unsignedShort",
 }
+
+# XBRL 2.1 and Data Type Registry item types -> OIM quantity type (tavi-01 quantity type object).
+# Units are no longer tied to datatypes: a numeric concept's units follow from its quantityType,
+# and a numeric concept with none is dimensionless (pure and percent have no quantity). The DTR
+# item types named after a quantity (volumeItemType, energyItemType, ...) map to the core
+# quantity of the same name, listed from the xbrlq:quantityTypes core module.
+def _loadItemTypeQuantities():
+    import json as _json, os as _os
+    quantities = {"monetaryItemType": "xbrlq:monetary", "sharesItemType": "xbrla:sharesType",
+                  "perShareItemType": "xbrla:MonetaryPerShare"}
+    try:
+        with open(_os.path.join(_os.path.dirname(__file__), "resources", "core-modules", "quantity.json"),
+                  encoding="utf-8") as fh:
+            for qt in _json.load(fh)["xbrlModel"].get("quantityTypes", ()):
+                localName = qt["name"].partition(":")[2]
+                quantities.setdefault(f"{localName}ItemType", qt["name"])
+    except (OSError, ValueError, KeyError):
+        pass
+    return quantities
+_ITEM_TYPE_QUANTITY = _loadItemTypeQuantities()
+
+def _conceptQuantityType(concept):
+    """The quantityType for a legacy concept, from the first item type in its type derivation
+    chain that names a quantity, or None (dimensionless or non-numeric)."""
+    seen = set()
+    modelType = getattr(concept, "type", None)
+    candidates = [getattr(getattr(concept, "typeQname", None), "localName", None),
+                  getattr(concept, "baseXbrliType", None)]
+    while modelType is not None and modelType not in seen:
+        seen.add(modelType)
+        candidates.append(getattr(getattr(modelType, "qname", None), "localName", None))
+        derivedFrom = getattr(modelType, "typeDerivedFrom", None)
+        modelType = derivedFrom if not isinstance(derivedFrom, list) else None
+    for localName in candidates:
+        if localName in _ITEM_TYPE_QUANTITY:
+            return _ITEM_TYPE_QUANTITY[localName]
+    return None
 
 # Namespaces whose types are standard (folded to a base type, never emitted as objects).
 _STD_TYPE_NS = {"http://www.xbrl.org/2003/instance", "http://www.w3.org/2001/XMLSchema"}
@@ -142,11 +179,10 @@ def _conceptDataType(concept, pfx: _NsPrefixer, emit) -> str:
         return "xs:string"
     if tq.namespaceURI in _STD_TYPE_NS or tq.namespaceURI in _OIM_NAMESPACES.values():
         return _baseTypeFor(concept)
-    # Data Type Registry (dtr-types) types whose localName is a canonical XBRL item type
-    # fold to their OIM equivalent (e.g. dtr-types:perShareItemType -> xbrla:MonetaryPerShare),
-    # so the concept carries the proper unitType / ratio semantics instead of being emitted
-    # as an opaque custom type. baseXbrliType is often None for these registry types, so the
-    # fold keys on the type's own localName.
+    # Data Type Registry (dtr-types) types whose localName is a canonical XBRL item type fold
+    # to their OIM datatype (e.g. dtr-types:perShareItemType -> xs:decimal; its quantity,
+    # xbrla:MonetaryPerShare, comes from _conceptQuantityType). baseXbrliType is often None for
+    # these registry types, so the fold keys on the type's own localName.
     if tq.localName in _ITEM_TYPE_MAP:
         return _ITEM_TYPE_MAP[tq.localName]
     modelType = getattr(concept, "type", None)
@@ -579,6 +615,10 @@ def legacyTaxonomyToOimModule(modelXbrl, moduleName: Optional[str] = None,
             concepts[name] = {"name": name,
                               "dataType": _conceptDataType(concept, pfx, emit),
                               "periodType": getattr(concept, "periodType", None) or "duration"}
+            if getattr(concept, "isNumeric", False):
+                quantityType = _conceptQuantityType(concept)
+                if quantityType is not None:
+                    concepts[name]["quantityType"] = quantityType
 
     # A hypercube ([Table]) in a presentation tree is a node of that tree, though not an object
     # otherwise (its link role's cube stands for it). Dropping it from the presentation network cut

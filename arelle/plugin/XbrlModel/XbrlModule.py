@@ -24,7 +24,7 @@ from .XbrlReference import XbrlReference, XbrlReferenceType
 from .XbrlFact import XbrlFact, XbrlFactLocatorType, XbrlValueSource, XbrlSourceLocator, XbrlFootnote, XbrlJSONTemplateMap, XbrlTableTemplate, XbrlFactSource, XbrlFactMap, XbrlXMLTemplateMap
 from .XbrlModel import XbrlCompiledModel
 from .XbrlTransform import XbrlTransform
-from .XbrlUnit import XbrlUnit
+from .XbrlUnit import XbrlUnit, XbrlQuantityType
 from .XbrlTypes import XbrlModuleAlias, QNameKeyType, NonemptySet
 from .XbrlObject import XbrlModelObject, XbrlReferencableModelObject
 from .XbrlLayout import XbrlLayout, XbrlDataTable, XbrlAxis, XbrlAxisHeader
@@ -97,6 +97,7 @@ class XbrlModule(XbrlModelObject):
     moduleTypes: Optional[NonemptySet[XbrlModuleType]] # (optional) ordered set of module type objects.
     networks: Optional[NonemptySet[XbrlNetwork]] # (optional) ordered set of network objects.
     propertyTypes: Optional[NonemptySet[XbrlPropertyType]] # (optional) ordered set of propertyType objects.
+    quantityTypes: Optional[NonemptySet[XbrlQuantityType]] # (optional) ordered set of quantity type objects.
     references: Optional[NonemptySet[XbrlReference]] # (optional) ordered set of reference objects.
     labelTypes: Optional[NonemptySet[XbrlLabelType]] # (optional)  ordered set of labelType objects.
     referenceTypes: Optional[NonemptySet[XbrlReferenceType]] # (optional) ordered set of referenceType objects.
@@ -139,6 +140,7 @@ referencableObjectTypes = {
         qname(xbrl, "xbrl:memberObject"): XbrlMember,
         qname(xbrl, "xbrl:referenceObject"): XbrlReference,
         qname(xbrl, "xbrl:unitObject"): XbrlUnit,
+        qname(xbrl, "xbrl:quantityTypeObject"): XbrlQuantityType,
         qname(xbrl, "xbrl:dataTypeObject"): XbrlDataType,
         qname(xbrl, "xbrl:propertyTypeObject"): XbrlPropertyType,
         qname(xbrl, "xbrl:labelTypeObject"): XbrlLabelType,

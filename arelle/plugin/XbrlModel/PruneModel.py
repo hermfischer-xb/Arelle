@@ -29,7 +29,7 @@ from arelle.ModelValue import qname, QName
 
 # Object classes filtered by fact-reachability closure membership (kept iff name in closure).
 _CLOSURE_CLASSES = frozenset({
-    "XbrlConcept", "XbrlMember", "XbrlDimension", "XbrlUnit",
+    "XbrlConcept", "XbrlMember", "XbrlDimension", "XbrlUnit", "XbrlQuantityType",
     "XbrlDataType", "XbrlTransform", "XbrlDomainClass"})
 
 # Tag objects kept iff their target object (forObject / forObjects) is in the closure.
@@ -104,6 +104,7 @@ def pruneClosure(txmyMdl, includeNetworks=False):
             cls = type(obj).__name__
             if cls == "XbrlConcept":
                 add(obj.dataType)
+                add(getattr(obj, "quantityType", None))
             elif cls == "XbrlDataType":
                 add(getattr(obj, "baseType", None))
             elif cls == "XbrlDimension":
@@ -116,7 +117,14 @@ def pruneClosure(txmyMdl, includeNetworks=False):
             elif cls == "XbrlDomainClass":
                 add(getattr(obj, "allowedDomainItem", None))
             elif cls == "XbrlUnit":
-                add(getattr(obj, "dataType", None))
+                add(getattr(obj, "quantity", None))
+            elif cls == "XbrlQuantityType":
+                add(getattr(obj, "base", None))
+                for qtQn in tuple(obj.numeratorQuantities or ()) + tuple(obj.denominatorQuantities or ()):
+                    add(qtQn)
+                for entry in obj.allowedUnits or ():
+                    for compQn in tuple(entry.numeratorComponents or ()) + tuple(entry.denominatorComponents or ()):
+                        add(compQn)
             # -- type definitions the retained object depends on --------------------------
             # Without these the type-definition collections have to be emitted wholesale.
             # On a large filing that is a rounding error; on a small one it dominates -- a

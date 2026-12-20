@@ -597,12 +597,14 @@ qnXsTypesModule = qname(xsd, "xs:XMLSchemaTypes")
 qnDataTypesModule = qname(xbrlr, "xbrlr:dataTypes")
 qnQuantityTypesModule = qname(xbrlq, "xbrlq:quantityTypes")
 qnAccountingModule = qname(xbrla, "xbrla:accounting")
+qnReferencePropertiesModule = qname(f"https://xbrl.org/{statusDate}/ref", "ref:referenceProperties")
 qnUnitsModule = qname(f"https://xbrl.org/{statusDate}/utr", "utr:units")
 qnCurrencyUnitsModule = qname("http://www.xbrl.org/2003/iso4217", "iso4217:currencyUnits")
 qnTransformsModule = qname(f"https://xbrl.org/{statusDate}/transform-types", "xbrltt:transforms")
 qnFactSourceModule = qname(xbrlfs, "xbrlfs:factSource")
 qnSecTransformsModule = qname("http://www.sec.gov/inlineXBRL/transformation/2015-08-31", "ixt-sec:TransformsTaxonomyModule")
 # What a generated report module imports: the core modules a report's concepts and facts use,
-# and the registry modules for its units, transforms and fact maps.
-reportModuleImports = (qnBaseModule, qnDataTypesModule, qnQuantityTypesModule, qnAccountingModule,
-                       qnUnitsModule, qnCurrencyUnitsModule, qnTransformsModule, qnFactSourceModule)
+# and the registry modules for its units, transforms and fact maps. ref:referenceProperties is
+# listed because xbrla:accounting uses ref:Requirement without importing it.
+reportModuleImports = (qnBaseModule, qnDataTypesModule, qnQuantityTypesModule, qnReferencePropertiesModule,
+                       qnAccountingModule, qnUnitsModule, qnCurrencyUnitsModule, qnTransformsModule, qnFactSourceModule)

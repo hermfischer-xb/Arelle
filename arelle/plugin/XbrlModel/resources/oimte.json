@@ -240,7 +240,7 @@
                     },
                     {
                         "source": "oimte:OIMErrorClassDomain",
-                        "target": "oimte:factUnitDatatypeMismatch",
+                        "target": "oimte:factUnitQuantityMismatch",
                         "order": 28.55
                     },
                     {
@@ -550,20 +550,20 @@
                     },
                     {
                         "source": "oimte:OIMErrorClassDomain",
-                        "target": "oimte:factUnitNamespaceNotAllowed",
+                        "target": "oimte:factUnitNotAllowed",
                         "order": 28.56
                     },
                     {
                         "source": "oimte:OIMErrorClassDomain",
-                        "target": "oimte:circularUnitComposition"
+                        "target": "oimte:circularQuantityDefinition"
                     },
                     {
                         "source": "oimte:OIMErrorClassDomain",
-                        "target": "oimte:invalidUnitNamespace"
+                        "target": "oimte:invalidQuantityRestriction"
                     },
                     {
                         "source": "oimte:OIMErrorClassDomain",
-                        "target": "oimte:duplicateUnitStringRepresentation"
+                        "target": "oimte:duplicateUnitDefinition"
                     }
                 ]
             }
@@ -1174,7 +1174,7 @@
                 ]
             },
             {
-                "name": "oimte:factUnitDatatypeMismatch",
+                "name": "oimte:factUnitQuantityMismatch",
                 "domainClasses": [
                     "oimte:OIMErrorClassDomain"
                 ],
@@ -2146,7 +2146,7 @@
                 ]
             },
             {
-                "name": "oimte:invalidUnitDataType",
+                "name": "oimte:invalidConceptQuantity",
                 "domainClasses": [
                     "oimte:OIMErrorClassDomain"
                 ],
@@ -2506,7 +2506,7 @@
                 ]
             },
             {
-                "name": "oimte:factUnitNamespaceNotAllowed",
+                "name": "oimte:factUnitNotAllowed",
                 "domainClasses": [
                     "oimte:OIMErrorClassDomain"
                 ],
@@ -2518,7 +2518,7 @@
                 ]
             },
             {
-                "name": "oimte:invalidUnitNamespace",
+                "name": "oimte:invalidQuantityRestriction",
                 "domainClasses": [
                     "oimte:OIMErrorClassDomain"
                 ],
@@ -2530,7 +2530,7 @@
                 ]
             },
             {
-                "name": "oimte:circularUnitComposition",
+                "name": "oimte:circularQuantityDefinition",
                 "domainClasses": [
                     "oimte:OIMErrorClassDomain"
                 ],
@@ -2542,7 +2542,7 @@
                 ]
             },
             {
-                "name": "oimte:duplicateUnitStringRepresentation",
+                "name": "oimte:duplicateUnitDefinition",
                 "domainClasses": [
                     "oimte:OIMErrorClassDomain"
                 ],
@@ -3170,11 +3170,11 @@
                     },
                     {
                         "source": "oimte:DataTypeErrors",
-                        "target": "oimte:circularUnitComposition"
+                        "target": "oimte:circularQuantityDefinition"
                     },
                     {
                         "source": "oimte:DataTypeErrors",
-                        "target": "oimte:invalidUnitNamespace"
+                        "target": "oimte:invalidQuantityRestriction"
                     }
                 ]
             },
@@ -3504,7 +3504,7 @@
                     },
                     {
                         "source": "xbrl:factObject",
-                        "target": "oimte:factUnitDatatypeMismatch",
+                        "target": "oimte:factUnitQuantityMismatch",
                         "order": 2.5
                     },
                     {
@@ -3799,7 +3799,7 @@
                     },
                     {
                         "source": "xbrl:unitObject",
-                        "target": "oimte:invalidUnitDataType"
+                        "target": "oimte:invalidConceptQuantity"
                     },
                     {
                         "source": "xbrl:unitObject",
@@ -3879,20 +3879,20 @@
                     },
                     {
                         "source": "xbrl:factObject",
-                        "target": "oimte:factUnitNamespaceNotAllowed",
+                        "target": "oimte:factUnitNotAllowed",
                         "order": 2.6
                     },
                     {
                         "source": "xbrl:dataTypeObject",
-                        "target": "oimte:circularUnitComposition"
+                        "target": "oimte:circularQuantityDefinition"
                     },
                     {
                         "source": "xbrl:dataTypeObject",
-                        "target": "oimte:invalidUnitNamespace"
+                        "target": "oimte:invalidQuantityRestriction"
                     },
                     {
                         "source": "xbrl:unitObject",
-                        "target": "oimte:duplicateUnitStringRepresentation"
+                        "target": "oimte:duplicateUnitDefinition"
                     }
                 ]
             }
@@ -4433,21 +4433,15 @@
                 "labelType": "xbrl:errorMessage"
             },
             {
-                "forObject": "oimte:factUnitDatatypeMismatch",
+                "forObject": "oimte:factUnitQuantityMismatch",
                 "language": "en",
-                "value": "Fact Unit Data Type Mismatch",
+                "value": "Fact Unit Quantity Mismatch",
                 "labelType": "xbrl:label"
             },
             {
-                "forObject": "oimte:factUnitDatatypeMismatch",
+                "forObject": "oimte:factUnitQuantityMismatch",
                 "language": "en",
-                "value": "Fact '{factName}' uses unit '{unit}' which is not a valid unit for concept '{conceptName}' (data type '{dataType}', expected unit data type '{expectedUnitDataType}').",
-                "labelType": "xbrl:errorMessage"
-            },
-            {
-                "forObject": "oimte:factUnitDatatypeMismatch",
-                "language": "en",
-                "value": "Raised when a fact includes an xbrl:unit dimension but the unit's data type does not match the most-specific model-defined unit data type required by the fact's concept. The unit must have a data type that matches the unit data type in the concept's restriction chain.",
+                "value": "The unit signature of a numeric fact's unit dimension value MUST equal the unit signature of the fact's quantity, the quantityType of its concept (empty where the concept declares none). See tavi-03 Unit validity.",
                 "labelType": "xbrl:documentation"
             },
             {
@@ -6311,28 +6305,16 @@
                 "value": "Raised when a concept has properties that are inconsistent with the constraints defined by the summation-concept relationship type that uses the concept. For example, a calculation relationship source concept must have a periodType that matches the periodType of the target concept, a weight of 1 must use consistent xbrla:balance properties and a weight of -1 must use different xbrla:balance properties."
             },
             {
-                "forObject": "oimte:invalidUnitDataType",
+                "forObject": "oimte:invalidConceptQuantity",
                 "language": "en",
                 "labelType": "xbrl:label",
-                "value": "Invalid Unit Data Type"
+                "value": "Invalid Concept Quantity"
             },
             {
-                "forObject": "oimte:invalidUnitDataType",
-                "language": "en",
-                "labelType": "xbrl:errorMessage",
-                "value": "Unit '{unitName}' has a dataType of '{dataType}' that is invalid for a unit object. Unit data types MUST be numeric and MUST NOT use XML Schema namespace data types (xs:*)."
-            },
-            {
-                "forObject": "oimte:invalidUnitDataType",
+                "forObject": "oimte:invalidConceptQuantity",
                 "language": "en",
                 "labelType": "xbrl:documentation",
-                "value": "Raised when a unit object's dataType property is invalid. A unit object MUST have a dataType that is numeric and MUST NOT be in the XML Schema namespace (xs:*). This includes non-numeric XML Schema types (such as xs:string, xs:date, xs:boolean) and numeric XML Schema types (such as xs:decimal, xs:double, xs:float)."
-            },
-            {
-                "forObject": "oimte:invalidUnitDataType",
-                "language": "en",
-                "labelType": "xbrl:iconLabel",
-                "value": "🚫"
+                "value": "The quantityType property MUST NOT be declared on a concept whose dataType is not numeric. See tavi-01 Concept object."
             },
             {
                 "forObject": "oimte:unitDataTypeUsedInDefinition",
@@ -6665,100 +6647,52 @@
                 "value": "Raised when a bundle module (documentType 'https://xbrl.org/2026/labelBundle' or 'https://xbrl.org/2026/referenceBundle') does not define the referenceModel property. Bundle modules must define a referenceModel property that references the target XBRL model."
             },
             {
-                "forObject": "oimte:factUnitNamespaceNotAllowed",
+                "forObject": "oimte:factUnitNotAllowed",
                 "language": "en",
                 "labelType": "xbrl:label",
-                "value": "Fact Unit Namespace Not Allowed"
+                "value": "Fact Unit Not Allowed"
             },
             {
-                "forObject": "oimte:factUnitNamespaceNotAllowed",
-                "language": "en",
-                "labelType": "xbrl:errorMessage",
-                "value": "Fact '{factName}' uses unit '{unit}', which is defined in namespace '{unitNamespace}'. The datatype '{unitDataType}' restricts its units to the namespaces '{unitNamespaces}'."
-            },
-            {
-                "forObject": "oimte:factUnitNamespaceNotAllowed",
+                "forObject": "oimte:factUnitNotAllowed",
                 "language": "en",
                 "labelType": "xbrl:documentation",
-                "value": "Raised when a measure of a fact's unit dimension names a unit object that is defined outside the namespaces permitted by the unitNamespaces property of the datatype that the unit measures. The check is independent of the comparison of unit signatures: it constrains which authority may define a unit for the datatype, not what the unit measures. Each measure of a composite unit is checked against the datatype of that measure."
+                "value": "A unit dimension value whose signature matches the fact's quantity MUST be permitted by every unit restriction (allowedUnits) that applies under that quantity. See tavi-03 Unit restrictions."
             },
             {
-                "forObject": "oimte:factUnitNamespaceNotAllowed",
-                "language": "en",
-                "labelType": "xbrl:iconLabel",
-                "value": "🚫"
-            },
-            {
-                "forObject": "oimte:invalidUnitNamespace",
+                "forObject": "oimte:invalidQuantityRestriction",
                 "language": "en",
                 "labelType": "xbrl:label",
-                "value": "Invalid Unit Namespace"
+                "value": "Invalid Quantity Restriction"
             },
             {
-                "forObject": "oimte:invalidUnitNamespace",
-                "language": "en",
-                "labelType": "xbrl:errorMessage",
-                "value": "Datatype '{dataType}' declares a unitNamespaces entry '{unitNamespace}' that is neither a reserved prefix nor an absolute URI, or declares unitNamespaces on a non-numeric datatype."
-            },
-            {
-                "forObject": "oimte:invalidUnitNamespace",
+                "forObject": "oimte:invalidQuantityRestriction",
                 "language": "en",
                 "labelType": "xbrl:documentation",
-                "value": "Raised when the unitNamespaces property of a datatype object is invalid. Each entry must be either a reserved prefix, which this specification binds to exactly one namespace URI, or an absolute URI. The property must not be declared on a datatype that is not a numeric datatype, because only numeric facts carry a unit dimension."
+                "value": "A restricted quantity's composition MUST have the signature of its base; an allowed units entry MUST name at least one unit component, and each of its allowed units MUST have the quantity's signature. See tavi-01 Quantity type object constraints."
             },
             {
-                "forObject": "oimte:invalidUnitNamespace",
-                "language": "en",
-                "labelType": "xbrl:iconLabel",
-                "value": "🚫"
-            },
-            {
-                "forObject": "oimte:circularUnitComposition",
+                "forObject": "oimte:circularQuantityDefinition",
                 "language": "en",
                 "labelType": "xbrl:label",
-                "value": "Circular Unit Composition"
+                "value": "Circular Quantity Definition"
             },
             {
-                "forObject": "oimte:circularUnitComposition",
-                "language": "en",
-                "labelType": "xbrl:errorMessage",
-                "value": "Datatype '{dataType}' appears in its own unitComposition '{unitComposition}'."
-            },
-            {
-                "forObject": "oimte:circularUnitComposition",
+                "forObject": "oimte:circularQuantityDefinition",
                 "language": "en",
                 "labelType": "xbrl:documentation",
-                "value": "Raised when the unitComposition of a datatype object names that datatype, either directly or through the unitComposition of a datatype that the composition names. A unit composition MUST resolve to base datatypes in a finite number of steps."
+                "value": "A quantity type object MUST NOT name itself, directly or through the base, numeratorQuantities or denominatorQuantities of the quantities it names. See tavi-01 Quantity type object constraints."
             },
             {
-                "forObject": "oimte:circularUnitComposition",
-                "language": "en",
-                "labelType": "xbrl:iconLabel",
-                "value": "🚫"
-            },
-            {
-                "forObject": "oimte:duplicateUnitStringRepresentation",
+                "forObject": "oimte:duplicateUnitDefinition",
                 "language": "en",
                 "labelType": "xbrl:label",
-                "value": "Duplicate Unit String Representation"
+                "value": "Duplicate Unit Definition"
             },
             {
-                "forObject": "oimte:duplicateUnitStringRepresentation",
-                "language": "en",
-                "labelType": "xbrl:errorMessage",
-                "value": "Unit string representation '{value}' is declared as a compositeUnitRepresentation of both '{unitName}' and '{otherUnitName}'."
-            },
-            {
-                "forObject": "oimte:duplicateUnitStringRepresentation",
+                "forObject": "oimte:duplicateUnitDefinition",
                 "language": "en",
                 "labelType": "xbrl:documentation",
-                "value": "Raised when one unit string representation is declared as a compositeUnitRepresentation of more than one unit object. A reported unit dimension value is canonicalised by replacing a collection of measures with the unit object whose compositeUnitRepresentation it is, which requires that unit object to be unique."
-            },
-            {
-                "forObject": "oimte:duplicateUnitStringRepresentation",
-                "language": "en",
-                "labelType": "xbrl:iconLabel",
-                "value": "🚫"
+                "value": "Two unit objects in the same namespace MUST NOT declare the same composite unit equivalence. See tavi-01 Unit object constraints."
             }
         ],
         "references": [
@@ -16806,7 +16740,7 @@
             {
                 "name": "oimte:factUnitDatatypeMismatchConformanceReference",
                 "forObjects": [
-                    "oimte:factUnitDatatypeMismatch"
+                    "oimte:factUnitQuantityMismatch"
                 ],
                 "referenceType": "xbrl:conformanceTestReference",
                 "language": "en",
@@ -16832,7 +16766,7 @@
             {
                 "name": "oimte:factUnitDatatypeMismatch2ConformanceReference",
                 "forObjects": [
-                    "oimte:factUnitDatatypeMismatch"
+                    "oimte:factUnitQuantityMismatch"
                 ],
                 "referenceType": "xbrl:conformanceTestReference",
                 "language": "en",
@@ -16858,7 +16792,7 @@
             {
                 "name": "oimte:factUnitDatatypeMismatch3ConformanceReference",
                 "forObjects": [
-                    "oimte:factUnitDatatypeMismatch"
+                    "oimte:factUnitQuantityMismatch"
                 ],
                 "referenceType": "xbrl:conformanceTestReference",
                 "language": "en",
@@ -16884,7 +16818,7 @@
             {
                 "name": "oimte:factUnitDatatypeMismatch4ConformanceReference",
                 "forObjects": [
-                    "oimte:factUnitDatatypeMismatch"
+                    "oimte:factUnitQuantityMismatch"
                 ],
                 "referenceType": "xbrl:conformanceTestReference",
                 "language": "en",
@@ -16910,7 +16844,7 @@
             {
                 "name": "oimte:factUnitDatatypeMismatch5ConformanceReference",
                 "forObjects": [
-                    "oimte:factUnitDatatypeMismatch"
+                    "oimte:factUnitQuantityMismatch"
                 ],
                 "referenceType": "xbrl:conformanceTestReference",
                 "language": "en",
@@ -16936,7 +16870,7 @@
             {
                 "name": "oimte:factUnitDatatypeMismatchCompositeUnitStringRepresentationReference",
                 "forObjects": [
-                    "oimte:factUnitDatatypeMismatch"
+                    "oimte:factUnitQuantityMismatch"
                 ],
                 "referenceType": "xbrl:conformanceTestReference",
                 "language": "en",
@@ -19552,7 +19486,7 @@
             {
                 "name": "oimte:invalidQNameReferenceUnitInvalidDataTypeReference",
                 "forObjects": [
-                    "oimte:invalidUnitDataType"
+                    "oimte:invalidConceptQuantity"
                 ],
                 "referenceType": "xbrl:conformanceTestReference",
                 "language": "en",
@@ -21940,7 +21874,7 @@
             {
                 "name": "oimte:invalidUnitDataTypeConformanceReference",
                 "forObjects": [
-                    "oimte:invalidUnitDataType"
+                    "oimte:invalidConceptQuantity"
                 ],
                 "referenceType": "xbrl:conformanceTestReference",
                 "language": "en",
@@ -21966,7 +21900,7 @@
             {
                 "name": "oimte:invalidUnitDataType3ConformanceReference",
                 "forObjects": [
-                    "oimte:invalidUnitDataType"
+                    "oimte:invalidConceptQuantity"
                 ],
                 "referenceType": "xbrl:conformanceTestReference",
                 "language": "en",
@@ -21992,7 +21926,7 @@
             {
                 "name": "oimte:invalidUnitDataType4ConformanceReference",
                 "forObjects": [
-                    "oimte:invalidUnitDataType"
+                    "oimte:invalidConceptQuantity"
                 ],
                 "referenceType": "xbrl:conformanceTestReference",
                 "language": "en",
