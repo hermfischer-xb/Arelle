@@ -1059,11 +1059,7 @@ def _taxonomyProp(txmy, propName: str, args, ctx) -> FormulaValue:
             groupQn = args[1].value
             if not isinstance(groupQn, QName):
                 groupQn = getattr(groupQn, "name", None)
-            wanted = set()
-            for mod in (getattr(txmy, "xbrlModels", None) or {}).values():
-                for gc in mod.groupContents or ():
-                    if gc.groupName == groupQn:
-                        wanted.add(gc.forObject)
+            wanted = txmy.groupContents.get(groupQn, ())
             objs = [n for n in objs if n.name in wanted]
         return FormulaValue(FormulaValueType.SET, OrderedSet(
             FormulaValue(FormulaValueType.NETWORK, n) for n in objs
@@ -1151,12 +1147,14 @@ def _taxonomyProp(txmy, propName: str, args, ctx) -> FormulaValue:
             return _objValue(txmy, value)
         return _wrap(value, FormulaValueType.QNAME if propName == "name"
                      else FormulaValueType.STRING)
-    if propName == "groupContents":
-        out = OrderedSet()
-        for mod in (getattr(txmy, "xbrlModels", None) or {}).values():
-            for gc in mod.groupContents or ():
-                out.add(FormulaValue.fromScalar(gc))
-        return FormulaValue(FormulaValueType.SET, out)
+    if propName == "groupTree":
+        # Part 09: the xbrl:groupTree network, which organises the groups and binds them to
+        # their contents (network validation has merged the extending networks into it)
+        from XbrlModel.XbrlConst import qnXbrlGroupTree
+        from XbrlModel.XbrlNetwork import XbrlNetwork
+        gt = txmy.namedObjects.get(qnXbrlGroupTree)
+        return (FormulaValue(FormulaValueType.NETWORK, gt) if isinstance(gt, XbrlNetwork)
+                else NONE_VALUE)
     if propName == "importedTaxonomies":
         out = OrderedSet()
         for mod in (getattr(txmy, "xbrlModels", None) or {}).values():
@@ -1460,13 +1458,12 @@ def _groupsOf(mdl, containerName) -> FormulaValue:
         return FormulaValue(FormulaValueType.SET, OrderedSet())
     from XbrlModel.XbrlGroup import XbrlGroup
     out = OrderedSet()
-    for mod in (getattr(mdl, "xbrlModels", None) or {}).values():
-        for gc in mod.groupContents or ():
-            if gc.forObject != containerName:
-                continue
-            grp = mdl.namedObjects.get(gc.groupName)
-            if isinstance(grp, XbrlGroup):
-                out.add(FormulaValue(FormulaValueType.GROUP, grp))
+    # a group appears in one place in the group tree (oimte:groupInMultipleLocations), but a
+    # content may be in several groups
+    for rel in mdl._resolvedGroupTree()["relationshipsTo"].get(containerName, ()):
+        grp = mdl.namedObjects.get(rel.source)
+        if isinstance(grp, XbrlGroup):
+            out.add(FormulaValue(FormulaValueType.GROUP, grp))
     return FormulaValue(FormulaValueType.SET, out)
 
 
@@ -1629,8 +1626,8 @@ def _domainNetworkProp(dom, propName: str, args, ctx) -> FormulaValue:
     mdl = _mdlOf(dom, ctx)
     if propName == "name":
         return FormulaValue(FormulaValueType.QNAME, dom.name)
-    if propName == "root":
-        return _objValue(mdl, dom.root)
+    if propName == "domainClass": # not part of the hierarchy (tavi-01)
+        return _objValue(mdl, dom.domainClass)
     if propName == "relationships":
         from .FormulaNavigate import NavRelationship, _effectiveRelationships
         return FormulaValue(FormulaValueType.SET, OrderedSet(
@@ -1682,18 +1679,14 @@ def _groupProp(grp, propName: str, args, ctx) -> FormulaValue:
                   "cubes": XbrlCube}.get(propName)
         gName = grp.name
         out = OrderedSet()
-        for mod in (getattr(mdl, "xbrlModels", None) or {}).values():
-            for gc in mod.groupContents or ():
-                if gc.groupName != gName:
+        for qn in mdl.groupContents.get(gName, ()):
+            obj = mdl.namedObjects.get(qn)
+            if wanted is not None and not isinstance(obj, wanted):
+                continue
+            if propName == "tableTemplates":
+                if type(obj).__name__ != "XbrlTableTemplate":
                     continue
-                qn = gc.forObject
-                obj = mdl.namedObjects.get(qn)
-                if wanted is not None and not isinstance(obj, wanted):
-                    continue
-                if propName == "tableTemplates":
-                    if type(obj).__name__ != "XbrlTableTemplate":
-                        continue
-                out.add(_objValue(mdl, qn))
+            out.add(_objValue(mdl, qn))
         return FormulaValue(FormulaValueType.SET, out)
     if propName == "property":
         return _propertyByQName(grp, args[0].value, ctx) if args else NONE_VALUE

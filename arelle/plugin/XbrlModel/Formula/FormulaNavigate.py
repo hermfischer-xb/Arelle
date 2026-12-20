@@ -169,11 +169,13 @@ def selectContainers(ctx, scopeKind: Optional[str], scopeValue: Optional[Formula
     if scopeKind == "group":
         wanted = set(qns)
         out = []
-        for mod in (getattr(mdl, "xbrlModels", None) or {}).values():
-            for gc in mod.groupContents or ():
-                if gc.groupName not in wanted:
-                    continue
-                obj = mdl.namedObjects.get(gc.forObject)
+        groupContents = mdl.groupContents  # resolved xbrl:groupTree: group -> contents
+        for grpQn in qns:
+            if grpQn not in wanted:
+                continue
+            wanted.discard(grpQn)
+            for qn in groupContents.get(grpQn, ()):
+                obj = mdl.namedObjects.get(qn)
                 if isinstance(obj, (XbrlNetwork, XbrlDomainNetwork)):
                     out.append((obj, None, None))
         return out
@@ -226,11 +228,8 @@ def _effectiveRelationships(mdl, container):
 
 
 def _roots(mdl, container) -> List[QName]:
-    from XbrlModel.XbrlDimension import XbrlDomainNetwork
-    if isinstance(container, XbrlDomainNetwork):
-        root = container.root
-        if root is not None:
-            return [root]
+    # tavi-01: a domain network's domainClass is not part of its hierarchy; like any network,
+    # its roots are the targets of its xbrl:rootSource relationships
     if container.relationships is None:
         return []
     return list(mdl.effectiveRelationshipRoots(container))

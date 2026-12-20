@@ -13,13 +13,13 @@ from arelle.XmlValidate import languagePattern, validateValue as validateXmlValu
 from arelle.XbrlConst import isNumericXsdType
 from ordered_set import OrderedSet
 from arelle.oim.Load import EMPTY_DICT, csvPeriod
-from .ValidateCubes import validateCompleteCube
+from .ValidateCubes import validateCompleteCube, parsePeriod
 from .XbrlHeading import XbrlHeading
 from .XbrlConcept import XbrlConcept, XbrlDataType, XbrlCollectionType
 from .XbrlConst import (xbrl, xbrla, qnXbrlReferenceObj, qnXbrlLabelObj, qnXbrlHeadingObj, qnXbrlConceptObj,
-                        qnXbrlMemberObj, qnXbrlEntityObj, qnXbrlUnitObj, qnXbrlImportTaxonomyObj,
+                        qnXbrlMemberObj, qnXbrlEntityObj, qnXbrlUnitObj, qnXbrlPeriodObj, qnXbrlImportTaxonomyObj,
                         reservedPrefixNamespaces, qnXbrlLabelObj, qnXbrlPropertyObj,
-                        qnXbrlDimensionObj, qnXbrlRootSource, EMPTY_FROZENSET)
+                        qnXbrlDimensionObj, qnXbrlRootSource, qnXbrlGroupTree, qnXbrlGroupContent, EMPTY_FROZENSET)
 from .XbrlCube import (XbrlCube, XbrlCubeType, baseCubeTypes, XbrlCubeDimension,
                        periodCoreDim, conceptCoreDim, entityCoreDim, unitCoreDim, languageCoreDim, coreDimensions,
                     conceptDomainClass, entityDomainClass, unitDomainClass, languageDomainClass, periodDomainClass,
@@ -29,7 +29,7 @@ from .XbrlCube import (XbrlCube, XbrlCubeType, baseCubeTypes, XbrlCubeDimension,
                     periodConstraintPeriodPattern)
 from .XbrlDimension import XbrlDimension, XbrlDomainNetwork, XbrlDomainClass, XbrlMember, xbrlMemberObj
 from .XbrlEntity import XbrlEntity
-from .XbrlGroup import XbrlGroup, XbrlGroupContent
+from .XbrlGroup import XbrlGroup
 from .XbrlLayout import XbrlLayout
 from .XbrlImportTaxonomy import XbrlImportTaxonomy, XbrlFinalTaxonomy
 from .XbrlLabel import XbrlLabel, XbrlLabelType, preferredLabel
@@ -41,7 +41,8 @@ from .XbrlReference import XbrlReference, XbrlReferenceType
 from .XbrlFact import XbrlFact, XbrlFootnote, XbrlFactSource, XbrlTableTemplate
 from .XbrlModule import XbrlModule, XbrlModuleType, xbrlObjectTypes, referencableObjectTypes, xbrlObjectQNames
 from .XbrlUnit import XbrlUnit, XbrlQuantityType, parseUnitString
-from .UnitSignature import (quantitySignature, compositionSignature, isComposed, quantityCycle,
+from .XbrlPeriod import XbrlPeriod
+from .UnitSignature import (XSD_NAMESPACE, quantitySignature, compositionSignature, isComposed, quantityCycle,
                             signaturesEqual, signatureString, entrySignatureMismatch)
 from .XbrlConst import qnXsQName, qnXsDate, qnXsDateTime, qnXsDuration, objectsWithProperties
 from .ValidateConceptObjects import validateConceptFamily
@@ -203,10 +204,10 @@ def _hashable_value(value):
 
 
 def cleanOrphanedForObjects(compMdl):
-    """Automatically clean orphaned QName references in labels, references and groupContents using the final
+    """Automatically clean orphaned QName references in labels and references using the final
        compiled-model object set (oim-taxonomy.md, model-compilation orphan cleanup). This runs after all
        imports are merged: a `forObject`/`forObjects` entry that does not resolve to an object in the compiled
-       model is removed; a label whose `forObject` is unresolved is dropped; and a reference or groupContent
+       model is removed; a label whose `forObject` is unresolved is dropped; and a reference
        whose `forObjects` becomes empty after cleanup is dropped. A forObject that resolves to an object of the
        wrong type is NOT orphaned and is left for the type-specific validations to report."""
     def resolves(qn):
@@ -247,21 +248,15 @@ def cleanOrphanedForObjects(compMdl):
                         continue
                 keptRefs.add(refObj)
             module.references = keptRefs or None
-        # A group content object references a single forObject: drop it when the forObject is unresolved
-        # (oim-taxonomy §group content object — orphan values are dropped on object resolution).
-        if module.groupContents:
-            module.groupContents = OrderedSet(
-                gc for gc in module.groupContents if resolves(getattr(gc, "forObject", None))) or None
 
 
 # Each key of a conformance test's RESOLVED:{...} expected-object-count block (declared in the module
 # documentInfo.description) names a compiled-module object collection. The collection attribute is the
-# key with a lowercased initial (Concepts->concepts, DomainNetworks->domainNetworks, GroupContents->
-# groupContents, ...), so no explicit map is needed.
+# key with a lowercased initial (Concepts->concepts, DomainNetworks->domainNetworks, ...), so no explicit map is needed.
 _RESOLVED_COUNT_KEYS = frozenset((
     "Concepts", "Headings", "Members", "Cubes", "Dimensions", "DomainNetworks", "DomainClasses",
     "Networks", "Labels", "References", "PropertyTypes", "ModuleTypes", "LabelTypes", "ReferenceTypes",
-    "RelationshipTypes", "CubeTypes", "DataTypes", "Units", "Entities", "Groups", "GroupContents",
+    "RelationshipTypes", "CubeTypes", "DataTypes", "Units", "Entities", "Groups", "Periods", "QuantityTypes",
     "Facts", "Transforms", "FactMaps", "FactSources", "Layouts", "TableTemplates", "CollectionTypes",
     "ImpliedObjects", "Footnotes"))
 _RESOLVED_COUNT_RE = re.compile(r"RESOLVED:\s*\{([^}]*)\}")
@@ -330,6 +325,19 @@ def checkConsistentTaxonomyURLs(compMdl):
                       xbrlObject=list(urlModules.values()), modelName=modelName,
                       urls=", ".join(sorted(urlModules)))
 
+def memberInDomainClass(compMdl, memObj, domClsQn):
+    """(bool) -- True where one of the member's domainClasses is domClsQn or has it as a base
+    domain class, directly or transitively (tavi-01 domain class object inheritance: members of a
+    domain class are implicitly included in its base domain class)."""
+    for dcQn in getattr(memObj, "domainClasses", None) or ():
+        seen = set()
+        while dcQn is not None and dcQn not in seen:
+            if dcQn == domClsQn:
+                return True
+            seen.add(dcQn)
+            dcQn = getattr(compMdl.namedObjects.get(dcQn), "baseDomainClass", None)
+    return False
+
 def validateBundleModules(compMdl):
     """Validate the resource bundle module constraints (tavi-01 kinds of module): a resource bundle
     module (documentType https://xbrl.org/2026/resourceBundle) MUST define only label and reference
@@ -364,7 +372,7 @@ def validateCompiledModel(compMdl):
     validateBundleModules(compMdl)
 
     # Automatic orphan cleanup MUST run over the final merged object set before validation so that
-    # orphaned label/reference/groupContent forObjects are not reported as invalid QName references.
+    # orphaned label/reference forObjects are not reported as invalid QName references.
     cleanOrphanedForObjects(compMdl)
 
     # Object-count check runs after orphan cleanup so the counts reflect the final compiled model
@@ -389,6 +397,8 @@ def validateCompiledModel(compMdl):
         pending = [module for module in list(compMdl.xbrlModels.values())
                    if id(module) not in validatedModules]
 
+    validateGroupTree(compMdl)
+
     validateCompletedModel(compMdl)
 
     # model lavel checks
@@ -397,6 +407,48 @@ def validateCompiledModel(compMdl):
             emit_error(compMdl, "oimte:duplicateLabelObject",
                        _("The labels are duplicated for forObject %(name)s type %(type)s language %(language)s"),
                        xbrlObject=lblObjs, name=lblKey[0], type=lblKey[1], language=lblKey[2])
+
+def validateGroupTree(compMdl):
+    """tavi-01 §Group tree and §Group content relationship constraints, checked on the resolved
+       group tree (the xbrl:groupTree network merged with the networks that extend it). The
+       relationship type's sourceObjects/targetObjects are checked per network by the network
+       validation; the checks here need the whole tree."""
+    # network validation appends extending relationships to the base network and orphan
+    # cleanup may have removed objects, so resolve the tree afresh
+    compMdl._groupTreeCache = None
+    for module in compMdl.xbrlModels.values():
+        for ntwkObj in module.networks or ():
+            if ntwkObj.relationshipTypeName == qnXbrlGroupContent and ntwkObj.name != qnXbrlGroupTree:
+                emit_error(compMdl, "oimte:groupContentOutsideGroupTree",
+                           _("The network %(name)s uses the xbrl:group-content relationship type, which MUST only be used by xbrl:groupTree and the networks that extend it."),
+                           xbrlObject=ntwkObj, name=ntwkObj.name)
+    relsFrom = compMdl.groupTreeRelationshipsFrom
+    for relObj in relsFrom.get(qnXbrlRootSource, ()):
+        tgtObj = compMdl.namedObjects.get(relObj.target)
+        if tgtObj is not None and not isinstance(tgtObj, XbrlGroup):
+            emit_error(compMdl, "oimte:invalidRelationshipTargetObject",
+                       _("The group tree relationship from xbrl:rootSource targets %(target)s, which MUST be a group object."),
+                       xbrlObject=relObj, target=relObj.target)
+    relsTo = compMdl._resolvedGroupTree()["relationshipsTo"]
+    for tgtQn, rels in relsTo.items():
+        if len(rels) > 1 and isinstance(compMdl.namedObjects.get(tgtQn), XbrlGroup):
+            emit_error(compMdl, "oimte:groupInMultipleLocations",
+                       _("The group %(name)s is the target of %(count)s relationships in the group tree; a group MUST appear in only one place (sources %(sources)s)."),
+                       xbrlObject=rels, name=tgtQn, count=len(rels),
+                       sources=", ".join(str(r.source) for r in rels))
+    # A resolved network with relationships MUST have a root source (§Network object constraints).
+    # Relationships kept from a selective import are left out of this test: tavi-05 keeps those
+    # whose endpoints are in the resolved model, which can leave a group with no path from
+    # xbrl:rootSource when its parent group was not imported (reported as spec feedback).
+    if not relsFrom.get(qnXbrlRootSource) and any(
+            # the base network is skipped: network validation has appended the extending
+            # relationships to it, and the core module defines it with none of its own
+            ntwkObj.relationships and ntwkObj.name != qnXbrlGroupTree
+            and not getattr(ntwkObj, "_selectivelyImported", False)
+            for ntwkObj in compMdl.groupTreeNetworks):
+        emit_error(compMdl, "oimte:missingRootSource",
+                   _("The group tree has relationships but no xbrl:rootSource relationship defining a top-level group."),
+                   xbrlObject=compMdl.groupTreeNetworks)
 
 def objType(obj):
     clsName = type(obj).__name__
@@ -1189,7 +1241,7 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
                 hasConceptDimension = True
             if dimName == conceptCoreDim and hasValidDomainName:
                 for relObj in compMdl.namedObjects[cubeDimObj.domainNetwork].relationships or ():
-                    if not isinstance(compMdl.namedObjects.get(relObj.source,None), (XbrlConcept, XbrlHeading)) and relObj.source != conceptDomainClass:
+                    if not isinstance(compMdl.namedObjects.get(relObj.source,None), (XbrlConcept, XbrlHeading)) and relObj.source != qnXbrlRootSource:
                         compMdl.error("oimte:invalidRelationshipSourceObject",
                                   _("Cube %(name)s conceptConstraints domain relationships must be from concepts, source: %(source)s."),
                                   xbrlObject=(cubeObj,cubeDimObj,relObj), name=name, qname=dimName, source=relObj.source)
@@ -1201,13 +1253,13 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
                               xbrlObject=(cubeObj,cubeDimObj), name=name)
             if dimName == entityCoreDim and hasValidDomainName:
                 for relObj in compMdl.namedObjects[cubeDimObj.domainNetwork].relationships or ():
-                    if not isinstance(compMdl.namedObjects.get(relObj.source,None), XbrlEntity) and relObj.source != entityDomainClass:
+                    if not isinstance(compMdl.namedObjects.get(relObj.source,None), XbrlEntity) and relObj.source != qnXbrlRootSource:
                         compMdl.error("oimte:invalidRelationshipSourceObject",
                                   _("Cube %(name)s entityConstraints domain relationships must be from entities, source: %(source)s."),
                                   xbrlObject=(cubeObj,cubeDimObj,relObj), name=name, qname=dimName, source=relObj.source)
             if dimName == unitCoreDim and hasValidDomainName:
                 for relObj in compMdl.namedObjects[cubeDimObj.domainNetwork].relationships or ():
-                    if not isinstance(compMdl.namedObjects.get(relObj.source,None), XbrlUnit) and relObj.source != unitDomainClass:
+                    if not isinstance(compMdl.namedObjects.get(relObj.source,None), XbrlUnit) and relObj.source != qnXbrlRootSource:
                         compMdl.error("oimte:invalidRelationshipSourceObject",
                                   _("Cube %(name)s unitConstraints domain relationships must be from units, source: %(source)s."),
                                   xbrlObject=(cubeObj,cubeDimObj,relObj), name=name, qname=dimName, source=relObj.source)
@@ -1225,10 +1277,10 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
                                 compMdl.error("oimte:invalidDomainRelationshipTarget",
                                           _("Cube %(name)s explicit dimension domain network relationships must be to members."),
                                           xbrlObject=(cubeObj,dimObj,relObj), name=name, qname=dimName)
-                        if dimObj.domainClass and domNwkObj.root and dimObj.domainClass != domNwkObj.root:
+                        if dimObj.domainClass and domNwkObj.domainClass and dimObj.domainClass != domNwkObj.domainClass:
                             compMdl.error("oimte:invalidCubeDimensionDomainName",
-                                      _("Cube %(name)s explicit dimension domain network root %(domClass)s does not match dimension domainClass %(dimRoot)s."),
-                                      xbrlObject=(cubeObj,dimObj,relObj), name=name, qname=dimName, domClass=domNwkObj.root, dimRoot=dimObj.domainClass)
+                                      _("Cube %(name)s explicit dimension domain network domainClass %(domClass)s does not match dimension domainClass %(dimRoot)s."),
+                                      xbrlObject=(cubeObj,dimObj), name=name, qname=dimName, domClass=domNwkObj.domainClass, dimRoot=dimObj.domainClass)
             if not isTyped: # explicit dimension
                 if cubeDimObj.typedSort is not None:
                     compMdl.error("oimte:invalidTypedSortOnExplicitDomain",
@@ -1429,7 +1481,7 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
                     continue
                 else:
                     domNwkObj._extendResolved = True
-                    extendedDomClassQn = getattr(extendTargetObj, "root", None)
+                    extendedDomClassQn = getattr(extendTargetObj, "domainClass", None)
                     # The extending relationships are added to extendTargetObj.relationships
                     # below. relationships is Optional[NonemptySet], so a base domain network
                     # that declares none carries None, not an empty set -- initialise it before
@@ -1442,128 +1494,83 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
             compMdl.error("oimte:missingRequiredProperty",
                       _("The domain network object MUST have either a name or an extends, not neither."),
                       xbrlObject=domNwkObj)
-        domRtObj = validateQNameReference(compMdl, domNwkObj, "root", XbrlDomainClass, qnDefault=extendedDomClassQn, msgCode="oimte:invalidDomainClass")
-        if not domRtObj:
+        # tavi-01 domain network object: an extending object names no domainClass (it takes its
+        # base's); a base object names a domain class that is not a typed domain.
+        if domNwkObj.extends and domNwkObj.domainClass is not None:
+            compMdl.error("oimte:invalidJSONStructureInvalidPropertyDefined",
+                      _("The extending domain network of %(extends)s MUST NOT define a domainClass."),
+                      xbrlObject=domNwkObj, extends=domNwkObj.extends)
+        domClsObj = validateQNameReference(compMdl, domNwkObj, "domainClass", XbrlDomainClass,
+                                           qnDefault=domNwkObj.domainClass or extendedDomClassQn, msgCode="oimte:invalidDomainClass")
+        if not domClsObj:
             continue
-        domRtQn = domRtObj.name
+        domClsQn = domClsObj.name
+        allowedItem = domClsObj.allowedDomainItem
+        if isinstance(compMdl.namedObjects.get(allowedItem), XbrlDataType) or (
+                allowedItem is not None and allowedItem.namespaceURI == XSD_NAMESPACE):
+            compMdl.error("oimte:domainClassMismatchWithDomain",
+                      _("The domain network %(name)s domainClass %(domainClass)s is a typed domain (allowedDomainItem %(allowedDomainItem)s)."),
+                      xbrlObject=domNwkObj, name=domNwkObj.name, domainClass=domClsQn, allowedDomainItem=allowedItem)
+            continue
+        allowedTypes = {allowedItem}
+        # plugin leniency: a heading may organise a concept domain network (the legacy loader carries
+        # abstract line items as headings); tavi-01 rule 2 admits only the allowedDomainItem class
+        if allowedItem == qnXbrlConceptObj:
+            allowedTypes.add(qnXbrlHeadingObj)
         domRelCts = {}
-        domRelRoots = set(relObj.source for relObj in domNwkObj.relationships or () if getattr(relObj, "source", None))
-        domClassSourceInRel = domRtObj is not None # only check if there are any relationships
+        targets = set(getattr(relObj, "target", None) for relObj in domNwkObj.relationships or ())
+        if extendTargetObj is not None: # the resolved domain network includes its base's relationships
+            targets |= set(getattr(relObj, "target", None) for relObj in extendTargetObj.relationships or ())
         for i, relObj in enumerate(domNwkObj.relationships or ()):
-            if i == 0:
-                domClassSourceInRel = False
             assertObjectType(compMdl, relObj, XbrlRelationship)
             src = getattr(relObj, "source", None)
             tgt = getattr(relObj, "target", None)
-            if src not in compMdl.namedObjects or tgt not in compMdl.namedObjects:
-                if src not in compMdl.namedObjects:
-                    validateQNameReference(compMdl, relObj, "source", qnRef=src,
-                                           undefinedMessage=_("The domain network %(name)s relationship[%(nbr)s] source, %(source)s, MUST be an object in the taxonomy model."),
-                                           errorArgs={"name": domNwkObj.name, "nbr": i, "source": src})
-                if tgt not in compMdl.namedObjects:
-                    validateQNameReference(compMdl, relObj, "target", qnRef=tgt,
-                                           undefinedMessage=_("The domain network %(name)s relationship[%(nbr)s] target, %(target)s, MUST be an object in the taxonomy model."),
-                                           errorArgs={"name": domNwkObj.name, "nbr": i, "target": tgt})
+            if src != qnXbrlRootSource and src not in compMdl.namedObjects:
+                validateQNameReference(compMdl, relObj, "source", qnRef=src,
+                                       undefinedMessage=_("The domain network %(name)s relationship[%(nbr)s] source, %(source)s, MUST be an object in the taxonomy model."),
+                                       errorArgs={"name": domNwkObj.name, "nbr": i, "source": src})
+            elif src != qnXbrlRootSource and src not in targets:
+                # rule 1: every relationship is reachable from the root source
+                compMdl.error("oimte:missingRootSource",
+                          _("The domain network %(name)s relationship[%(nbr)s] source %(source)s is neither xbrl:rootSource nor the target of a relationship of the domain network."),
+                          xbrlObject=relObj, name=domNwkObj.name or domNwkObj.extends, nbr=i, source=src)
+            if tgt not in compMdl.namedObjects:
+                validateQNameReference(compMdl, relObj, "target", qnRef=tgt,
+                                       undefinedMessage=_("The domain network %(name)s relationship[%(nbr)s] target, %(target)s, MUST be an object in the taxonomy model."),
+                                       errorArgs={"name": domNwkObj.name, "nbr": i, "target": tgt})
             else:
-                if domRtQn == conceptDomainClass:
-                    if relObj.source != domRtQn and not isinstance(compMdl.namedObjects[relObj.source], (XbrlConcept, XbrlHeading)):
-                        compMdl.error("oimte:invalidDomainSource",
-                                  _("The domain network %(name)s relationship[%(nbr)s] source, %(source)s MUST be a concept object in the taxonomy model."),
-                                  xbrlObject=relObj, name=domNwkObj.name, nbr=i, source=relObj.source)
-                if domRtQn == entityDomainClass:
-                    if relObj.source != domRtQn and not isinstance(compMdl.namedObjects[relObj.source], XbrlEntity):
-                        compMdl.error("oimte:invalidDomainSource",
-                                  _("The domain network %(name)s relationship[%(nbr)s] source, %(source)s, MUST be the entity root or an entity object in the taxonomy model."),
-                                  xbrlObject=relObj, name=domNwkObj.name, nbr=i, source=relObj.source)
-                    if not isinstance(compMdl.namedObjects[relObj.target], XbrlEntity):
-                        compMdl.error("oimte:invalidDomainRelationshipTarget",
-                                  _("The domain network %(name)s relationship[%(nbr)s] target, %(target)s, MUST be an entity object in the taxonomy model."),
-                                  xbrlObject=relObj, name=domNwkObj.name, nbr=i, target=relObj.target)
-                if domRtQn == unitDomainClass:
-                    if relObj.source != domRtQn and not isinstance(compMdl.namedObjects[relObj.source], XbrlUnit):
-                        compMdl.error("oimte:invalidDomainSource",
-                                  _("The domain network %(name)s relationship[%(nbr)s] source, %(source)s, MUST be the unit root or an unit object in the taxonomy model."),
-                                  xbrlObject=relObj, name=domNwkObj.name, nbr=i, source=relObj.source)
-                    if not isinstance(compMdl.namedObjects[relObj.target], XbrlUnit):
-                        compMdl.error("oimte:invalidDomainRelationshipTarget",
-                                  _("The domain network %(name)s relationship[%(nbr)s] target, %(target)s, MUST be a unit object in the taxonomy model."),
-                                  xbrlObject=relObj, name=domNwkObj.name, nbr=i, target=relObj.target)
-                elif isinstance(compMdl.namedObjects[relObj.source], XbrlUnit) or isinstance(compMdl.namedObjects[relObj.target], XbrlUnit):
-                    compMdl.error("oimte:invalidDomainObject",
-                              _("The domain network %(name)s relationship[%(nbr)s] source, %(source)s, or target, %(target)s, MUST be not be unit objects in the taxonomy model."),
-                              xbrlObject=relObj, name=domNwkObj.name, nbr=i, source=relObj.source, target=relObj.target)
-                for prop in ("source", "target"):
-                    obj = compMdl.namedObjects[getattr(relObj, prop)]
-                    if isinstance(obj, XbrlMember) and domRtQn in (conceptDomainClass, unitDomainClass, entityDomainClass, languageDomainClass):
-                        compMdl.error("oimte:invalidDimensionMember",
-                                  _("The domain network %(name)s relationship[%(nbr)s] %(property)s, %(propQn)s MUST be not be a member object in the taxonomy model."),
-                                  xbrlObject=relObj, name=domNwkObj.name, nbr=i, property=prop, propQn=getattr(relObj, prop))
-                    if isinstance(obj, XbrlMember) and domRtQn not in (conceptDomainClass, unitDomainClass, entityDomainClass, languageDomainClass):
-                        memberDomClasses = getattr(obj, "domainClasses", None) or ()
-                        if memberDomClasses and domRtQn not in memberDomClasses:
-                            compMdl.error("oimte:invalidDomainClassReference",
-                                      _("The domain network %(name)s relationship[%(nbr)s] %(property)s member %(propQn)s has domainClasses %(domainClasses)s which does not include the domain root %(root)s."),
-                                      xbrlObject=relObj, name=domNwkObj.name, nbr=i, property=prop, propQn=getattr(relObj, prop),
-                                      domainClasses=", ".join(str(dc) for dc in memberDomClasses), root=domRtQn)
-                    if domRtObj and domRtObj.allowedDomainItem and (prop != "source" or obj != domRtObj):
-                        objTypeQn = xbrlObjectQNames.get(type(obj))
-                        allowedTypes = {domRtObj.allowedDomainItem}
-                        # §oim-taxonomy: a heading object is always permitted as a target in a
-                        # domain network whose root is xbrl:conceptDomain, irrespective of allowedDomainItem.
-                        if domRtObj.allowedDomainItem == qnXbrlConceptObj:
-                            allowedTypes.add(qnXbrlHeadingObj)
-                        if objTypeQn not in allowedTypes and not isinstance(obj, XbrlDataType):
-                            compMdl.error("oimte:invalidDomainNetworkObject",
-                                      _("The domain network %(name)s relationship[%(nbr)s] %(property)s, %(propQn)s MUST be an object matching the allowedDomainItem %(allowedDomainItem)s."),
-                                      xbrlObject=relObj, name=domNwkObj.name, nbr=i, property=prop, propQn=getattr(relObj, prop), allowedDomainItem=domRtObj.allowedDomainItem)
-                        # §oim-taxonomy: if the root is NOT a core domain (concept/entity/unit/language),
-                        # a target MUST NOT be a concept or unit object unless expressly permitted by the
-                        # domain class's allowedDomainItem. (oimte:invalidDomainTarget)
-                        if (prop == "target"
-                                and domRtQn not in (conceptDomainClass, entityDomainClass, unitDomainClass, languageDomainClass)
-                                and isinstance(obj, (XbrlConcept, XbrlUnit))
-                                and objTypeQn != domRtObj.allowedDomainItem):
-                            compMdl.error("oimte:invalidDomainTarget",
-                                      _("The domain network %(name)s relationship[%(nbr)s] target, %(propQn)s, is a %(objType)s which is not permitted by the domain class allowedDomainItem %(allowedDomainItem)s."),
-                                      xbrlObject=relObj, name=domNwkObj.name, nbr=i, propQn=getattr(relObj, prop),
-                                      objType=objTypeQn, allowedDomainItem=domRtObj.allowedDomainItem)
-            if isinstance(compMdl.namedObjects.get(tgt), XbrlDomainClass):
-                compMdl.error("oimte:invalidDomainRelationshipTarget",
-                          _("The domain network %(name)s relationship target %(qname)s MUST NOT be a domainClass object."),
-                          xbrlObject=domNwkObj, name=domNwkObj.name, qname=tgt)
-            elif isinstance(compMdl.namedObjects.get(tgt), XbrlDomainNetwork):
-                compMdl.error("oimte:invalidObjectType",
-                          _("The domain network %(name)s relationship target %(qname)s MUST NOT be a domain object."),
-                          xbrlObject=domNwkObj, name=domNwkObj.name, qname=tgt)
-            elif extendTargetObj is not None:
+                obj = compMdl.namedObjects[tgt]
+                # rule 2: each target is of the domain class's allowedDomainItem
+                if allowedItem is not None and xbrlObjectQNames.get(type(obj)) not in allowedTypes:
+                    compMdl.error("oimte:invalidDomainNetworkObject",
+                              _("The domain network %(name)s relationship[%(nbr)s] target, %(target)s, MUST be an object matching the allowedDomainItem %(allowedDomainItem)s."),
+                              xbrlObject=relObj, name=domNwkObj.name or domNwkObj.extends, nbr=i, target=tgt, allowedDomainItem=allowedItem)
+                # rule 3: a member target's domainClasses include the domain network's domainClass
+                elif isinstance(obj, XbrlMember) and domClsQn not in (getattr(obj, "domainClasses", None) or ()) \
+                        and not memberInDomainClass(compMdl, obj, domClsQn):
+                    compMdl.error("oimte:invalidDomainClassReference",
+                              _("The domain network %(name)s relationship[%(nbr)s] member %(target)s has domainClasses %(domainClasses)s which do not include the domainClass %(domainClass)s."),
+                              xbrlObject=relObj, name=domNwkObj.name or domNwkObj.extends, nbr=i, target=tgt,
+                              domainClasses=", ".join(str(dc) for dc in getattr(obj, "domainClasses", None) or ()), domainClass=domClsQn)
+            if extendTargetObj is not None:
                 extendTargetObj.relationships.add(relObj)
-            if tgt == domRtQn:
-                compMdl.error("oimte:invalidDomainRelationshipTarget",
-                          _("The domain network %(name)s relationship target %(qname)s MUST NOT be The domain network root object."),
-                          xbrlObject=domNwkObj, name=domNwkObj.name, qname=tgt)
-            if domRtQn == src:
-                domClassSourceInRel = True
             relKey = (src, tgt)
             domRelCts[relKey] = domRelCts.get(relKey, 0) + 1
-            domRelRoots.discard(tgt) # remove any target from roots
         if any(ct > 1 for relKey, ct in domRelCts.items()):
             compMdl.error("oimte:duplicateItemsInSet",
                       _("The domain network %(name)s has duplicated relationships %(names)s"),
                       xbrlObject=domNwkObj, name=domNwkObj.name,
                       names=", ".join(f"{relKey[0]}\u2192{relKey[1]}" for relKey, ct in domRelCts.items() if ct > 1))
-        if domRtObj and not domClassSourceInRel:
-            compMdl.error("oimte:missingDomainClassSource",
-                      _("The domain network %(name)s root %(qname)s MUST be a source in a relationship"),
-                      xbrlObject=domNwkObj, name=domNwkObj.name, qname=domNwkObj.root)
-        if len(domRelRoots) > 1:
-            compMdl.error("oimte:multipleDomainClasses",
-                      _("The domain network %(name)s relationship must resolve to a single root object, multiple found: %(roots)s"),
-                      xbrlObject=domNwkObj, name=domNwkObj.name, roots=", ".join(sorted(str(r) for r in domRelRoots)))
+        if domNwkObj.relationships and not domNwkObj.extends and \
+                not any(getattr(relObj, "source", None) == qnXbrlRootSource for relObj in domNwkObj.relationships):
+            compMdl.error("oimte:missingRootSource",
+                      _("The domain network %(name)s has relationships but none from xbrl:rootSource."),
+                      xbrlObject=domNwkObj, name=domNwkObj.name)
         validateProperties(compMdl, oimFile, module, domNwkObj)
 
 
     # DomainClass Objects
-    valid_allowedDomainItem_qnames = (qnXbrlMemberObj, qnXbrlConceptObj, qnXbrlEntityObj, qnXbrlUnitObj)
+    valid_allowedDomainItem_qnames = (qnXbrlMemberObj, qnXbrlConceptObj, qnXbrlEntityObj, qnXbrlUnitObj, qnXbrlPeriodObj)
     for implObj in module.impliedObjects or ():
         implObjType = getattr(implObj, "objectType", None)
         if implObjType is not None and implObjType not in (qnXbrlMemberObj, qnXbrlEntityObj):
@@ -1590,7 +1597,7 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
         isDataTypeItem = isinstance(allwdDomItemObj, XbrlDataType)
         if not isObjectTypeItem and not isDataTypeItem:
             compMdl.error("oimte:invalidObjectType",
-              _("DomainClass %(name)s allowedDomainItem %(allowedDomainItem)s MUST be xbrl:entityObject, xbrl:unitObject, xbrl:memberObject, xbrl:conceptObject, or a dataType object."),
+              _("DomainClass %(name)s allowedDomainItem %(allowedDomainItem)s MUST be xbrl:entityObject, xbrl:unitObject, xbrl:periodObject, xbrl:memberObject, xbrl:conceptObject, or a dataType object."),
               xbrlObject=domRtObj, name=name, allowedDomainItem=allwdDomItemQn)
         if domRtObj.baseDomainClass:
             baseDomClassObj = compMdl.namedObjects.get(domRtObj.baseDomainClass)
@@ -1647,24 +1654,6 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
     for entityObj in module.entities or ():
         assertObjectType(compMdl, entityObj, XbrlEntity)
         validateProperties(compMdl, oimFile, module, entityObj)
-
-    # GroupContent Objects
-    for grpCntObj in module.groupContents or ():
-        assertObjectType(compMdl, grpCntObj, XbrlGroupContent)
-        grpQn = grpCntObj.groupName
-        validateQNameReference(compMdl, grpCntObj, "groupName", XbrlGroup,
-                               invalidTypeMsgCode="oimte:invalidObjectType",
-                               undefinedMessage=_("The groupContent object groupName QName %(name)s MUST be a valid group object in the taxonomy model"),
-                               invalidTypeMessage=_("The groupContent object groupName QName %(name)s MUST be a valid group object in the taxonomy model"),
-                               errorArgs={"name": grpQn}, qnRef=grpQn)
-        relName = grpCntObj.forObject
-        if relName is not None:
-            validateQNameReference(compMdl, grpCntObj, "forObject",
-                                   (XbrlNetwork, XbrlCube, XbrlTableTemplate, XbrlDomainNetwork, XbrlLayout),
-                                   invalidTypeMsgCode="oimte:invalidGroupContentForObject",
-                                   undefinedMessage=_("The groupContent object %(name)s forObject %(relName)s MUST only include QNames associated with network objects, cube objects, table template objects or layout objects."),
-                                   invalidTypeMessage=_("The groupContent object %(name)s forObject %(relName)s MUST only include QNames associated with network objects, cube objects, table template objects or layout objects."),
-                                   errorArgs={"name": grpQn, "relName": relName}, qnRef=relName)
 
     # Label Objects
     for lblObj in module.labels or ():
@@ -1865,6 +1854,34 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
                           _("The unit %(name)s declares a composite unit equivalence also declared by unit %(otherName)s."),
                           xbrlObject=unitObj, name=unitObj.name, otherName=otherUnitQn)
 
+    # Period Objects (tavi-01 period object constraints)
+    for perObj in module.periods or ():
+        assertObjectType(compMdl, perObj, XbrlPeriod)
+        instant = duration = None
+        if perObj.instant is None and perObj.duration is None:
+            compMdl.error("oimte:invalidPeriodObject",
+                      _("The period %(name)s MUST define an instant, a duration, or both."),
+                      xbrlObject=perObj, name=perObj.name)
+        if perObj.instant is not None:
+            instant = parsePeriod(perObj.instant)
+            if instant is None or not instant.isInstant:
+                compMdl.error("oimte:invalidPeriodObject",
+                          _("The period %(name)s instant %(instant)s is not a dateTime."),
+                          xbrlObject=perObj, name=perObj.name, instant=perObj.instant)
+                instant = None
+        if perObj.duration is not None:
+            duration = parsePeriod(perObj.duration)
+            if duration is None or duration.isInstant or not (duration.startPoint < duration.endPoint):
+                compMdl.error("oimte:invalidPeriodObject",
+                          _("The period %(name)s duration %(duration)s MUST be a non-zero length time interval whose end is not before its start."),
+                          xbrlObject=perObj, name=perObj.name, duration=perObj.duration)
+                duration = None
+        if instant is not None and duration is not None and instant.endPoint != duration.endPoint:
+            compMdl.error("oimte:invalidPeriodObject",
+                      _("The period %(name)s instant %(instant)s MUST equal the end of its duration %(duration)s."),
+                      xbrlObject=perObj, name=perObj.name, instant=perObj.instant, duration=perObj.duration)
+        validateProperties(compMdl, oimFile, module, perObj)
+
     # Quantity Type Objects (tavi-01 quantity type object constraints)
     for qtObj in module.quantityTypes or ():
         assertObjectType(compMdl, qtObj, XbrlQuantityType)
@@ -1899,7 +1916,7 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
                 compObj = compMdl.namedObjects.get(compQn)
                 if not (isinstance(compObj, XbrlUnit) or
                         (isinstance(compObj, XbrlDomainNetwork) and
-                         (getattr(compObj, "domainClass", None) or getattr(compObj, "root", None)) == unitDomainClass)):
+                         compObj.domainClass == unitDomainClass)):
                     badComponent = True
                     compMdl.error("oimte:invalidObjectType",
                               _("The quantityType %(name)s allowedUnits component %(component)s MUST be a unit object or a domain network of xbrl:unitDomain."),
@@ -2048,25 +2065,6 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
                     compMdl.error("oimte:tableTemplateDimensionColumnReference",
                               _("The table template dimension %(dimension)s is missing from the table template columns."),
                               xbrlObject=tblTmpl, dimension=dim)
-
-    # Group tree object: a taxonomy-group relationship source MUST be xbrl:rootSource (for a
-    # top-level group) or a group object; the target MUST be a group object (oim-taxonomy
-    # §group tree object). The group tree object IS imported (unless excludeGroupTree), so an
-    # imported module's groupTree targets may be pruned/remapped and resolve to None here — only
-    # flag a source/target that actually resolves to a wrong-type object, not one that is simply
-    # unresolved (xbrl:rootSource itself is not a named object, so it resolves to None and passes).
-    if module.groupTree is not None:
-        for rel in getattr(module.groupTree, "relationships", None) or ():
-            srcObj = compMdl.namedObjects.get(rel.source)
-            if srcObj is not None and not isinstance(srcObj, XbrlGroup):
-                compMdl.error("oimte:invalidTaxonomyGroupSource",
-                          _("The groupTree relationship source %(source)s MUST be xbrl:rootSource or a group object."),
-                          xbrlObject=module.groupTree, source=rel.source)
-            tgtObj = compMdl.namedObjects.get(rel.target)
-            if tgtObj is not None and not isinstance(tgtObj, XbrlGroup):
-                compMdl.error("oimte:invalidTaxonomyGroupTarget",
-                          _("The groupTree relationship target %(target)s MUST reference a group object."),
-                          xbrlObject=module.groupTree, target=rel.target)
 
     # A factSource's factIdentifierNamespacePrefix, and any namespaceMap from/toNamespacePrefix, MUST be a
     # namespace prefix declared in documentInfo.namespaces (oim-taxonomy §factSource / namespaceMap), else

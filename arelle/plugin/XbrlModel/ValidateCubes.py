@@ -435,6 +435,12 @@ class _Period:
         return not self.isInstant
 
 
+def parsePeriod(perStr):
+    """A period string (an instant, or a start/end time interval) as a _Period, or None if the
+    string is not a period."""
+    return _parsePeriod(perStr)
+
+
 def _parsePeriod(perStr):
     """A period string as a _Period, or None if it is not a period."""
     startStr, _sep, endStr = str(perStr).strip().rpartition("/")

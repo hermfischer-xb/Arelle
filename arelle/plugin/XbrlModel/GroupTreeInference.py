@@ -6,7 +6,8 @@ Group tree inference for the legacy taxonomy loader.
 A legacy XBRL 2.1 DTS carries no explicit cross-role organisation -- the section
 hierarchy that SEC's interactive-data viewer (and our ixbrl-viewer cube view) render as
 an accordion is *derived* from role-naming conventions. This module reconstructs that
-hierarchy as an OIM <<group tree object>> (``xbrl:taxonomy-group`` relationships) so both
+hierarchy as ``xbrl:group-content`` relationships of a network extending the tavi-01
+``xbrl:groupTree`` network, so both
 object-semantics consumers and viewers can drill down through sections rather than facing
 a flat list of cubes.
 
@@ -27,20 +28,20 @@ Two jurisdiction strategies, selected by which base taxonomy the resolved DTS co
 When neither base taxonomy is present, no group tree is produced and the caller emits a
 flat group listing (the viewer falls back to a flat cube view).
 
-``xbrl:taxonomy-group`` relationships MUST target a <<group object>> QName
-(oimte:invalidTaxonomyGroupTarget), so the intermediate *category* nodes (Cover,
+A group tree relationship from xbrl:rootSource MUST target a <<group object>>
+(oimte:invalidRelationshipTargetObject), so the intermediate *category* nodes (Cover,
 Statements, ...) -- which are not roles -- are synthesised as abstract group objects with
 labels and returned to the caller to emit alongside the per-role groups. Every top-level
-relationship is anchored to xbrl:rootSource (oim-taxonomy §group tree object).
+relationship is anchored to xbrl:rootSource (tavi-01 §Group tree).
 """
 from __future__ import annotations
 
 import re
 from typing import Optional
 
-# Root anchor for top-level groups in a group tree (oim-taxonomy §group tree object): the
-# taxonomy-group `source` of a top-level group is xbrl:rootSource, not the model QName, so a
-# tree imported from a base taxonomy re-homes under the importing model without rewriting.
+# Root anchor for top-level groups in the group tree (tavi-01 §Group tree): the source of a
+# top-level group's relationship is xbrl:rootSource, not the model QName, so a tree imported
+# from a base taxonomy re-homes under the importing model without rewriting.
 _ROOT_SOURCE = "xbrl:rootSource"
 
 # ---- strategy detection -----------------------------------------------------------------
@@ -90,7 +91,7 @@ def _catGroupName(prefix: str, cat: str) -> str:
 
 class _TreeBuilder:
     """Accumulates synthesised category groups (created lazily, once each) and the ordered
-    taxonomy-group relationships, keeping every top-level category rooted at the model."""
+    group tree relationships, keeping every top-level category rooted at xbrl:rootSource."""
     def __init__(self, modelName: str, catLabels: dict[str, str]):
         self.modelName = modelName
         self.prefix = _prefixOf(modelName)
@@ -117,11 +118,11 @@ class _TreeBuilder:
     def add(self, sourceGroup: str, targetGroup: str) -> None:
         self._childrenOf.setdefault(sourceGroup, []).append(targetGroup)
 
-    def groupTree(self, canonicalOrder: list[str]) -> Optional[dict]:
+    def groupTree(self, canonicalOrder: list[str]) -> Optional[list[dict]]:
         """Emit relationships: xbrl:rootSource -> category (in canonicalOrder), then each
         parent -> its children in insertion order. Returns None when nothing was placed.
-        Top-level groups are anchored to xbrl:rootSource per oim-taxonomy §group tree object
-        (the root source, not the model QName, so an imported tree re-homes cleanly)."""
+        Top-level groups are anchored to xbrl:rootSource per tavi-01 §Group tree (the root
+        source, not the model QName, so an imported tree re-homes cleanly)."""
         rels: list[dict] = []
         order = 0
         seenCats = [c for c in canonicalOrder if c in self._catGroup]
@@ -132,10 +133,7 @@ class _TreeBuilder:
         for sourceGroup, targets in self._childrenOf.items():
             for i, tgt in enumerate(targets, start=1):
                 rels.append({"source": sourceGroup, "target": tgt, "order": i})
-        if not rels:
-            return None
-        treeLocal = self.modelName.partition(":")[2] or "model"
-        return {"name": f"{self.prefix}:{treeLocal}GroupTree", "relationships": rels}
+        return rels or None
 
 
 # ---- SEC strategy (ported from EDGAR/render/Summary.py) ---------------------------------
@@ -360,8 +358,9 @@ def inferGroupTree(modelXbrl, modelName: str, roleGroups: list[tuple[str, str]])
     ``modelName``  -- the model's QName string; the root source of top-level relationships.
     ``roleGroups`` -- ``[(roleUri, groupName), ...]`` for the per-role groups already emitted.
 
-    Returns ``(groupTree | None, extraGroups, extraLabels)``: the group tree dict (a
-    ``groupTree`` singleton), any synthesised category group objects, and their labels.
+    Returns ``(groupTreeRels | None, extraGroups, extraLabels)``: the group-to-group
+    relationships for a network extending xbrl:groupTree (the caller adds the group contents),
+    any synthesised category group objects, and their labels.
     Returns ``(None, [], [])`` when no jurisdiction strategy applies."""
     strategy = _detectStrategy(modelXbrl)
     if strategy is None or not roleGroups:

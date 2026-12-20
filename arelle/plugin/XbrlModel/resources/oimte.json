@@ -340,12 +340,12 @@
                     },
                     {
                         "source": "oimte:OIMErrorClassDomain",
-                        "target": "oimte:invalidTaxonomyGroupSource",
+                        "target": "oimte:groupContentOutsideGroupTree",
                         "order": 52
                     },
                     {
                         "source": "oimte:OIMErrorClassDomain",
-                        "target": "oimte:invalidTaxonomyGroupTarget",
+                        "target": "oimte:groupInMultipleLocations",
                         "order": 53
                     },
                     {
@@ -564,6 +564,10 @@
                     {
                         "source": "oimte:OIMErrorClassDomain",
                         "target": "oimte:duplicateUnitDefinition"
+                    },
+                    {
+                        "source": "oimte:OIMErrorClassDomain",
+                        "target": "oimte:invalidExcludedExtension"
                     }
                 ]
             }
@@ -1282,7 +1286,7 @@
                 ]
             },
             {
-                "name": "oimte:invalidTaxonomyGroupSource",
+                "name": "oimte:groupContentOutsideGroupTree",
                 "domainClasses": [
                     "oimte:OIMErrorClassDomain"
                 ],
@@ -1294,7 +1298,7 @@
                 ]
             },
             {
-                "name": "oimte:invalidTaxonomyGroupTarget",
+                "name": "oimte:groupInMultipleLocations",
                 "domainClasses": [
                     "oimte:OIMErrorClassDomain"
                 ],
@@ -2218,31 +2222,7 @@
                 ]
             },
             {
-                "name": "oimte:taxonomyGroupInNetwork",
-                "domainClasses": [
-                    "oimte:OIMErrorClassDomain"
-                ],
-                "properties": [
-                    {
-                        "property": "xbrl:severity",
-                        "value": "error"
-                    }
-                ]
-            },
-            {
                 "name": "oimte:invalidCalculationRelationship",
-                "domainClasses": [
-                    "oimte:OIMErrorClassDomain"
-                ],
-                "properties": [
-                    {
-                        "property": "xbrl:severity",
-                        "value": "error"
-                    }
-                ]
-            },
-            {
-                "name": "oimte:invalidGroupContentForObject",
                 "domainClasses": [
                     "oimte:OIMErrorClassDomain"
                 ],
@@ -2543,6 +2523,18 @@
             },
             {
                 "name": "oimte:duplicateUnitDefinition",
+                "domainClasses": [
+                    "oimte:OIMErrorClassDomain"
+                ],
+                "properties": [
+                    {
+                        "property": "xbrl:severity",
+                        "value": "error"
+                    }
+                ]
+            },
+            {
+                "name": "oimte:invalidExcludedExtension",
                 "domainClasses": [
                     "oimte:OIMErrorClassDomain"
                 ],
@@ -3005,12 +2997,12 @@
                     },
                     {
                         "source": "oimte:GroupTreeErrors",
-                        "target": "oimte:invalidTaxonomyGroupSource",
+                        "target": "oimte:groupContentOutsideGroupTree",
                         "order": 1
                     },
                     {
                         "source": "oimte:GroupTreeErrors",
-                        "target": "oimte:invalidTaxonomyGroupTarget",
+                        "target": "oimte:groupInMultipleLocations",
                         "order": 2
                     },
                     {
@@ -3249,10 +3241,6 @@
                     {
                         "source": "xbrl:rootSource",
                         "target": "xbrl:importTaxonomyObject"
-                    },
-                    {
-                        "source": "xbrl:rootSource",
-                        "target": "xbrl:groupTreeObject"
                     },
                     {
                         "source": "xbrl:rootSource",
@@ -3588,13 +3576,13 @@
                         "order": 7
                     },
                     {
-                        "source": "xbrl:groupTreeObject",
-                        "target": "oimte:invalidTaxonomyGroupSource",
+                        "source": "xbrl:networkObject",
+                        "target": "oimte:groupContentOutsideGroupTree",
                         "order": 1
                     },
                     {
-                        "source": "xbrl:groupTreeObject",
-                        "target": "oimte:invalidTaxonomyGroupTarget",
+                        "source": "xbrl:networkObject",
+                        "target": "oimte:groupInMultipleLocations",
                         "order": 2
                     },
                     {
@@ -3827,15 +3815,7 @@
                     },
                     {
                         "source": "xbrl:networkObject",
-                        "target": "oimte:taxonomyGroupInNetwork"
-                    },
-                    {
-                        "source": "xbrl:networkObject",
                         "target": "oimte:invalidCalculationRelationship"
-                    },
-                    {
-                        "source": "xbrl:groupTreeObject",
-                        "target": "oimte:invalidObjectType"
                     },
                     {
                         "source": "xbrl:factSourceObject",
@@ -5549,39 +5529,27 @@
                 "labelType": "xbrl:documentation"
             },
             {
-                "forObject": "oimte:invalidTaxonomyGroupSource",
+                "forObject": "oimte:groupContentOutsideGroupTree",
                 "language": "en",
-                "value": "Invalid Taxonomy Group Source",
+                "value": "Group Content Outside Group Tree",
                 "labelType": "xbrl:label"
             },
             {
-                "forObject": "oimte:invalidTaxonomyGroupSource",
+                "forObject": "oimte:groupContentOutsideGroupTree",
                 "language": "en",
-                "value": "The source '{sourceName}' in the group tree relationship is not valid. The source must be either a taxonomy object or a group object.",
-                "labelType": "xbrl:errorMessage"
-            },
-            {
-                "forObject": "oimte:invalidTaxonomyGroupSource",
-                "language": "en",
-                "value": "This error is generated when a relationship in the group tree object has a source that is neither a taxonomy object nor a group object. Group tree relationships can originate from the taxonomy itself (for top-level groups) or from group objects (for nested groups within the hierarchy).",
+                "value": "The xbrl:group-content relationship type MUST only be used by the xbrl:groupTree network object and by network objects that extend it. See tavi-01 Group content relationship constraints.",
                 "labelType": "xbrl:documentation"
             },
             {
-                "forObject": "oimte:invalidTaxonomyGroupTarget",
+                "forObject": "oimte:groupInMultipleLocations",
                 "language": "en",
-                "value": "Invalid Taxonomy Group Target",
+                "value": "Group In Multiple Locations",
                 "labelType": "xbrl:label"
             },
             {
-                "forObject": "oimte:invalidTaxonomyGroupTarget",
+                "forObject": "oimte:groupInMultipleLocations",
                 "language": "en",
-                "value": "The target '{targetName}' in the group tree relationship is not valid. The target must be a group object.",
-                "labelType": "xbrl:errorMessage"
-            },
-            {
-                "forObject": "oimte:invalidTaxonomyGroupTarget",
-                "language": "en",
-                "value": "This error occurs when a relationship in the group tree object has a target that is not a group object. All group tree relationships must target group objects, as the purpose of the group tree is to organize groups hierarchically. Only group objects are valid targets for these relationships.",
+                "value": "A group object MUST NOT be the target of more than one relationship in the group tree of the resolved model. Identical relationships contributed by different modules are merged and do not break this constraint. See tavi-01 Group tree constraints.",
                 "labelType": "xbrl:documentation"
             },
             {
@@ -6389,24 +6357,6 @@
                 "value": "Raised when a referenceType specifies an ordered property that is not valid for use on reference objects. Ordered properties must be applicable to the reference object type."
             },
             {
-                "forObject": "oimte:taxonomyGroupInNetwork",
-                "language": "en",
-                "labelType": "xbrl:label",
-                "value": "Taxonomy Group In Network"
-            },
-            {
-                "forObject": "oimte:taxonomyGroupInNetwork",
-                "language": "en",
-                "labelType": "xbrl:errorMessage",
-                "value": "The taxonomy-group relationship type is only valid in a groupTree object and cannot be used in network '{networkName}'."
-            },
-            {
-                "forObject": "oimte:taxonomyGroupInNetwork",
-                "language": "en",
-                "labelType": "xbrl:documentation",
-                "value": "Raised when a taxonomy-group relationship type is used in a network object. The xbrl:taxonomy-group relationship type is reserved for use within groupTree objects and must not appear in regular networks."
-            },
-            {
                 "forObject": "oimte:invalidCalculationRelationship",
                 "language": "en",
                 "labelType": "xbrl:label",
@@ -6693,6 +6643,18 @@
                 "language": "en",
                 "labelType": "xbrl:documentation",
                 "value": "Two unit objects in the same namespace MUST NOT declare the same composite unit equivalence. See tavi-01 Unit object constraints."
+            },
+            {
+                "forObject": "oimte:invalidExcludedExtension",
+                "language": "en",
+                "labelType": "xbrl:label",
+                "value": "Invalid Excluded Extension"
+            },
+            {
+                "forObject": "oimte:invalidExcludedExtension",
+                "language": "en",
+                "labelType": "xbrl:documentation",
+                "value": "Each expanded name in the excludeExtensions property of an import taxonomy object MUST be the name of a network object that is not defined in the imported module. See tavi-05 Import taxonomy object constraints."
             }
         ],
         "references": [
@@ -14482,9 +14444,9 @@
                 ]
             },
             {
-                "name": "oimte:invalidTaxonomyGroupSourceReference",
+                "name": "oimte:groupContentOutsideGroupTreeReference",
                 "forObjects": [
-                    "oimte:invalidTaxonomyGroupSource"
+                    "oimte:groupContentOutsideGroupTree"
                 ],
                 "referenceType": "xbrl:conformanceTestReference",
                 "language": "en",
@@ -14508,9 +14470,9 @@
                 ]
             },
             {
-                "name": "oimte:invalidTaxonomyGroupTargetReference",
+                "name": "oimte:groupInMultipleLocationsReference",
                 "forObjects": [
-                    "oimte:invalidTaxonomyGroupTarget"
+                    "oimte:groupInMultipleLocations"
                 ],
                 "referenceType": "xbrl:conformanceTestReference",
                 "language": "en",
@@ -14530,36 +14492,6 @@
                     {
                         "property": "xbrl:specificationErrorURI",
                         "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#GROUP-InvalidTaxonomyGroupTarget"
-                    }
-                ]
-            },
-            {
-                "name": "oimte:taxonomyGroupInNetworkReference",
-                "forObjects": [
-                    "oimte:taxonomyGroupInNetwork"
-                ],
-                "referenceType": "xbrl:conformanceTestReference",
-                "language": "en",
-                "properties": [
-                    {
-                        "property": "xbrl:conformanceTestFileName",
-                        "value": "NETWORK-TaxonomyGroupInNetwork.json"
-                    },
-                    {
-                        "property": "xbrl:conformanceStatus",
-                        "value": "❌ Fail"
-                    },
-                    {
-                        "property": "xbrl:conformanceErrorsProduced",
-                        "value": "1"
-                    },
-                    {
-                        "property": "xbrl:conformanceTestDescription",
-                        "value": "A network object uses xbrl:taxonomy-group as its relationshipTypeName. The taxonomy-group relationship type MUST only be used within the groupTree object and MUST NOT be used in network objects."
-                    },
-                    {
-                        "property": "xbrl:specificationErrorURI",
-                        "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#NETWORK-TaxonomyGroupInNetwork"
                     }
                 ]
             },
@@ -19562,66 +19494,6 @@
                     {
                         "property": "xbrl:specificationErrorURI",
                         "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#GROUP-InvalidGroupObject"
-                    }
-                ]
-            },
-            {
-                "name": "oimte:invalidGroupContentForObjectReference",
-                "forObjects": [
-                    "oimte:invalidGroupContentForObject"
-                ],
-                "referenceType": "xbrl:conformanceTestReference",
-                "language": "en",
-                "properties": [
-                    {
-                        "property": "xbrl:conformanceTestFileName",
-                        "value": "GROUP-InvalidGroupContentForObject.json"
-                    },
-                    {
-                        "property": "xbrl:conformanceStatus",
-                        "value": "❌ Fail"
-                    },
-                    {
-                        "property": "xbrl:conformanceErrorsProduced",
-                        "value": "1"
-                    },
-                    {
-                        "property": "xbrl:conformanceTestDescription",
-                        "value": "The groupContent forObject 'exp:Revenue' is a concept object. Only network, cube, or tableTemplate object QNames are permitted as groupContent forObject."
-                    },
-                    {
-                        "property": "xbrl:specificationErrorURI",
-                        "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#error-oimte-invalidgroupcontentforobject"
-                    }
-                ]
-            },
-            {
-                "name": "oimte:invalidGroupContentForObjectValidReference",
-                "forObjects": [
-                    "oimte:invalidGroupContentForObject"
-                ],
-                "referenceType": "xbrl:conformanceTestReference",
-                "language": "en",
-                "properties": [
-                    {
-                        "property": "xbrl:conformanceTestFileName",
-                        "value": "GROUP-ValidGroupContentForObject.json"
-                    },
-                    {
-                        "property": "xbrl:conformanceStatus",
-                        "value": "✅ Pass"
-                    },
-                    {
-                        "property": "xbrl:conformanceErrorsProduced",
-                        "value": "0"
-                    },
-                    {
-                        "property": "xbrl:conformanceTestDescription",
-                        "value": "A valid groupContent with forObject referencing a network and a cube object QName."
-                    },
-                    {
-                        "property": "xbrl:specificationErrorURI",
-                        "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#error-oimte-invalidgroupcontentforobject"
                     }
                 ]
             },

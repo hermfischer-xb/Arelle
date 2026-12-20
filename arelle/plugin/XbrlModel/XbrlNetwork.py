@@ -112,29 +112,12 @@ class XbrlNetwork(XbrlReferencableModelObject, XbrlRelationshipSet):
 
     @property
     def group(self) -> Optional["XbrlGroup"]:
-        """The XbrlGroup whose groupContents includes this network, or None.
-
-        Walks the compiled model's XbrlGroupContent objects looking for one
-        whose forObject is this network's name, then resolves the
-        groupContent's groupName to its XbrlGroup.
-        """
+        """The XbrlGroup whose group tree relationships include this network, or None."""
         nm = getattr(self, "name", None)
         mdl = self.xbrlCompMdl
         if nm is None or mdl is None:
             return None
-        # Lazily cache reverse index { networkName : XbrlGroup } on the model.
-        cache = getattr(mdl, "_networkGroupIndex", None)
-        if cache is None:
-            cache = {}
-            for mod in getattr(mdl, "xbrlModels", {}).values():
-                for gc in getattr(mod, "groupContents", ()) or ():
-                    gName = getattr(gc, "groupName", None)
-                    grp = mdl.namedObjects.get(gName) if gName is not None else None
-                    relName = getattr(gc, "forObject", None)
-                    if relName is not None:
-                        cache.setdefault(relName, grp)
-            mdl._networkGroupIndex = cache
-        return cache.get(nm)
+        return mdl.containingGroup(nm)
 
     @property
     def roleUri(self) -> Optional[str]:

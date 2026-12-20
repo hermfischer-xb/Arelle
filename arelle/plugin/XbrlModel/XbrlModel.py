@@ -13,8 +13,8 @@ from ordered_set import OrderedSet
 from .XbrlCube import XbrlCube
 from .XbrlConcept import XbrlConcept, XbrlDataType
 from .XbrlDimension import XbrlDomainNetwork
-from .XbrlGroup import XbrlGroupContent
-from .XbrlConst import qnXbrlRootSource
+from .XbrlGroup import XbrlGroup
+from .XbrlConst import qnXbrlRootSource, qnXbrlGroupTree
 from .XbrlNetwork import XbrlNetwork
 from .XbrlReference import XbrlReference
 from .XbrlFact import XbrlFact, XbrlFootnote
@@ -37,6 +37,7 @@ def castToXbrlCompiledModel(modelXbrl, isReport=False):
         modelXbrl._referenceObjectsByNameCache = None
         modelXbrl._referenceObjectsByForObjectCache = None
         modelXbrl._impliedObjectNamespaces = None
+        modelXbrl._groupTreeCache = None
     return modelXbrl
 
 
@@ -78,6 +79,7 @@ class XbrlCompiledModel(ModelXbrl): # complete wrapper for ModelXbrl
         self._referenceObjectsByNameCache: Optional[defaultdict[QName, list[XbrlReference]]] = None
         self._referenceObjectsByForObjectCache: Optional[defaultdict[QName, list[XbrlReference]]] = None
         self._impliedObjectNamespaces: Optional[dict[str, Any]] = None  # built lazily
+        self._groupTreeCache: Optional[dict[str, Any]] = None  # resolved xbrl:groupTree, built lazily
 
 
     @property
@@ -225,6 +227,7 @@ class XbrlCompiledModel(ModelXbrl): # complete wrapper for ModelXbrl
         self._effectiveCubeExtensionCache.clear()
         self._referenceObjectsByNameCache = None
         self._referenceObjectsByForObjectCache = None
+        self._groupTreeCache = None
         # the cube-concept candidate index (ValidateCubes) derives from allowedMembers, which
         # depend on effective relationships -- rebuild it if those change
         self._cubeConceptCandidateIndexCache = None
@@ -309,7 +312,6 @@ class XbrlCompiledModel(ModelXbrl): # complete wrapper for ModelXbrl
         visiting.add(cacheKey)
 
         relList = []    # [relObj]
-        # a groupTree carries relationships but is not an extensible object, so it has no extends
         extends = getattr(obj, "extends", None)
         if extends is not None:
             targetObj = self.namedObjects.get(extends)
@@ -397,6 +399,90 @@ class XbrlCompiledModel(ModelXbrl): # complete wrapper for ModelXbrl
 
     def effectiveRelationshipRoots(self, obj):
         return self._effectiveRelationshipSet(obj)["roots"]
+
+    # ── Group tree (tavi-01 §Group tree) ───────────────────────────────
+    #
+    # The group tree is the xbrl:groupTree network defined (with no relationships) in the
+    # xbrl:base core module. Modules add groups, sub-groups and group contents with networks
+    # that extend xbrl:groupTree. An extending object cannot itself be extended, so the resolved
+    # tree is the base network plus every network whose extends names xbrl:groupTree. Identical
+    # relationships contributed by different networks are merged into one (§Network object
+    # constraints), and the merged set is ordered by the relationship order property.
+    #
+    # Network validation appends an extending network's relationships to its base network, so
+    # the base may already hold them; the merge by relationship key makes that harmless.
+
+    def _resolvedGroupTree(self):
+        cached = getattr(self, "_groupTreeCache", None)
+        if cached is not None:
+            return cached
+        baseObj = self.namedObjects.get(qnXbrlGroupTree)
+        contributors = [baseObj] if isinstance(baseObj, XbrlNetwork) else []
+        for module in self.xbrlModels.values():
+            for ntwkObj in module.networks or ():
+                if ntwkObj is not baseObj and getattr(ntwkObj, "extends", None) == qnXbrlGroupTree:
+                    contributors.append(ntwkObj)
+        relList = []
+        relKeys = set()
+        for ntwkObj in contributors:
+            for relObj in ntwkObj.relationships or ():
+                relKey = (relObj.source, relObj.target, getattr(relObj, "order", None))
+                if relKey not in relKeys:
+                    relKeys.add(relKey)
+                    relList.append(relObj)
+        relList.sort(key=lambda relObj: (0, relObj.order) if getattr(relObj, "order", None) is not None else (1, 0))
+        relationshipsFrom = defaultdict(list)
+        relationshipsTo = defaultdict(list)
+        contents = defaultdict(OrderedSet)  # group name -> its contents (targets that are not groups)
+        groupOf = {}                        # content or sub-group name -> containing group name
+        for relObj in relList:
+            relationshipsFrom[relObj.source].append(relObj)
+            relationshipsTo[relObj.target].append(relObj)
+            if relObj.source != qnXbrlRootSource:
+                groupOf.setdefault(relObj.target, relObj.source)
+                if not isinstance(self.namedObjects.get(relObj.target), XbrlGroup):
+                    contents[relObj.source].add(relObj.target)
+        self._groupTreeCache = cached = {
+            "networks": contributors,
+            "relationships": relList,
+            "relationshipsFrom": relationshipsFrom,
+            "relationshipsTo": relationshipsTo,
+            "roots": OrderedSet(relObj.target for relObj in relationshipsFrom.get(qnXbrlRootSource, ())),
+            "contents": contents,
+            "groupOf": groupOf,
+        }
+        return cached
+
+    @property
+    def groupTreeNetworks(self):
+        """The xbrl:groupTree network and the networks that extend it."""
+        return self._resolvedGroupTree()["networks"]
+
+    @property
+    def groupTreeRelationships(self):
+        """The merged, ordered relationships of the resolved group tree."""
+        return self._resolvedGroupTree()["relationships"]
+
+    @property
+    def groupTreeRelationshipsFrom(self):
+        return self._resolvedGroupTree()["relationshipsFrom"]
+
+    @property
+    def groupTreeRoots(self):
+        """The top-level groups: targets of xbrl:rootSource relationships in the group tree."""
+        return self._resolvedGroupTree()["roots"]
+
+    @property
+    def groupContents(self):
+        """{group name: OrderedSet of the networks, domain networks, cubes and table templates in
+        that group}, in group tree relationship order. Sub-groups are not contents."""
+        return self._resolvedGroupTree()["contents"]
+
+    def containingGroup(self, qn: QName) -> Optional[XbrlGroup]:
+        """The group object whose group tree relationships include qn as a content or sub-group."""
+        grpQn = self._resolvedGroupTree()["groupOf"].get(qn)
+        grpObj = self.namedObjects.get(grpQn) if grpQn is not None else None
+        return grpObj if isinstance(grpObj, XbrlGroup) else None
 
     def _effectiveCubeExtensionSet(self, cubeObj, visiting: Optional[set[int]] = None):
         cacheKey = getattr(cubeObj, "xbrlMdlObjIndex", None)

@@ -16,7 +16,7 @@ from .XbrlConst import xbrl
 from .XbrlCube import XbrlCube, XbrlCubeType, XbrlCubeDimension, XbrlPeriodConstraint, XbrlDateResolution
 from .XbrlDimension import XbrlDimension, XbrlDomainNetwork, XbrlDomainClass, XbrlMember
 from .XbrlEntity import XbrlEntity
-from .XbrlGroup import XbrlGroup, XbrlGroupContent, XbrlGroupTree
+from .XbrlGroup import XbrlGroup
 from .XbrlLabel import XbrlLabel, XbrlLabelType
 from .XbrlNetwork import XbrlNetwork, XbrlRelationship, XbrlRelationshipType, XbrlRelationshipConstraint
 from .XbrlProperty import XbrlProperty, XbrlPropertyType
@@ -25,6 +25,7 @@ from .XbrlFact import XbrlFact, XbrlFactLocatorType, XbrlValueSource, XbrlSource
 from .XbrlModel import XbrlCompiledModel
 from .XbrlTransform import XbrlTransform
 from .XbrlUnit import XbrlUnit, XbrlQuantityType
+from .XbrlPeriod import XbrlPeriod
 from .XbrlTypes import XbrlModuleAlias, QNameKeyType, NonemptySet
 from .XbrlObject import XbrlModelObject, XbrlReferencableModelObject
 from .XbrlLayout import XbrlLayout, XbrlDataTable, XbrlAxis, XbrlAxisHeader
@@ -87,8 +88,6 @@ class XbrlModule(XbrlModelObject):
     footnotes: Optional[NonemptySet[XbrlFootnote]] #  (optional) ordered set of footnote objects.
     tableTemplates: Optional[NonemptySet[XbrlTableTemplate]] # (optional) ordered set of tableTemplate objects.
     groups: Optional[NonemptySet[XbrlGroup]] #  (optional) ordered set of group objects.
-    groupContents: Optional[NonemptySet[XbrlGroupContent]] # ordered set of groupContent objects that link a group QName to a list of network or cube objects.
-    groupTree: Optional[XbrlGroupTree] # (optional) A groupTree object that defines the hierarchical organization of groups within the taxonomy. Unlike groupContents which links groups to networks and cubes, groupTree organizes the groups themselves into a tree structure. The taxonomy serves as the root by being referenced as the source in top-level relationships. Only one groupTree object is allowed per taxonomy.
     headings: Optional[NonemptySet[XbrlHeading]] # ordered set of heading objects.
     jsonTemplateMaps: Optional[NonemptySet[XbrlJSONTemplateMap]] # (optional) ordered set of JSON template map objects that define mappings from taxonomy objects to JSON templates for rendering in user interfaces or forms.
     labels: Optional[NonemptySet[XbrlLabel]] # (optional) ordered set of label objects.
@@ -96,6 +95,7 @@ class XbrlModule(XbrlModelObject):
     members: Optional[NonemptySet[XbrlMember]] #  (optional) ordered set of member objects.
     moduleTypes: Optional[NonemptySet[XbrlModuleType]] # (optional) ordered set of module type objects.
     networks: Optional[NonemptySet[XbrlNetwork]] # (optional) ordered set of network objects.
+    periods: Optional[NonemptySet[XbrlPeriod]] # (optional) ordered set of period objects.
     propertyTypes: Optional[NonemptySet[XbrlPropertyType]] # (optional) ordered set of propertyType objects.
     quantityTypes: Optional[NonemptySet[XbrlQuantityType]] # (optional) ordered set of quantity type objects.
     references: Optional[NonemptySet[XbrlReference]] # (optional) ordered set of reference objects.
@@ -133,7 +133,6 @@ referencableObjectTypes = {
         qname(xbrl, "xbrl:finalTaxonomyObject"): XbrlFinalTaxonomy,
         qname(xbrl, "xbrl:footnoteObject"): XbrlFootnote,
         qname(xbrl, "xbrl:groupObject"): XbrlGroup,
-        qname(xbrl, "xbrl:groupTreeObject"): XbrlGroupTree,
         qname(xbrl, "xbrl:jsonTemplateMapObject"): XbrlJSONTemplateMap,
         qname(xbrl, "xbrl:networkObject"): XbrlNetwork,
         qname(xbrl, "xbrl:relationshipTypeObject"): XbrlRelationshipType,
@@ -141,6 +140,7 @@ referencableObjectTypes = {
         qname(xbrl, "xbrl:referenceObject"): XbrlReference,
         qname(xbrl, "xbrl:unitObject"): XbrlUnit,
         qname(xbrl, "xbrl:quantityTypeObject"): XbrlQuantityType,
+        qname(xbrl, "xbrl:periodObject"): XbrlPeriod,
         qname(xbrl, "xbrl:dataTypeObject"): XbrlDataType,
         qname(xbrl, "xbrl:propertyTypeObject"): XbrlPropertyType,
         qname(xbrl, "xbrl:labelTypeObject"): XbrlLabelType,
@@ -158,7 +158,6 @@ nonReferencableObjectTypes = {
         qname(xbrl, "xbrl:cubeDimensionObject"): XbrlCubeDimension,
         qname(xbrl, "xbrl:valueSourceObject"): XbrlValueSource,
         qname(xbrl, "xbrl:sourceLocatorObject"): XbrlSourceLocator,
-        qname(xbrl, "xbrl:groupContentObject"): XbrlGroupContent,
         qname(xbrl, "xbrl:impliedObjectObject"): XbrlImpliedObject,
         qname(xbrl, "xbrl:namespacePrefixObject"): XbrlNamespacePrefix,
         qname(xbrl, "xbrl:periodConstraintObject"): XbrlPeriodConstraint,

@@ -3,9 +3,9 @@ See COPYRIGHT.md for copyright information.
 '''
 from .ErrorCatalog import emit_error
 from .XbrlEntity import XbrlEntity
-from .XbrlGroup import XbrlGroupTree, XbrlGroupContent
 from .XbrlImportTaxonomy import XbrlImportTaxonomy, XbrlFinalTaxonomy
 from .XbrlLabel import XbrlLabel
+from .XbrlNetwork import XbrlNetwork
 from .XbrlModule import XbrlModule, xbrlObjectTypes, xbrlObjectQNames, referencableObjectTypes
 from .XbrlObject import XbrlReferencableModelObject
 from .XbrlFact import XbrlFact, XbrlFootnote
@@ -40,12 +40,9 @@ def validateImportFamily(compMdl, module, oimFile, *, assertObjectType, validate
                 clsForObjType = xbrlObjectTypes[qnObjType]
                 # xbrl:labelObject is explicitly importable (oim-taxonomy §5919 — used to side-load
                 # labels, e.g. in additional languages); it is not in the forbidden list (§5966-5968)
-                # even though it is a non-referencable object type. xbrl:groupContentObject is likewise
-                # importable by type (selective group-content import): an imported group content object
-                # does not import the object QName in its forObject as a dependent object, so an orphaned
-                # group content is dropped by orphan cleanup rather than pulling in its forObject target.
+                # even though it is a non-referencable object type.
                 # (xbrl:referenceObject is already referencable, so it passes the check below.)
-                if clsForObjType in (XbrlLabel, XbrlGroupContent):
+                if clsForObjType == XbrlLabel:
                     pass
                 elif clsForObjType == XbrlModule:
                     emit_error(compMdl, "oimte:invalidImportObjectType",
@@ -55,14 +52,6 @@ def validateImportFamily(compMdl, module, oimFile, *, assertObjectType, validate
                     emit_error(compMdl, "oimte:invalidImportObjectType",
                                _("The importObjectTypes property MUST not include the finalTaxonomyObject: %(qname)s."),
                                xbrlObject=impTxObj, qname=qnObjType)
-                elif clsForObjType == XbrlGroupTree:
-                    # The groupTree is a singleton, imported automatically with the model (unless
-                    # excludeGroupTree); it MUST NOT be named in importObjectTypes (oim-taxonomy
-                    # §5593). The former oimte:groupTreeNotImportable code was removed when the tree
-                    # became importable, so this reuses the generic invalidImportObjectType.
-                    emit_error(compMdl, "oimte:invalidImportObjectType",
-                               _("The importObjectTypes property MUST not include the groupTreeObject: %(qname)s."),
-                               xbrlObject=impTxObj, qname=qnObjType)
                 elif qnObjType not in referencableObjectTypes and clsForObjType != XbrlLabel:
                     emit_error(compMdl, "oimte:invalidImportObjectType",
                                _("The importObjectTypes property MUST specify a referencable taxonomy component object: %(qname)s is non-referencable."),
@@ -71,6 +60,15 @@ def validateImportFamily(compMdl, module, oimFile, *, assertObjectType, validate
                 emit_error(compMdl, "oimte:invalidImportObjectType",
                            _("The importObjectTypes property MUST specify valid OIM object types, %(qname)s is not valid."),
                            xbrlObject=impTxObj, qname=qnObjType)
+        # tavi-05: each excludeExtensions name MUST be a network object not defined in the imported
+        # module (the relationships of a network defined there are part of its definition).
+        impMdlObj = getattr(impTxObj, "_txmyModule", None)
+        for exclQn in impTxObj.excludeExtensions or ():
+            exclObj = compMdl.namedObjects.get(exclQn)
+            if not isinstance(exclObj, XbrlNetwork) or (impMdlObj is not None and exclObj.module is impMdlObj):
+                emit_error(compMdl, "oimte:invalidExcludedExtension",
+                           _("The importTaxonomy %(moduleName)s excludeExtensions %(qname)s MUST name a network object not defined in the imported module."),
+                           xbrlObject=impTxObj, moduleName=impMdlName, qname=exclQn)
         # conflicting import properties: excludeLabels with label selections
         if getattr(impTxObj, "excludeLabels", False) and getattr(impTxObj, "selections", None):
             for selObj in impTxObj.selections:

@@ -6,7 +6,8 @@ import regex as re, inspect
 from bitarray import bitarray
 from arelle.oim.Load import EMPTY_DICT
 from arelle.ModelValue import QName
-from .XbrlConst import qnXbrlImportTaxonomyObj
+from ordered_set import OrderedSet
+from .XbrlConst import qnXbrlImportTaxonomyObj, qnXbrlGroupTree, qnXbrlRootSource
 from .XbrlLabel import XbrlLabel
 from .XbrlModule import xbrlObjectTypes, xbrlObjectQNames
 from .XbrlObject import DEREFERENCE_OBJECT
@@ -202,6 +203,8 @@ def applyDeferredImportPruning(txmyMdl):
     """After the entire import graph is resolved, compute the union of all
        import selections per module and prune once per module.
     """
+    _excludeExtensions(txmyMdl)
+    selectivelyImported = []
     for moduleName, importEntries in txmyMdl._pendingImportEntries.items():
         moduleObj = importEntries[0]._txmyModule
 
@@ -209,8 +212,6 @@ def applyDeferredImportPruning(txmyMdl):
         unionImportObjectTypes = set()
         unionSelections = []
         allExcludeLabels = True
-        allExcludeGroupContents = True
-        allExcludeGroupTree = True
         anyUnfiltered = False
 
         for entry in importEntries:
@@ -223,16 +224,10 @@ def applyDeferredImportPruning(txmyMdl):
                 unionSelections.extend(entry.selections)
             if not entry.excludeLabels:
                 allExcludeLabels = False
-            if not getattr(entry, "excludeGroupContents", False):
-                allExcludeGroupContents = False
-            if not getattr(entry, "excludeGroupTree", False):
-                allExcludeGroupTree = False
 
-        # exclude* flags apply whether or not the import is otherwise filtered (they only drop the
-        # corresponding objects, they don't select). A module's groupTree/labels are kept unless EVERY
-        # import entry for that module excludes them.
-        if allExcludeGroupTree:
-            _excludeGroupTree(txmyMdl, moduleObj)
+        # excludeLabels applies whether or not the import is otherwise filtered (it only drops
+        # labels, it doesn't select). A module's labels are kept unless EVERY import entry for
+        # that module excludes them.
         if anyUnfiltered:
             if allExcludeLabels:
                 _excludeLabelsOnly(txmyMdl, moduleObj)
@@ -240,22 +235,64 @@ def applyDeferredImportPruning(txmyMdl):
 
         _pruneModuleObjects(txmyMdl, moduleObj,
                            unionImportObjects, unionImportObjectTypes, unionSelections,
-                           allExcludeLabels, allExcludeGroupContents)
+                           allExcludeLabels)
+        selectivelyImported.append(moduleObj)
+
+    # tavi-05 §Importing objects: with a selective import, a group tree relationship that the
+    # module contributes is included only if its source and target are both in the resolved
+    # model. Filtered after every module is pruned, as an endpoint may be in another module.
+    for moduleObj in selectivelyImported:
+        for ntwkObj in moduleObj.networks or ():
+            if getattr(ntwkObj, "extends", None) == qnXbrlGroupTree and ntwkObj.relationships:
+                ntwkObj._selectivelyImported = True # may leave groups with no path from xbrl:rootSource
+                ntwkObj.relationships = OrderedSet(
+                    relObj for relObj in ntwkObj.relationships
+                    if all(qn == qnXbrlRootSource or qn in txmyMdl.namedObjects
+                           for qn in (relObj.source, relObj.target))) or None
 
     del txmyMdl._pendingImportEntries
 
 
-def _excludeGroupTree(txmyMdl, moduleObj):
-    """Exclude an imported module's groupTree object (import excludeGroupTree flag). The groupTree is a
-       single nameless-in-model structural object referenced only from moduleObj.groupTree; dropping that
-       reference and its named registration removes it (its inline relationships become unreachable)."""
-    groupTree = getattr(moduleObj, "groupTree", None)
-    if groupTree is None:
+def _excludeExtensions(txmyMdl):
+    """tavi-05 excludeExtensions: drop the extending networks that an imported module, and the
+       modules it imports, contribute to each named network. The networks themselves and the
+       endpoints of the dropped relationships stay.
+
+       A module reached through several imports keeps an extension unless every path to it
+       excludes it, so its effective exclusion is the intersection, over the import entries that
+       import it, of the entry's excludeExtensions together with the importing module's own
+       effective exclusion. A module that no import entry imports (the entry module) excludes
+       nothing. Solved by iterating to a fixed point from "everything excluded" (None)."""
+    entriesByModule = {}
+    for importEntries in txmyMdl._pendingImportEntries.values():
+        for entry in importEntries:
+            impMdl = getattr(entry, "_txmyModule", None)
+            if impMdl is not None:
+                entriesByModule.setdefault(id(impMdl), (impMdl, []))[1].append(entry)
+    if not any(getattr(entry, "excludeExtensions", None)
+               for _impMdl, entries in entriesByModule.values() for entry in entries):
         return
-    moduleObj.groupTree = None
-    gtName = getattr(groupTree, "name", None)
-    if gtName is not None and gtName in txmyMdl.namedObjects:
-        del txmyMdl.namedObjects[gtName]
+    excluded = {key: None for key in entriesByModule}  # None = not yet bounded (everything)
+    changed = True
+    while changed:
+        changed = False
+        for key, (impMdl, entries) in entriesByModule.items():
+            result = None
+            for entry in entries:
+                importerExcl = excluded.get(id(entry.module), frozenset()) # entry module: nothing
+                if importerExcl is None:
+                    continue # importer not yet bounded: places no limit on this module
+                entryExcl = frozenset(getattr(entry, "excludeExtensions", None) or ()) | importerExcl
+                result = entryExcl if result is None else result & entryExcl
+            if result is not None and result != excluded[key]:
+                excluded[key] = result
+                changed = True
+    for key, (impMdl, _entries) in entriesByModule.items():
+        exclNames = excluded[key]
+        if exclNames and impMdl.networks:
+            impMdl.networks = OrderedSet(
+                ntwkObj for ntwkObj in impMdl.networks
+                if getattr(ntwkObj, "extends", None) not in exclNames) or None
 
 
 def _excludeLabelsOnly(txmyMdl, moduleObj):
@@ -272,7 +309,7 @@ def _excludeLabelsOnly(txmyMdl, moduleObj):
 
 def _pruneModuleObjects(txmyMdl, moduleObj,
                         importObjects, importObjectTypes, selections,
-                        excludeLabels, excludeGroupContents):
+                        excludeLabels):
     """Core pruning logic: select objects matching the unioned filters,
        transitively select referenced objects, then delete everything else.
     """
@@ -319,13 +356,10 @@ def _pruneModuleObjects(txmyMdl, moduleObj,
                 if i0 <= obj.xbrlMdlObjIndex <= iL:
                     if xbrlObjectQNames[type(obj)] in importObjectTypes:
                         selObjs[obj.xbrlMdlObjIndex - i0] = True
-        # Nameless tag-like objects (e.g. group content objects) are registered in neither
-        # namedObjects nor tagObjects, so the two scans above never reach them. Select those
-        # whose object type is in importObjectTypes by walking this module's object range
-        # directly. An imported group content's forObject is NOT pulled in as a dependent
-        # (referencedObjectsAction skips it); an orphaned group content is then dropped by
-        # cleanOrphanedForObjects. (Labels are nameless too but already covered above; a
-        # second select here is idempotent.)
+        # Nameless objects are registered in neither namedObjects nor tagObjects, so the two
+        # scans above never reach them. Select those whose object type is in importObjectTypes
+        # by walking this module's object range directly. (Labels are nameless too but already
+        # covered above; a second select here is idempotent.)
         for obj in txmyMdl.xbrlObjects[i0:iL + 1]:
             if getattr(obj, "name", None) is None and type(obj) in xbrlObjectQNames \
                     and xbrlObjectQNames[type(obj)] in importObjectTypes:
@@ -380,6 +414,20 @@ def _pruneModuleObjects(txmyMdl, moduleObj,
                     if i0 <= tagObj.xbrlMdlObjIndex <= iL and selObjs[tagObj.xbrlMdlObjIndex - i0]:
                         tagObj.referencedObjectsAction(txmyMdl, selectReferencedObjects)
 
+        # tavi-05: the group tree relationships the module contributes are kept with a selective
+        # import, but are not used to import dependent objects (importing a group does not
+        # import its contents). Select the extending networks and their inline objects only,
+        # after the dependent walk above; applyDeferredImportPruning then drops relationships
+        # whose source or target is not in the resolved model.
+        def selectInline(obj):
+            if getattr(obj, "name", None) is None and i0 <= obj.xbrlMdlObjIndex <= iL:
+                selObjs[obj.xbrlMdlObjIndex - i0] = True
+                obj.referencedObjectsAction(txmyMdl, selectInline)
+            return None
+        for ntwkObj in moduleObj.networks or ():
+            if getattr(ntwkObj, "extends", None) == qnXbrlGroupTree:
+                selectInline(ntwkObj)
+
         # Collect the QNames of in-range objects that are about to be pruned
         # (not selected), before dereferencing removes them from namedObjects.
         prunedNames = [o.name for o in txmyMdl.namedObjects.values()
@@ -408,7 +456,7 @@ def _pruneModuleObjects(txmyMdl, moduleObj,
                     del obj
 
         # A label whose sole forObject was pruned above is now orphaned. Drop it early so the tag index
-        # stays consistent for selective import. (Orphaned labels/references/groupContents are also cleaned
+        # stays consistent for selective import. (Orphaned labels and references are also cleaned
         # comprehensively over the final merged model by cleanOrphanedForObjects — oim-taxonomy orphan
         # cleanup — so references and multi-target cases are handled there rather than per-import.)
         for prunedName in prunedNames:

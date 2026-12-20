@@ -551,6 +551,28 @@ def _dimensionalNetworks(modelXbrl, pfx, emit, relationshipTypes, networks, grou
             groupContents.append({"groupName": grpName, "forObject": netName})
 
 
+def _groupTreeNetwork(groupTreeRels: Optional[list[dict]], groupContents: list[dict]) -> Optional[dict]:
+    """The network extending xbrl:groupTree (tavi-01 §Group tree): the inferred group-to-group
+    relationships followed by each group's contents. A group with contents that the inferred
+    tree does not place becomes a top-level group (from xbrl:rootSource), as every group tree
+    relationship needs a path from the root source."""
+    rels = list(groupTreeRels or ())
+    placed = {rel["target"] for rel in rels}
+    order = sum(1 for rel in rels if rel["source"] == "xbrl:rootSource")
+    for gc in groupContents:
+        if gc["groupName"] not in placed:
+            placed.add(gc["groupName"])
+            order += 1
+            rels.append({"source": "xbrl:rootSource", "target": gc["groupName"], "order": order})
+    seen = set()
+    for gc in groupContents:
+        key = (gc["groupName"], gc["forObject"])
+        if key not in seen:
+            seen.add(key)
+            rels.append({"source": gc["groupName"], "target": gc["forObject"]})
+    return {"extends": "xbrl:groupTree", "relationships": rels} if rels else None
+
+
 def legacyTaxonomyToOimModule(modelXbrl, moduleName: Optional[str] = None,
                               inlineBase: bool = True, calcError=None) -> OrderedDict:
     """Transform a loaded legacy DTS ``modelXbrl`` into an OIM Taxonomy module dict.
@@ -673,8 +695,8 @@ def legacyTaxonomyToOimModule(modelXbrl, moduleName: Optional[str] = None,
         cubeDims: list[dict] = []
         if primaryItems:
             conceptDomName = cubeName + "_ConceptDom"
-            domainNetworks.append({"name": conceptDomName, "root": "xbrl:conceptDomain",
-                                   "relationships": [{"source": "xbrl:conceptDomain", "target": c}
+            domainNetworks.append({"name": conceptDomName, "domainClass": "xbrl:conceptDomain",
+                                   "relationships": [{"source": "xbrl:rootSource", "target": c}
                                                      for c in primaryItems]})
             cubeDims.append({"dimension": "xbrl:concept", "domainNetwork": conceptDomName})
         else:
@@ -748,12 +770,12 @@ def legacyTaxonomyToOimModule(modelXbrl, moduleName: Optional[str] = None,
             domainClasses.setdefault(synth, {"name": synth, "allowedDomainItem": "xbrl:memberObject"})
 
     # ---- 3. infer the group tree (section hierarchy) from role-naming conventions ----
-    # A legacy DTS has no cross-role organisation; reconstruct the SEC/IFRS accordion as a
-    # groupTree object so consumers and viewers can drill down. Category tree nodes are
-    # synthesised as extra abstract groups (with labels). No-op when neither dei nor IFRS
-    # is present (viewer falls back to a flat listing).
+    # A legacy DTS has no cross-role organisation; reconstruct the SEC/IFRS accordion in the
+    # group tree so consumers and viewers can drill down. Category tree nodes are synthesised
+    # as extra abstract groups (with labels). With neither dei nor IFRS present every group
+    # is top-level (viewer falls back to a flat listing).
     modelName = moduleName or (pfx.prefixFor(_documentNs(modelXbrl)) + ":legacyModule")
-    groupTree, catGroups, catLabels = inferGroupTree(modelXbrl, modelName, roleGroups)
+    groupTreeRels, catGroups, catLabels = inferGroupTree(modelXbrl, modelName, roleGroups)
     if catGroups:
         groups.extend(catGroups)
     if catLabels:
@@ -786,8 +808,8 @@ def legacyTaxonomyToOimModule(modelXbrl, moduleName: Optional[str] = None,
     if cubes:         m["cubes"] = cubes
     if cubeTypes:     m["cubeTypes"] = cubeTypes
     if groups:        m["groups"] = groups
-    if groupContents: m["groupContents"] = groupContents
-    if groupTree:     m["groupTree"] = groupTree
+    groupTreeNetwork = _groupTreeNetwork(groupTreeRels, groupContents)
+    if groupTreeNetwork: networks.append(groupTreeNetwork)
     if networks:      m["networks"] = networks
     if relationshipTypes: m["relationshipTypes"] = relationshipTypes
     if labelTypes.declared: m["labelTypes"] = list(labelTypes.declared.values())
@@ -809,6 +831,7 @@ def legacyTaxonomyToOimModule(modelXbrl, moduleName: Optional[str] = None,
 # maps). Order is not significant; objects are merged by their key (name / forObject) so
 # re-declares are idempotent.
 _BASE_SPEC_RESOURCES = ("core-modules/xs-types.json", "core-modules/base.json",
+                        "base-supplement.json", # xbrl:group-content (no core module defines it)
                         "core-modules/quantity.json", "core-modules/types.json",
                         "core-modules/xbrla.json", "core-modules/ref.json",
                         "registry-modules/utr.json", "registry-modules/iso4217.json",
@@ -977,8 +1000,8 @@ def _legacyAccommodationCube(modelXbrl, pfx, dimensions, concepts, domainNetwork
     cubeTypes.append({"name": cubeTypeName, "baseCubeType": "xbrl:reportCube"})
     allConceptsDom = cubeName + "_ConceptDom"
     domainConcepts = _legacyAccommodationCubeConcepts(modelXbrl, pfx, concepts, calcNetNames, networks)
-    domainNetworks.append({"name": allConceptsDom, "root": "xbrl:conceptDomain",
-                           "relationships": [{"source": "xbrl:conceptDomain", "target": c}
+    domainNetworks.append({"name": allConceptsDom, "domainClass": "xbrl:conceptDomain",
+                           "relationships": [{"source": "xbrl:rootSource", "target": c}
                                              for c in sorted(domainConcepts)]})
     cubeDims = [{"dimension": "xbrl:concept", "domainNetwork": allConceptsDom}]
     for coreDim in ("xbrl:period", "xbrl:entity", "xbrl:unit", "xbrl:language"):
@@ -1026,6 +1049,14 @@ def _inlineBaseSpecObjects(oim: OrderedDict) -> None:
                     target.append(obj)
                     if k is not None:
                         keyset.add(k)
+    # A compiled model is resolved and holds no extending objects, so the group tree
+    # relationships go into the inlined xbrl:groupTree network itself.
+    networks = m.get("networks") or []
+    groupTree = next((n for n in networks if n.get("name") == "xbrl:groupTree"), None)
+    if groupTree is not None:
+        for ntwk in [n for n in networks if n.get("extends") == "xbrl:groupTree"]:
+            groupTree.setdefault("relationships", []).extend(ntwk.get("relationships", ()))
+            networks.remove(ntwk)
 
 
 def _objKey(obj):
@@ -1069,9 +1100,11 @@ def _walk(concept, presRel, parentAxis, pfx, primaryItems, axisDims, domainNetwo
             return
         emit.setDimensionDomain(axisName, domRoot)
         domNetName = f"{cubeName}_{concept.qname.localName}_Dom"
-        dn = {"name": domNetName, "root": domRoot}
+        # tavi-01: the domain class is not part of the hierarchy; the top-level members are
+        # network roots, the targets of relationships from xbrl:rootSource
+        dn = {"name": domNetName, "domainClass": domRoot}
         if memberQNs:
-            dn["relationships"] = [{"source": domRoot, "target": mQn} for mQn in memberQNs]
+            dn["relationships"] = [{"source": "xbrl:rootSource", "target": mQn} for mQn in memberQNs]
         domainNetworks.append(dn)
         axisDims.append({"dimension": axisName, "domainNetwork": domNetName, "optional": True})
         return  # members already consumed; don't descend further as line items
@@ -1167,11 +1200,12 @@ def _inferCubeFromDefinition(modelXbrl, roleUri, pfx, domainNetworks, emit, cube
                 continue
             emit.setDimensionDomain(axisName, domRoot)
             domNetName = f"{cubeName}_{axis.qname.localName}_Dom"
-            dn = {"name": domNetName, "root": domRoot}
+            dn = {"name": domNetName, "domainClass": domRoot}
             if edges:
+                # relationships from the domain (now the domain class) become network roots
                 dn["relationships"] = [
-                    {"source": s, "target": t} if usable else
-                    {"source": s, "target": t,
+                    {"source": "xbrl:rootSource" if s == domRoot else s, "target": t} if usable else
+                    {"source": "xbrl:rootSource" if s == domRoot else s, "target": t,
                      "properties": [{"property": "xbrlx:usable", "value": False}]}
                     for s, t, usable in edges]
             domainNetworks.append(dn)

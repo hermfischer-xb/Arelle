@@ -27,8 +27,8 @@ Three panes are trees built from a walk rather than a flat class listing (each d
 `view()` by its object class, and marked `isTreePane` so its ordered child rows are never sorted):
 
   * The Groups pane (`viewGroups`) is the model's reporting structure: groups nested under the
-    groupTree (oim-taxonomy#grouptree-object) in relationship order, each followed by its group
-    contents, with anything the tree does not reach under an "(ungrouped)" node.
+    resolved xbrl:groupTree network (tavi-01#group-tree) in relationship order, each followed by
+    its group contents, with anything the tree does not reach under an "(ungrouped)" node.
   * The Import Taxonomies pane (`viewImportTree`) nests each imported module under the module that
     imports it, so the hierarchy shows which taxonomy imports which; cycles are marked "(loop)".
   * The Cube Facts pane (`XbrlCubeFacts` / `viewCubeFacts`) is the group tree of cubes, each cube
@@ -59,7 +59,7 @@ from .XbrlConcept import XbrlConcept
 from .XbrlCube import XbrlCube, conceptCoreDim, unitCoreDim
 from .XbrlDimension import XbrlDomainNetwork
 from .XbrlFact import XbrlFact
-from .XbrlGroup import XbrlGroup, XbrlGroupTree
+from .XbrlGroup import XbrlGroup
 from .XbrlImportTaxonomy import XbrlImportTaxonomy
 from .XbrlNetwork import XbrlNetwork
 from .XbrlObject import XbrlObject
@@ -77,7 +77,7 @@ class XbrlCubeFacts:
 # pane's top-level class therefore mislabels every nested row. These panes instead use columns
 # that mean the same thing whatever the row's object type is, with everything else summarized
 # into "detail" as name=value pairs.
-STRUCTURAL_CLASSES = (XbrlGroup, XbrlGroupTree, XbrlCube, XbrlNetwork, XbrlDomainNetwork, XbrlCubeFacts)
+STRUCTURAL_CLASSES = (XbrlGroup, XbrlCube, XbrlNetwork, XbrlDomainNetwork, XbrlCubeFacts)
 STRUCTURAL_COLUMNS = ("object", "name", "kind", "detail")
 # the Cube Facts pane adds a value column, since facts are its payload
 CUBE_FACTS_COLUMNS = ("object", "name", "kind", "value", "detail")
@@ -85,7 +85,7 @@ CUBE_FACTS_COLUMNS = ("object", "name", "kind", "value", "detail")
 # The property that best discriminates one object type from another in a structural pane,
 # shown in the "kind" column. The first one an object has wins.
 KIND_PROPERTIES = ("cubeType", "dimension", "relationshipTypeName", "dataType",
-                   "domainDataType", "root", "groupURI")
+                   "domainDataType", "domainClass", "groupURI")
 
 # Fact properties that describe how the value was obtained or where it was displayed (formerly the
 # contents of a fact value object). The Facts pane shows a fact's value and decimals as columns but
@@ -563,7 +563,7 @@ class ViewXbrlTxmyObj(ViewWinTree.ViewTree):
             self.viewGroupContent(node, obj)
         elif isinstance(obj, XbrlCube):
             self.viewDims(node, obj)
-        elif isinstance(obj, (XbrlNetwork, XbrlDomainNetwork, XbrlGroupTree)):
+        elif isinstance(obj, (XbrlNetwork, XbrlDomainNetwork)):
             self.viewRoots(node, obj)
 
     def viewImportTree(self):
@@ -610,10 +610,9 @@ class ViewXbrlTxmyObj(ViewWinTree.ViewTree):
            depend on the (currently unpopulated) _cellFacts -- see _cubeFactIndex."""
         self._buildCubeFactIndex()
         rendered = set() # cube QNames already shown under the tree
-        for groupTree in getattr(self.xbrlCompMdl, "groupTrees", None) or ():
-            relationshipsFrom = self.xbrlCompMdl.effectiveRelationshipsFrom(groupTree)
-            for groupQn in self.xbrlCompMdl.effectiveRelationshipRoots(groupTree):
-                self.viewGroupCubeNode("", groupQn, relationshipsFrom, rendered, set())
+        relationshipsFrom = self.xbrlCompMdl.groupTreeRelationshipsFrom
+        for groupQn in self.xbrlCompMdl.groupTreeRoots:
+            self.viewGroupCubeNode("", groupQn, relationshipsFrom, rendered, set())
         ungrouped = [cu for cu in self.xbrlCompMdl.filterNamedObjects(XbrlCube)
                      if cu.name not in rendered
                      and (self.showFactlessCubes or self._cubeFactIndex.get(cu.name))]
@@ -712,17 +711,16 @@ class ViewXbrlTxmyObj(ViewWinTree.ViewTree):
                 self._cubeFactIndex[cube.name] = assigned
 
     def viewGroups(self):
-        """The Groups pane is the reporting structure: groups nested under the model's groupTree
-           (oim-taxonomy#grouptree-object), each group followed by its group contents.
+        """The Groups pane is the reporting structure: groups nested under the resolved
+           xbrl:groupTree network (tavi-01#group-tree), each group followed by its group contents.
 
            A group no group tree reaches is still shown, under an "(ungrouped)" node, so the pane
            never hides part of the model; with no group tree at all the pane is the flat list of
            groups it has always been."""
         rendered = set()
-        for groupTree in getattr(self.xbrlCompMdl, "groupTrees", None) or ():
-            relationshipsFrom = self.xbrlCompMdl.effectiveRelationshipsFrom(groupTree)
-            for groupQn in self.xbrlCompMdl.effectiveRelationshipRoots(groupTree):
-                self.viewGroupNode("", groupQn, relationshipsFrom, rendered, set())
+        relationshipsFrom = self.xbrlCompMdl.groupTreeRelationshipsFrom
+        for groupQn in self.xbrlCompMdl.groupTreeRoots:
+            self.viewGroupNode("", groupQn, relationshipsFrom, rendered, set())
         ungrouped = [obj for obj in self.xbrlCompMdl.filterNamedObjects(XbrlGroup)
                      if obj.name not in rendered]
         if not ungrouped:
@@ -748,7 +746,7 @@ class ViewXbrlTxmyObj(ViewWinTree.ViewTree):
             return
         rendered.add(groupQn)
         visited.add(groupQn)
-        for relObj in relationshipsFrom.get(groupQn, ()):
+        for relObj in relationshipsFrom.get(groupQn, ()): # sub-groups; contents are rendered below
             self.viewGroupNode(node, relObj.target, relationshipsFrom, rendered, visited)
         visited.discard(groupQn)
         self.viewGroupContent(node, groupObj)
@@ -773,7 +771,7 @@ class ViewXbrlTxmyObj(ViewWinTree.ViewTree):
                     self.viewRoots(self.insertRow(node, domObj), domObj)
 
     def viewRoots(self, parentNode, obj):
-        if not isinstance(obj, (XbrlDomainNetwork, XbrlNetwork, XbrlGroupTree)):
+        if not isinstance(obj, (XbrlDomainNetwork, XbrlNetwork)):
             return
         relationshipsFrom = self.xbrlCompMdl.effectiveRelationshipsFrom(obj)
         for qn in self.xbrlCompMdl.effectiveRelationshipRoots(obj):

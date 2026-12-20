@@ -227,6 +227,12 @@ def _is_allowed_property_object_qname(value):
     return _qname_key(value) in _OBJECTS_WITH_PROPERTIES_KEYS
 
 
+def _relMergeKey(relObj):
+    """Identity of a relationship for merging the relationships of extending networks into their
+    base: source, target, order and the link properties (tavi-01 §Network object constraints)."""
+    return (relObj.source, relObj.target, getattr(relObj, "order", None),
+            tuple(sorted((str(p.property), str(p.value)) for p in getattr(relObj, "properties", None) or ())))
+
 def validateNetworkFamily(compMdl, module, oimFile, *, assertObjectType, validateQNameReference, validateProperties):
     """Validate networks, propertyTypes and relationshipTypes within a module."""
     # Network Objects
@@ -298,7 +304,7 @@ def validateNetworkFamily(compMdl, module, oimFile, *, assertObjectType, validat
 
         # Snapshot base relationships before mutation so extends-duplicate check can compare cleanly
         if extendTargetObj is not None:
-            _baseRelKeys = frozenset((r.source, r.target, getattr(r, "order", None)) for r in getattr(extendTargetObj, "relationships", None) or ())
+            _baseRelKeys = frozenset(_relMergeKey(r) for r in getattr(extendTargetObj, "relationships", None) or ())
             # The extended relationships are appended to extendTargetObj.relationships
             # below; a base network that declared no relationships carries None, so
             # initialise it to an empty set before extension.
@@ -327,7 +333,7 @@ def validateNetworkFamily(compMdl, module, oimFile, *, assertObjectType, validat
                                            undefinedMessage=_("The network %(name)s rootSource relationship[%(nbr)s] target %(qname)s must be defined in the taxonomy model."),
                                            errorArgs={"name": ntwkObj.name, "nbr": i, "qname": relObj.target})
                 else:
-                    if extendTargetObj is not None:
+                    if extendTargetObj is not None and _relMergeKey(relObj) not in _baseRelKeys:
                         extendTargetObj.relationships.add(relObj)
             elif relObj.target == qnXbrlRootSource:
                 # xbrl:rootSource must never appear as a relationship target
@@ -344,7 +350,7 @@ def validateNetworkFamily(compMdl, module, oimFile, *, assertObjectType, validat
             else:
                 sources.add(relObj.source)
                 targets.add(relObj.target)
-                if extendTargetObj is not None:
+                if extendTargetObj is not None and _relMergeKey(relObj) not in _baseRelKeys:
                     extendTargetObj.relationships.add(relObj)
                 srcObj = compMdl.namedObjects[relObj.source]
                 tgtObj = compMdl.namedObjects[relObj.target]
@@ -402,16 +408,9 @@ def validateNetworkFamily(compMdl, module, oimFile, *, assertObjectType, validat
             if getattr(relObj, "source", None) == qnXbrlRootSource
         )
 
-        # Check for duplicate relationships introduced by extends (including rootSource ones).
-        # Identical (source, target, order) triples are duplicates; different orders are not.
-        if ntwkObj.extends and extendTargetObj is not None:
-            for relObj in ntwkObj.relationships or ():
-                relKey = (relObj.source, relObj.target, getattr(relObj, "order", None))
-                if relKey in _baseRelKeys:
-                    emit_error(compMdl, "oimte:duplicateItemsInSet",
-                               _("The network %(name)s has duplicated relationship after extends merge: %(rel)s"),
-                               xbrlObject=ntwkObj, name=ntwkObj.extends,
-                               rel=f"{relObj.source}→{relObj.target}")
+        # tavi-01 §Network object constraints: a relationship that duplicates one already in the
+        # base network, contributed by a different network, is merged (not appended above) and
+        # raises no error. Duplicates within this one network are reported above.
 
         # Cycle detection: self-loops are always invalid; directed cycles are
         # checked based on the relationship type's cycles property.

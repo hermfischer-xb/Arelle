@@ -127,12 +127,12 @@ from arelle import ModelDocument, PackageManager, UrlUtil, XmlValidate
 
 from .XbrlHeading import XbrlHeading
 from .XbrlConcept import XbrlConcept, XbrlDataType
-from .XbrlConst import qnErrorQname, builtInModuleFiles, registryModuleFileFor, qnBaseModule, qnXsTypesModule
+from .XbrlConst import qnErrorQname, builtInModuleFiles, registryModuleFileFor, qnBaseModule, qnXsTypesModule, qnBaseSupplementModule
 from .XbrlCube import (XbrlCube, XbrlCubeDimension, XbrlPeriodConstraint, XbrlDateResolution,
                        XbrlCubeType, coreDimensionsByLocalname)
 from .XbrlDimension import XbrlDimension, XbrlDomainNetwork
 from .XbrlEntity import XbrlEntity
-from .XbrlGroup import XbrlGroup, XbrlGroupContent, XbrlGroupTree
+from .XbrlGroup import XbrlGroup
 from .XbrlImportTaxonomy import XbrlImportTaxonomy
 from .XbrlLabel import XbrlLabel, XbrlLabelType
 from .XbrlLayout import XbrlLayout
@@ -176,9 +176,16 @@ def _processorSchemaOverlay(schema):
     module); this processor writes and reads it as its serialisation of a resolved model (SaveModel,
     the ixbrl-viewer). The specification file stays unmodified so that it can be replaced wholesale.
     """
-    docTypeEnum = schema["properties"]["documentInfo"]["properties"]["documentType"]["enum"]
+    documentInfo = schema["properties"]["documentInfo"]
+    docTypeEnum = documentInfo["properties"]["documentType"]["enum"]
     if oimCompiledDocType not in docTypeEnum:
         docTypeEnum.append(oimCompiledDocType)
+    # A compiled model spans namespaces and MUST NOT declare a documentNamespacePrefix
+    # (oimte:documentNamespaceDefinedForCompiledModel), so require it of the other types only.
+    if "documentNamespacePrefix" in documentInfo.get("required", ()):
+        documentInfo["required"] = [r for r in documentInfo["required"] if r != "documentNamespacePrefix"]
+        documentInfo["if"] = {"properties": {"documentType": {"not": {"const": oimCompiledDocType}}}}
+        documentInfo["then"] = {"required": ["documentNamespacePrefix"]}
     # At the tavi-spec pin the fact item lists the property `dimensions` (tavi-03, after the fact value
     # collapse) but its oneOf/not still require `factDimensions`, so no fact validates. Require the
     # listed property name until the schema is corrected.
@@ -1182,12 +1189,15 @@ def loadXbrlModule(cntlr, error, warning, modelXbrl, moduleFile, mappedUri, **kw
                             # tavi-01: the XML Schema built-in datatypes are available in every resolved
                             # model without an import. xbrl:base and the registry modules use them but
                             # do not import xs:XMLSchemaTypes (only xbrlr:dataTypes does), so loading
-                            # xbrl:base loads the module that defines them as well.
-                            if impModuleName == qnBaseModule and qnXsTypesModule not in xbrlCompMdl.xbrlModels \
-                                    and qnXsTypesModule not in xbrlCompMdl._loadingInProgress:
-                                loadXbrlModule(cntlr, error, warning, modelXbrl,
-                                               os.path.join(RESOURCES_DIR, builtInModuleFiles[qnXsTypesModule]),
-                                               "BakedInXbrlSpecObjects", **kwargs)
+                            # xbrl:base loads the module that defines them as well. It also loads the
+                            # plugin's supplement of core objects that tavi-01 defines but the spec's
+                            # xbrl:base does not yet (resources/base-supplement.json).
+                            if impModuleName == qnBaseModule:
+                                for withBaseQn in (qnXsTypesModule, qnBaseSupplementModule):
+                                    if withBaseQn not in xbrlCompMdl.xbrlModels and withBaseQn not in xbrlCompMdl._loadingInProgress:
+                                        loadXbrlModule(cntlr, error, warning, modelXbrl,
+                                                       os.path.join(RESOURCES_DIR, builtInModuleFiles[withBaseQn]),
+                                                       "BakedInXbrlSpecObjects", **kwargs)
                             url = os.path.join(RESOURCES_DIR, builtInModuleFiles[impModuleName])
                             impSchemaDoc = loadXbrlModule(cntlr, error, warning, modelXbrl, url, "BakedInXbrlSpecObjects", **kwargs)
                         # an import-mapped registry module this processor bundles
@@ -1762,28 +1772,10 @@ def xbrlModelLoaded(cntlr, options, xbrlCompMdl, *args, **kwargs):
     if hasattr(xbrlCompMdl, '_pendingImportEntries'):
         applyDeferredImportPruning(xbrlCompMdl)
 
-    # Index a group's contents by group name, honouring the groupContent order property
-    # (absent order defaults to 0; the spec leaves ties to the processor, so a stable sort
-    # keeps them in document order). Consumers -- the GUI Groups pane -- present a group's
-    # networks, cubes and table templates in this order.
-    orderedGroupContents = defaultdict(list)
-    for txmy in xbrlCompMdl.xbrlModels.values():
-        for grpCnts in txmy.groupContents or ():
-            relName = getattr(grpCnts, "forObject", None) # None if object was invalid, e.g. bad QName
-            if relName is not None:
-                orderedGroupContents[grpCnts.groupName].append((getattr(grpCnts, "order", None) or 0, relName))
-    xbrlCompMdl.groupContents = defaultdict(OrderedSet)
-    for grpName, grpContents in orderedGroupContents.items():
-        grpContents.sort(key=lambda orderAndName: orderAndName[0])
-        xbrlCompMdl.groupContents[grpName] = OrderedSet(relName for _order, relName in grpContents)
-
-    # The groupTree objects (at most one per module) organize the groups themselves into the
-    # reporting structure. Indexed here so consumers don't have to walk the modules; the GUI
-    # Groups pane nests groups under this tree when the model has one.
-    xbrlCompMdl.groupTrees = [grpTree
-                              for grpTree in (getattr(txmy, "groupTree", None)
-                                              for txmy in xbrlCompMdl.xbrlModels.values())
-                              if grpTree is not None]
+    # Group contents and the group hierarchy come from the resolved xbrl:groupTree network
+    # (XbrlCompiledModel.groupContents / groupTreeRoots / groupTreeRelationshipsFrom), built
+    # lazily; clear any copy made before the imports were pruned.
+    xbrlCompMdl._groupTreeCache = None
 
     # load CSV tables: XbrlReport has been removed; tableTemplates and facts live on XbrlModule.
     # NOTE: the legacy report-based CSV loop iterated `reportObj.tables.values()` which has never
@@ -1915,7 +1907,6 @@ def xbrlModelViews(cntlr, xbrlCompMdl):
                            (XbrlDataType, cntlr.tabWinBtm, "Data Types"),
                            (XbrlDimension, cntlr.tabWinBtm, "Dimensions"),
                            (XbrlEntity, cntlr.tabWinBtm, "Entities"),
-                           (XbrlGroupTree, cntlr.tabWinTopRt, "Group Tree"),
                            (XbrlImportTaxonomy, cntlr.tabWinTopRt, "Import Taxonomies"),
                            (XbrlLabel, cntlr.tabWinBtm, "Labels"),
                            (XbrlLabelType, cntlr.tabWinBtm, "Label Types"),

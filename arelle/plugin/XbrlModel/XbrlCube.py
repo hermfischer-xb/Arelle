@@ -134,7 +134,7 @@ class XbrlCubeDimension(XbrlModelObject):
             domNwkObj = txmyMdl.namedObjects.get(self.domainNetwork)
             if isinstance(domNwkObj, XbrlDomainNetwork):
                 if self.optional:
-                    mem.add(domNwkObj.root)
+                    mem.add(domNwkObj.domainClass)
                 for relObj in txmyMdl.effectiveRelationships(domNwkObj):
                     # A relationship carrying xbrl:usable = false reaches a structural heading
                     # (an XBRL 2.1 xbrldt:usable="false" domain member): it shapes the domain
