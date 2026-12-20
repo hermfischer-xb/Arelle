@@ -506,8 +506,8 @@ def _findFactsByLocalName(globalCtx: FormulaGlobalContext, localName: str) -> Li
     return [
         obj for obj in globalCtx.txmyMdl.filterNamedObjects(XbrlFact)
         if (getattr(obj, "_xValid", VALID) >= VALID
-            and isinstance((obj.factDimensions or {}).get(conceptDimQn), QName)
-            and obj.factDimensions[conceptDimQn].localName == localName)
+            and isinstance((obj.dimensions or {}).get(conceptDimQn), QName)
+            and obj.dimensions[conceptDimQn].localName == localName)
     ]
 
 
@@ -832,12 +832,12 @@ def _summariseSelection(facts: List[Any], ctx) -> Dict[str, Any]:
     from .FormulaValue import _makeHashable
     from .FormulaProperties import factCubes
     first = facts[0]
-    firstDims = {qn: v for qn, v in (first.factDimensions or {}).items() if isinstance(qn, QName)}
+    firstDims = {qn: v for qn, v in (first.dimensions or {}).items() if isinstance(qn, QName)}
     common = {qn: _makeHashable(v) for qn, v in firstDims.items()}
     cubeIds = [id(c) for c in factCubes(first, ctx)]
     cubesById = {id(c): c for c in factCubes(first, ctx)}
     for fact in facts[1:]:
-        dims = fact.factDimensions or {}
+        dims = fact.dimensions or {}
         common = {qn: v for qn, v in common.items()
                   if (qn in dims and _makeHashable(dims[qn]) == v)}
         if cubeIds:
@@ -1351,10 +1351,7 @@ def _formatPart(part) -> str:
 
 def _formatValue(val: FormulaValue) -> str:
     if val.type == FormulaValueType.FACT:
-        if val.value.factValues:
-            fv = next(iter(val.value.factValues))
-            return str(fv.value) if fv.value is not None else ""
-        return ""
+        return str(val.value.value) if val.value.value is not None else ""
     if val.type == FormulaValueType.LABEL:
         return _formatLabel(val.value)
     if val.type == FormulaValueType.REFERENCE:
@@ -1448,7 +1445,7 @@ def _reportFacts(ctx: FormulaRuleContext) -> list:
         from XbrlModel.XbrlFact import XbrlFact
         facts = [
             f for f in globalCtx.txmyMdl.filterNamedObjects(XbrlFact)
-            if f.factDimensions
+            if f.dimensions
             and getattr(f, "_xValid", VALID) >= VALID
         ]
         globalCtx._reportFactsCache = facts
@@ -1477,9 +1474,9 @@ def _cubeSeedFacts(ctx: FormulaRuleContext, cubeQn: QName) -> list:
         inCube = set()
         cube = globalCtx.txmyMdl.namedObjects.get(cubeQn)
         for cellEntries in (getattr(cube, "_cellFacts", None) or {}).values():
-            for f, _ in cellEntries:
+            for f in cellEntries:
                 inCube.add(id(f))
-        seed = [f for f in facts if id(f) in inCube or cubeDimQn in f.factDimensions]
+        seed = [f for f in facts if id(f) in inCube or cubeDimQn in (f.dimensions or {})]
         perCube[cubeQn] = seed
     return seed
 
@@ -1600,7 +1597,7 @@ def _evalFactQuery(node: dict, ctx: FormulaRuleContext) -> FormulaValue:
         from arelle.XmlValidateConst import VALID
         seedFacts = [
             f for f in sourceMdl.filterNamedObjects(XbrlFact)
-            if f.factDimensions
+            if f.dimensions
             and getattr(f, "_xValid", VALID) >= VALID
         ]
     elif conceptFilter is not None:
@@ -1637,7 +1634,7 @@ def _evalFactQuery(node: dict, ctx: FormulaRuleContext) -> FormulaValue:
 
     for fact in seedFacts:
         # Exclude footnote facts (concept name 'note' per spec)
-        conceptVal = fact.factDimensions.get(conceptDimQn)
+        conceptVal = fact.dimensions.get(conceptDimQn)
         if isinstance(conceptVal, QName) and conceptVal.localName == "note":
             continue
 
@@ -1656,7 +1653,7 @@ def _evalFactQuery(node: dict, ctx: FormulaRuleContext) -> FormulaValue:
                 break
             alias = pf.get("alias")
             if alias and pf.get("dimQn") is not None:
-                aliasBindings[alias] = fact.factDimensions.get(pf["dimQn"])
+                aliasBindings[alias] = fact.dimensions.get(pf["dimQn"])
         if not ok:
             continue
 
@@ -1668,7 +1665,7 @@ def _evalFactQuery(node: dict, ctx: FormulaRuleContext) -> FormulaValue:
                 isinstance(dimQn, QName)
                 and (dimQn not in namedDims)
                 and not _isCoreDimQn(dimQn)
-                for dimQn in fact.factDimensions
+                for dimQn in fact.dimensions
             )
             if hasUnnamedTaxDim:
                 continue
@@ -1726,7 +1723,7 @@ def _queryAlignment(fact, coverAll: bool, coverTaxDims: bool, coveredDims) -> Op
         return None
     from .FormulaValue import _makeHashable
     items = []
-    for dimQn, value in fact.factDimensions.items():
+    for dimQn, value in fact.dimensions.items():
         if not isinstance(dimQn, QName):
             continue                      # internal slots such as _periodValue
         if dimQn in coveredDims:
@@ -2039,7 +2036,7 @@ def _factMatchesCubeFilter(fact, pf: dict, ctx: FormulaRuleContext) -> bool:
     from arelle.ModelValue import qname as mkQn
 
     cubeDimQn = mkQn(_coreDimNs(), "cube")
-    factCubeNames = fact.factDimensions.get(cubeDimQn)
+    factCubeNames = fact.dimensions.get(cubeDimQn)
     if factCubeNames is None:
         # Fall back: cube membership from cubes' _cellFacts (populated by ValidateFacts).
         from .FormulaProperties import factCubes
@@ -2099,7 +2096,7 @@ def _factMatchesCubeFilter(fact, pf: dict, ctx: FormulaRuleContext) -> bool:
 def _factMatchesDimsFilter(fact, pf: dict, ctx: FormulaRuleContext) -> bool:
     """`@dimensions = $dict`, `@dimensions = *`, `@dimensions = none`."""
     taxDims = {
-        qn: v for qn, v in fact.factDimensions.items()
+        qn: v for qn, v in fact.dimensions.items()
         if not _isCoreDimQn(qn)
     }
     op = pf["op"]
@@ -2143,19 +2140,14 @@ _qnNilProperty = None
 
 
 def _isNil(fact) -> bool:
-    """A fact is nil by its xbrl:nil property. A nil fact may have no fact value, or one that
-    only locates where it is displayed, so neither the presence of fact values nor their
-    value decides it. (A fact value with no value and no source is also taken as nil, for
-    models built before the property was carried.)"""
+    """A fact is nil by its xbrl:nil property. A nil fact has no value, and any value source
+    only locates where it is displayed, so neither decides it."""
     global _qnNilProperty
     if _qnNilProperty is None:
         from XbrlModel.ValidateFacts import qnFactNilProperty
         _qnNilProperty = qnFactNilProperty
     if any(p.property == _qnNilProperty for p in fact.properties or ()):
         return True
-    if fact.factValues:
-        fv = next(iter(fact.factValues))
-        return fv.value is None and not fv.valueSources
     return False
 
 

@@ -106,7 +106,7 @@ def _periodFormulaValue(fact, per) -> FormulaValue:
     try:
         period = parse_period_string(per.strip())
     except (ValueError, AttributeError):
-        interval = (fact.factDimensions or {}).get("_periodValue")
+        interval = (fact.dimensions or {}).get("_periodValue")
         if interval is None:
             from arelle.ModelValue import timeInterval
             try:
@@ -133,7 +133,7 @@ def factCubes(fact, ctx) -> list:
         for cube in globalCtx.txmyMdl.filterNamedObjects(XbrlCube):
             inCube = set()
             for cellEntries in (getattr(cube, "_cellFacts", None) or {}).values():
-                for f, _ in cellEntries:
+                for f in cellEntries:
                     if id(f) not in inCube:
                         inCube.add(id(f))
                         index.setdefault(id(f), []).append(cube)
@@ -150,7 +150,7 @@ def _refuseAtReportTime(ctx, what: str) -> None:
 
 def factDimValue(fact, dimQn, ctx=None) -> FormulaValue:
     """A fact's value for one dimension, typed as the language sees it."""
-    value = (fact.factDimensions or {}).get(dimQn)
+    value = (fact.dimensions or {}).get(dimQn)
     if value is None:
         return NONE_VALUE
     if isinstance(dimQn, QName) and dimQn.namespaceURI == _xbrlNs():
@@ -195,20 +195,17 @@ def _factPropDimensions(fact, args, ctx):
     # String keys are private slots (fact validation's _periodValue), not dimensions.
     return FormulaValue(FormulaValueType.DICT, {
         FormulaValue(FormulaValueType.QNAME, k): factDimValue(fact, k, ctx)
-        for k in (fact.factDimensions or {}) if isinstance(k, QName)
+        for k in (fact.dimensions or {}) if isinstance(k, QName)
     })
 
 def _factPropTaxonomyDimensions(fact, args, ctx):
     from .FormulaInterpreter import _isCoreDimQn
     return FormulaValue(FormulaValueType.DICT, {
         FormulaValue(FormulaValueType.QNAME, k): factDimValue(fact, k, ctx)
-        for k in (fact.factDimensions or {}) if isinstance(k, QName) and not _isCoreDimQn(k)
+        for k in (fact.dimensions or {}) if isinstance(k, QName) and not _isCoreDimQn(k)
     })
 
 def _factPropValue(fact, args, ctx):
-    # A fact may carry several fact value objects -- the same value located in a
-    # table and again in narrative text, or an amended value -- which resolve to
-    # one by the duplicate rules rather than by taking whichever came first.
     from .FormulaDuplicates import effectiveFactValue
     fv = effectiveFactValue(fact)
     if fv is None:
@@ -281,17 +278,17 @@ def _factPropDecimals(fact, args, ctx):
     return _wrap(fv.decimals) if fv is not None else NONE_VALUE
 
 def _factPropFactValues(fact, args, ctx):
-    """The fact value objects of a fact, in order.
+    """The fact values of a fact, as a list of `factValue` values.
 
-    A list, and of the objects rather than their values: a fact stating the same
-    total in a table and again in narrative text has two fact value objects with
-    equal values, and a set of values would collapse them -- losing the very
-    thing the property exists to show.
+    Since the fact value object was collapsed into the fact, a fact has at most one value,
+    carried by the fact itself; the list has that one entry, or none for a fact without a
+    value. The property is kept for the language (tavi-formula) until its spec follows the
+    collapse.
     """
-    return FormulaValue(FormulaValueType.LIST, [
-        FormulaValue(FormulaValueType.FACT_VALUE, fv)
-        for fv in (fact.factValues or ())
-    ])
+    from .FormulaDuplicates import effectiveFactValue
+    fv = effectiveFactValue(fact)
+    return FormulaValue(FormulaValueType.LIST,
+                        [FormulaValue(FormulaValueType.FACT_VALUE, fv)] if fv is not None else [])
 
 def _factPropName(fact, args, ctx):
     return _wrap(fact.name, FormulaValueType.QNAME)
@@ -319,9 +316,6 @@ def _factPropId(fact, args, ctx):
     # fall back to a stable derived id (the fact's local QName).
     fid = getattr(fact, "id", None)
     if fid is None:
-        if fact.factValues:
-            fid = getattr(next(iter(fact.factValues)), "id", None)
-    if fid is None:
         nm = fact.name
         if isinstance(nm, QName):
             fid = nm.localName
@@ -336,7 +330,7 @@ def _factPropCubes(fact, args, ctx):
     from arelle.ModelValue import qname as mkQn
     txmy = ctx.txmyMdl
     cubeDimQn = mkQn(_xbrlNs(), "cube")
-    factCubeNames = (fact.factDimensions or {}).get(cubeDimQn)
+    factCubeNames = (fact.dimensions or {}).get(cubeDimQn)
     cubes = []
     if factCubeNames is not None:
         names = factCubeNames if isinstance(factCubeNames, (list, tuple, set)) else [factCubeNames]
@@ -356,7 +350,7 @@ def _factPropAspects(fact, args, ctx):
     coreLocals = ("concept", "period", "entity", "unit", "language")
     coreNs = _xbrlNs()
     aspects = {}
-    for k in fact.factDimensions or ():
+    for k in fact.dimensions or ():
         if isinstance(k, QName) and k.namespaceURI == coreNs and k.localName in coreLocals:
             aspects[FormulaValue(FormulaValueType.QNAME, k)] = factDimValue(fact, k, ctx)
     return FormulaValue(FormulaValueType.DICT, aspects)
@@ -1289,7 +1283,7 @@ def _cubeProp(cube, propName: str, args, ctx) -> FormulaValue:
         cubeQn = cube.name
         facts = [
             f for f in mdl.filterNamedObjects(XbrlFact)
-            if (f.factDimensions or {}).get(cubeDimQn) == cubeQn
+            if (f.dimensions or {}).get(cubeDimQn) == cubeQn
         ]
         return FormulaValue(FormulaValueType.SET, OrderedSet(
             FormulaValue(FormulaValueType.FACT, f) for f in facts
@@ -2028,14 +2022,18 @@ def getProperty(
             return _wrap(fv.name)
         if propName == "value":
             return FormulaValue.fromScalar(fv.value)
-        if propName in ("decimals", "language", "scale", "sign", "escape"):
+        # fv is the fact itself (the fact value object was collapsed into the fact); the
+        # properties about obtaining the value from a document are its value source's
+        vs = fv.valueSource
+        if propName in ("decimals", "language"):
             return _wrap(getattr(fv, propName, None))
+        if propName in ("scale", "sign"):
+            return _wrap(getattr(vs, propName, None))
         if propName in ("reportSource", "transformation"):
-            return _objValue(_mdlOf(fv, ctx), getattr(fv, propName, None))
+            return _objValue(_mdlOf(fv, ctx), getattr(vs, propName, None))
         if propName == "valueSources":
             return FormulaValue(FormulaValueType.LIST, [
-                FormulaValue.fromScalar(vs)
-                for vs in (fv.valueSources or ())])
+                FormulaValue.fromScalar(loc) for loc in fv.sources])
         raise FormulaRuntimeError(f"Unknown factValue property {propName!r}")
 
     if obj.type == FormulaValueType.DOMAIN_CLASS:

@@ -24,7 +24,7 @@ Generating a PDF from the inline document (see ``inlineXbrlToPdf.py``) never
 looks as good as the filer's own PDF or an Acrobat conversion, and a company's
 public HTML5 annual report cannot be generated from the filing at all. This tool
 takes the good-looking rendering as given and *matches* the facts onto it,
-producing ``valueSources`` for it without any rendering:
+producing a ``valueSource`` for it without any rendering:
 
 1. **Visible facts** (fees, returns, prose) are matched by aligning the
    document-order word-token streams of the HTML and of the PDF marked content,
@@ -59,8 +59,8 @@ Usage
             [--into model|derivedContent] [--out-facts report-html5-facts.json]
 
 ``--facts`` holds facts with ``xbrl:htmlElementId`` locators: a compiled model saved by
-``--saveOIMmodel`` (best in ``report`` mode, where each fact keeps its value and its locators
-are ``valueAnchors``), or the facts file from ``saveOIMFacts``. A fact keeps its form: the
+``--saveOIMmodel`` (best in ``report`` mode, where each fact keeps its value beside
+``valueSource`` that then only locates it), or the facts file from ``saveOIMFacts``. A fact keeps its form: the
 locators are rewritten where the fact has them. The PDF must be tagged (marked content) for the text path;
 the image path additionally needs the filing's image files next to the HTML.
 
@@ -829,29 +829,29 @@ def _derivationObject() -> Dict[str, Any]:
 
 def _derivedFactValue(fv: Dict[str, Any], valueSources: List[Dict[str, Any]],
                       sourceText: Optional[str] = None) -> Optional[Dict[str, Any]]:
-    """One derivedContent.factValues entry for a fact value located on the target surface.
+    """One derivedContent.factValues entry for a fact (``fv``) located on the target surface.
 
     The entry carries NO ``value``. Aligning establishes where a fact appears on a second
     rendering; the text found there is the text the filing already states, so nothing has been
     evaluated and there is no derived value to publish. What the entry records instead is the
     location and the ``transformation`` / ``scale`` / ``sign`` by which that location yields the
-    value -- the fact value's own, carried over, since the aligner matched identical tokens.
+    value -- the fact's own, carried over, since the aligner matched identical tokens.
     (A surface that restated the magnitude -- billions where the filing said millions -- would
     take a different scale here; that is why scale belongs on the entry rather than being
     inherited from the fact. This aligner does not match across such a restatement, so it
     copies.)
 
-    Returns None for a fact value the model does not name, which cannot be referenced.
+    Returns None for a fact the model does not name, which cannot be referenced.
     """
     name = fv.get("name")
     if not name:
         return None
-    entry: Dict[str, Any] = {"factValueName": name, "basis": "bound"}
+    entry: Dict[str, Any] = {"factName": name, "basis": "bound"}
     if sourceText is not None:
         entry["sourceText"] = sourceText
     for prop in ("transformation", "scale", "sign"):
-        if fv.get(prop) is not None:
-            entry[prop] = fv[prop]
+        if (fv.get("valueSource") or {}).get(prop) is not None:
+            entry[prop] = fv["valueSource"][prop]
     entry["valueSources"] = valueSources
     return entry
 
@@ -859,25 +859,40 @@ def _derivedFactValue(fv: Dict[str, Any], valueSources: List[Dict[str, Any]],
 # --------------------------------------------------------------------------
 # Driver
 # --------------------------------------------------------------------------
-def _locatorKey(fv) -> str:
-    """The fact value property its locators live on, which is decided by its form.
+def _valued(fact: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """The fact as the carrier of its value -- ``[fact]`` when it has a ``value`` or a
+    ``valueSource``, else ``[]``. A fact with neither (an undisplayed nil fact) has nothing to
+    locate."""
+    return [fact] if ("value" in fact or fact.get("valueSource")) else []
 
-    A fact value either has no ``value`` and is derived from its ``valueSources``, or carries
-    its ``value`` with ``valueAnchors`` that only locate it (the form a ``report`` mode save
-    writes). Aligning moves a locator to another surface and must not change the form: a
-    Form B fact keeps its filed value, so nothing has to be re-derived from the text of the
-    new surface, which for a PDF is often not parseable as the filed number.
-    """
-    return "valueAnchors" if "value" in fv and fv.get("valueAnchors") else "valueSources"
+
+def _sources(fact: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """The source locators of a fact's value source (``valueSource.sources``), or ``[]``."""
+    return (fact.get("valueSource") or {}).get("sources") or []
+
+
+_NO_CHANGE = object()
+
+def _setLocation(fact: Dict[str, Any], reportSource=_NO_CHANGE, sources=_NO_CHANGE) -> None:
+    """Set the document (``reportSource``) and/or the ``sources`` of a fact's value source,
+    keeping its transformation, scale and sign and the spec's property order."""
+    valueSource = dict(fact.get("valueSource") or {})
+    if reportSource is not _NO_CHANGE:
+        valueSource["reportSource"] = reportSource
+    if sources is not _NO_CHANGE:
+        valueSource["sources"] = sources
+    fact["valueSource"] = {k: valueSource[k]
+                           for k in ("reportSource", "transformation", "scale", "sign", "sources")
+                           if k in valueSource}
 
 
 def _collect_fact_html_ids(factsDoc):
     perFactValue: Dict[int, List[str]] = {}
     allIds: Set[str] = set()
     for fact in factsDoc.get("xbrlModel", {}).get("facts", []):
-        for fv in fact.get("factValues", []):
+        for fv in _valued(fact):
             ids: List[str] = []
-            for vs in fv.get(_locatorKey(fv), []) or []:
+            for vs in _sources(fv):
                 for p in vs.get("properties", []):
                     if str(p.get("property", "")).endswith("htmlElementId"):
                         v = p.get("value"); ids += v if isinstance(v, list) else [v]
@@ -908,7 +923,7 @@ def align(htmlPath: str, factsPath: str, pdfPath: str,
     with open(factsPath, "r", encoding="utf-8") as fh:
         factsDoc = json.load(fh)
     perFV, allIds = _collect_fact_html_ids(factsDoc)
-    print(f"[facts] {len(perFV)} factValues, {len(allIds)} html ids", flush=True)
+    print(f"[facts] {len(perFV)} located facts, {len(allIds)} html ids", flush=True)
 
     hm = _build_html_model(htmlPath, allIds, "application/xhtml+xml")
     print(f"[html] visible tokens={len(hm.tokens)}  clip-hidden facts={len(hm.clipHiddenFactIds)}"
@@ -927,7 +942,7 @@ def align(htmlPath: str, factsPath: str, pdfPath: str,
     valueTextByFV: Dict[int, str] = {}           # the fact's own displayed html text
     contentAnchors: List[Tuple[int, int]] = []   # (html token pos, pdf page)
     for fact in factsDoc.get("xbrlModel", {}).get("facts", []):
-        for fv in fact.get("factValues", []):
+        for fv in _valued(fact):
             ids = perFV.get(id(fv))
             if not ids:
                 continue
@@ -1049,7 +1064,7 @@ def align(htmlPath: str, factsPath: str, pdfPath: str,
     # breaks ties between repeated occurrences.
     phraseByFV: Dict[int, List[Tuple[int, int]]] = {}
     unmappedFVs = [fv for fact in factsDoc.get("xbrlModel", {}).get("facts", [])
-                   for fv in fact.get("factValues", [])
+                   for fv in _valued(fact)
                    if perFV.get(id(fv))
                    and not pmsByFV.get(id(fv))
                    and not any(i in rowPlacement for i in perFV[id(fv)])]
@@ -1616,7 +1631,7 @@ def _rewrite(factsDoc, perFV, pmsByFV, imgLocByFactId, pdfBasename,
         if k:
             mcByPageVal.setdefault((pg, k), []).append(mc)
     for fact in xm.get("facts", []):
-        for fv in fact.get("factValues", []):
+        for fv in _valued(fact):
             ids = perFV.get(id(fv))
             if not ids:
                 continue
@@ -1629,12 +1644,10 @@ def _rewrite(factsDoc, perFV, pmsByFV, imgLocByFactId, pdfBasename,
                 page, bbox, vnorm = rowPlacement[rid]
                 mcs = mcByPageVal.get((page, vnorm))
                 if mcs and len(mcs) == 1:
-                    fv["reportSource"] = cSrc
-                    fv[_locatorKey(fv)] = _content_sources([(page, mcs[0])])
+                    _setLocation(fv, cSrc, _content_sources([(page, mcs[0])]))
                     stats["content"] += 1
                 else:
-                    fv["reportSource"] = iSrc
-                    fv[_locatorKey(fv)] = _bbox_source(page, bbox)
+                    _setLocation(fv, iSrc, _bbox_source(page, bbox))
                     stats["bbox"] += 1
                 stats["row"] += 1
                 continue
@@ -1653,19 +1666,16 @@ def _rewrite(factsDoc, perFV, pmsByFV, imgLocByFactId, pdfBasename,
                     if vn and mn and vn != mn and vn in mn:  # portion of a shared/coarse MCID
                         bboxLoc = geom.locate(pms[0][0], mcidText, valueText)
                 if bboxLoc is not None:
-                    fv["reportSource"] = iSrc
-                    fv[_locatorKey(fv)] = _bbox_source(pms[0][0], bboxLoc)
+                    _setLocation(fv, iSrc, _bbox_source(pms[0][0], bboxLoc))
                     stats["bbox"] += 1
                 else:
-                    fv["reportSource"] = cSrc
-                    fv[_locatorKey(fv)] = _content_sources(pms)
+                    _setLocation(fv, cSrc, _content_sources(pms))
                     stats["content"] += 1
                 continue
             # 3) phrase-locate (text blocks / addresses the token aligner skipped)
             phit = phraseByFV.get(id(fv))
             if phit:
-                fv["reportSource"] = cSrc
-                fv[_locatorKey(fv)] = _content_sources(phit)
+                _setLocation(fv, cSrc, _content_sources(phit))
                 stats["phrase"] += 1
                 stats["content"] += 1
                 continue
@@ -1673,15 +1683,14 @@ def _rewrite(factsDoc, perFV, pmsByFV, imgLocByFactId, pdfBasename,
             loc = next((imgLocByFactId[i] for i in ids if i in imgLocByFactId), None)
             if loc is not None:
                 pg, bbox, h = loc
-                fv["reportSource"] = iSrc
-                fv[_locatorKey(fv)] = _image_source(pg, bbox, h)
+                _setLocation(fv, iSrc, _image_source(pg, bbox, h))
                 stats["image"] += 1
                 continue
             # not located in the PDF: fall back to the retained html source
-            # (its original htmlElementId valueSources stay unchanged).
+            # (its original htmlElementId source locators stay unchanged).
             stats["unmapped"] += 1
             if htmlSrc is not None:
-                fv["reportSource"] = htmlSrc
+                _setLocation(fv, htmlSrc)
     return stats
 
 
@@ -1767,7 +1776,7 @@ def _rewriteHtml5(factsDoc, perFV, runsByFV, tgt, idIndex, targetBasename,
     stats = {"total": 0, "located": 0, "fragments": 0, "multiFragment": 0,
              "unverified": 0, "unnamed": 0, "unmapped": 0}
     for fact in xm.get("facts", []):
-        for fv in fact.get("factValues", []):
+        for fv in _valued(fact):
             if not perFV.get(id(fv)):
                 continue
             stats["total"] += 1
@@ -1789,7 +1798,7 @@ def _rewriteHtml5(factsDoc, perFV, runsByFV, tgt, idIndex, targetBasename,
             if not pointers:
                 stats["unmapped"] += 1
                 if into == INTO_MODEL and htmlSrc is not None:
-                    fv["reportSource"] = htmlSrc
+                    _setLocation(fv, htmlSrc)
                 continue
             valueSources = [{"properties": [
                 {"property": HTML_ELEMENT_POINTER, "value": pointers},
@@ -1797,8 +1806,7 @@ def _rewriteHtml5(factsDoc, perFV, runsByFV, tgt, idIndex, targetBasename,
                 {"property": HTML_TEXT_QUOTE, "value": quotes},
             ]}]
             if into == INTO_MODEL:
-                fv["reportSource"] = tSrc
-                fv[_locatorKey(fv)] = valueSources
+                _setLocation(fv, tSrc, valueSources)
             else:
                 # fragments concatenate with nothing between them (section 6): the quote is
                 # what a reviewer compares against the fact without re-resolving the pointer.
@@ -1847,7 +1855,7 @@ def alignToHtml5(htmlPath: str, factsPath: str, targetPath: str,
     with open(factsPath, encoding="utf-8") as fh:
         factsDoc = json.load(fh)
     perFV, allIds = _collect_fact_html_ids(factsDoc)
-    print(f"[facts] {len(perFV)} factValues, {len(allIds)} html ids", flush=True)
+    print(f"[facts] {len(perFV)} located facts, {len(allIds)} html ids", flush=True)
     hm = _build_html_model(htmlPath, allIds, "application/xhtml+xml")
     tgt = _build_html5_target(targetPath)
     print(f"[html]  source tokens={len(hm.tokens)}  target tokens={len(tgt.tokens)}", flush=True)
@@ -1856,7 +1864,7 @@ def alignToHtml5(htmlPath: str, factsPath: str, targetPath: str,
           f"({100 * len(h2t) // max(len(hm.tokens), 1)}%)", flush=True)
     runsByFV = {}
     for fact in factsDoc.get("xbrlModel", {}).get("facts", []):
-        for fv in fact.get("factValues", []):
+        for fv in _valued(fact):
             ids = perFV.get(id(fv))
             if ids:
                 runsByFV[id(fv)] = _fact_html5_runs(ids, hm, h2t, tgt.src)
