@@ -171,14 +171,14 @@ and all three also run as standalone scripts
 | Locator type | Properties | Resolves to | Produced for |
 |---|---|---|---|
 | `xbrlfs:pdfContentLocatorType` | `pdfPage` (int) + `pdfMcid` (int array) | marked-content glyphs | visible facts whose value fills their MCID(s) |
-| `xbrlx:pdfImageLocatorType` | `pdfPage` + `pdfBBox` (`"x0 y0 x1 y1"`) + optional `pdfImageHash` (`md5:…`) | a rectangular region | a chart **image**, or a sub-MCID text value's glyph box (see below) |
+| `xbrlfs:pdfImageLocatorType` | `pdfPage` + `pdfBBox` (`"x0 y0 x1 y1"`) + optional `pdfImageHash` (`md5:…`) | a rectangular region | a chart **image**, or a sub-MCID text value's glyph box (see below) |
 | `xbrlfs:pdfFormFieldLocatorType` | `pdfFormField` | an AcroForm field value | facts sourced from PDF form fields |
 | `xbrlfs:htmlElementLocatorType` | `htmlElementId` | HTML element text | fallback for facts not located in the PDF |
 
-The `xbrlfs` locator types come from the fact source registry module
-(`resources/registry-modules/factSource.json`). The image locator type and its
-`pdfBBox` and `pdfImageHash` properties are not in that module; they are provisional
-and declared in `resources/xbrlx.json`, like the two below.
+These are the fact source registry module's locator types
+(`resources/registry-modules/factSource.json`). tavi-03 lists the image locator type
+and its `pdfBBox` and `pdfImageHash` properties, but the module file at the spec pin
+leaves them out; the plugin's copy adds them.
 
 Two further locator types address an HTML element that carries no `id`, and are
 provisional — declared in `resources/xbrlx.json` under an `arelle.org` namespace

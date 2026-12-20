@@ -38,7 +38,7 @@ from .XbrlNetwork import XbrlNetwork, XbrlRelationship, XbrlRelationshipType
 from .XbrlObject import XbrlReferencableModelObject
 from .XbrlProperty import XbrlPropertyType
 from .XbrlReference import XbrlReference, XbrlReferenceType
-from .XbrlFact import XbrlFact, XbrlFootnote, XbrlFactSource, XbrlTableTemplate, XbrlFactLocatorType
+from .XbrlFact import XbrlFact, XbrlFootnote, XbrlFactSource, XbrlFactMap, XbrlTableTemplate, XbrlFactLocatorType
 from .XbrlModule import XbrlModule, XbrlModuleType, xbrlObjectTypes, referencableObjectTypes, xbrlObjectQNames
 from .XbrlUnit import XbrlUnit, XbrlQuantityType, parseUnitString
 from .XbrlPeriod import XbrlPeriod
@@ -2138,11 +2138,19 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
                           xbrlObject=obj, name=srcName, prop=propName, prefix=prefix)
     for factSrc in module.factSources or ():
         assertObjectType(compMdl, factSrc, XbrlFactSource)
+        validateQNameReference(compMdl, factSrc, "factMapName", XbrlFactMap,
+                               invalidTypeMsgCode="oimte:invalidObjectType")
         srcName = getattr(factSrc, "name", None)
         _checkFactSourcePrefix(factSrc, getattr(factSrc, "factIdentifierNamespacePrefix", None), "factIdentifierNamespacePrefix", srcName)
         for nsMap in getattr(factSrc, "namespaceMaps", None) or ():
             _checkFactSourcePrefix(nsMap, getattr(nsMap, "fromNamespacePrefix", None), "fromNamespacePrefix", srcName)
             _checkFactSourcePrefix(nsMap, getattr(nsMap, "toNamespacePrefix", None), "toNamespacePrefix", srcName)
+
+    # a fact map names its fact locator type (tavi-03 fact map object); like any object
+    # reference it must resolve (tavi-01 oimte:invalidQNameReference)
+    for factMapObj in module.factMaps or ():
+        validateQNameReference(compMdl, factMapObj, "factLocatorType", XbrlFactLocatorType,
+                               invalidTypeMsgCode="oimte:invalidObjectType", isOptional=True)
 
     # tavi-03 §Fact locator type object constraints: the property sets name property types
     for locTpObj in module.factLocatorTypes or ():

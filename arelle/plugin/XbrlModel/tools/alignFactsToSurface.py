@@ -41,7 +41,7 @@ producing a ``valueSource`` for it without any rendering:
    tagged text to align to. Each such hidden data table is paired to its sibling
    chart ``<img>``; the image is matched to the PDF by content hash and its
    placement (page + bounding box) is recovered from the content-stream CTM.
-   Those facts are emitted with ``xbrlx:pdfImageLocatorType`` (page + bbox +
+   Those facts are emitted with ``xbrlfs:pdfImageLocatorType`` (page + bbox +
    imageHash) so a viewer can highlight the chart when any of them is selected.
 
 Clip-hidden subtrees are excluded from the text alignment (they are not in the
@@ -101,9 +101,9 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 IXNS = "http://www.xbrl.org/2013/inlineXBRL"
 HTML_ELEMENT_ID = "xbrlfs:htmlElementId"
 PDF_PAGE, PDF_MCID = "xbrlfs:pdfPage", "xbrlfs:pdfMcid"
-PDF_BBOX, PDF_IMAGE_HASH = "xbrlx:pdfBBox", "xbrlx:pdfImageHash"
+PDF_BBOX, PDF_IMAGE_HASH = "xbrlfs:pdfBBox", "xbrlfs:pdfImageHash"
 PDF_CONTENT_LOCATOR = "xbrlfs:pdfContentLocatorType"
-PDF_IMAGE_LOCATOR = "xbrlx:pdfImageLocatorType"
+PDF_IMAGE_LOCATOR = "xbrlfs:pdfImageLocatorType"
 XBRLX_NS = "https://arelle.org/2026/oim-taxonomy/experimental"
 XBRLFS_NS = "https://xbrl.org/2026/factSource"
 HTML_ELEMENT_POINTER = "xbrlx:htmlElementPointer"
@@ -719,7 +719,7 @@ def _html_image_hash(imgEl, htmlDir: str) -> Optional[str]:
 # --------------------------------------------------------------------------
 # Perceptual-hash (dHash) fallback: pairs an HTML chart image to a PDF image
 # when Acrobat re-encoded the JPEG so their exact bytes differ. This is only a
-# pairing aid at authoring time -- the value stored in xbrlx:pdfImageHash is
+# pairing aid at authoring time -- the value stored in xbrlfs:pdfImageHash is
 # still the matched PDF image's EXACT md5 (which a resolver verifies exactly).
 # --------------------------------------------------------------------------
 _PHASH_THRESHOLD = 10   # max Hamming distance (64-bit dHash) to accept a match
@@ -1621,10 +1621,8 @@ def _rewrite(factsDoc, perFV, pmsByFV, imgLocByFactId, pdfBasename,
         {"name": cMap, "factLocatorType": PDF_CONTENT_LOCATOR},
         {"name": iMap, "factLocatorType": PDF_IMAGE_LOCATOR},
     ]
-    # the locator QNames: xbrlfs (content locators) and xbrlx (image locators)
-    namespaces = di.setdefault("namespaces", {})
-    namespaces.setdefault("xbrlfs", XBRLFS_NS)
-    namespaces.setdefault("xbrlx", XBRLX_NS)
+    # the locator QNames are in the xbrlfs:factSource registry module
+    di.setdefault("namespaces", {}).setdefault("xbrlfs", XBRLFS_NS)
     stats = {"row": 0, "token": 0, "phrase": 0, "content": 0, "bbox": 0, "image": 0, "unmapped": 0, "total": 0}
     # (page, magnitude key) -> [mcids]: lets a row-placed value that is exactly one
     # whole MCID keep the structural, reflow-robust pdfMcid rather than a bbox. Keyed

@@ -139,7 +139,7 @@ from .XbrlLayout import XbrlLayout
 from .XbrlNetwork import XbrlNetwork, XbrlRelationship, XbrlRelationshipType
 from .XbrlProperty import XbrlProperty, XbrlPropertyType
 from .XbrlReference import XbrlReference, XbrlReferenceType
-from .XbrlFact import XbrlFact, XbrlFootnote, XbrlFactSource, XbrlFactMap, XbrlTableTemplate
+from .XbrlFact import XbrlFact, XbrlFootnote, XbrlFactSource, XbrlFactMap, XbrlFactLocatorType, XbrlTableTemplate
 from .XbrlTransform import XbrlTransform
 from .XbrlUnit import XbrlUnit
 from .XbrlModel import XbrlCompiledModel, castToXbrlCompiledModel
@@ -1032,7 +1032,7 @@ def loadXbrlModule(cntlr, error, warning, modelXbrl, moduleFile, mappedUri, **kw
                 for propName in unexpectedJsonProps:
                     jsonEltsNotInObjClass.append(f"{'/'.join(pathParts + [propName])}={jsonObj.get(propName,'(absent)')}")
             if (isinstance(newObj, XbrlReferencableModelObject) or # most referencable taxonomy objects
-                (isinstance(newObj, (XbrlFact, XbrlFootnote, XbrlFactSource, XbrlFactMap, XbrlTableTemplate)) and isinstance(oimParentObj, XbrlModule))): # taxonomy-owned fact / table template
+                (isinstance(newObj, (XbrlFact, XbrlFootnote, XbrlFactSource, XbrlFactMap, XbrlFactLocatorType, XbrlTableTemplate)) and isinstance(oimParentObj, XbrlModule))): # taxonomy-owned fact / fact source, map, locator type / table template
                 if keyValue is not None: # otherwise expect some error occured above
                     if keyValue in xbrlCompMdl.namedObjects:
                         existingObj = xbrlCompMdl.namedObjects[keyValue]

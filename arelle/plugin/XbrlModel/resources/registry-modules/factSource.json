@@ -81,6 +81,22 @@
                 ]
             },
             {
+                "name": "xbrlfs:pdfBBox",
+                "dataType": "xs:string",
+                "definitional": false,
+                "allowedObjects": [
+                    "xbrl:factValueSourceObject"
+                ]
+            },
+            {
+                "name": "xbrlfs:pdfImageHash",
+                "dataType": "xs:string",
+                "definitional": false,
+                "allowedObjects": [
+                    "xbrl:factValueSourceObject"
+                ]
+            },
+            {
                 "name": "xbrlfs:pdfEscape",
                 "dataType": "xs:boolean",
                 "definitional": false,
@@ -103,6 +119,9 @@
                 "sourceMediaType": "text/html",
                 "requiredProperties": [
                     "xbrlfs:htmlElementId"
+                ],
+                "optionalProperties": [
+                    "xbrlfs:htmlEscape"
                 ],
                 "additionalPropertiesAllowed": false
             },
@@ -132,6 +151,18 @@
                     "xbrlfs:pdfMcid",
                     "xbrlfs:pdfElementId",
                     "xbrlfs:pdfEscape"
+                ],
+                "additionalPropertiesAllowed": false
+            },
+            {
+                "name": "xbrlfs:pdfImageLocatorType",
+                "sourceMediaType": "application/pdf",
+                "requiredProperties": [
+                    "xbrlfs:pdfPage",
+                    "xbrlfs:pdfBBox"
+                ],
+                "optionalProperties": [
+                    "xbrlfs:pdfImageHash"
                 ],
                 "additionalPropertiesAllowed": false
             },

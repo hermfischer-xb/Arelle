@@ -84,6 +84,18 @@
             {
                 "labelType": "xbrl:documentation",
                 "language": "en",
+                "forObject": "xbrlfs:pdfBBox",
+                "value": "A page bounding box given as four space-separated numbers x0 y0 x1 y1 in PDF user-space points (origin lower-left), identifying a rectangular region, typically an embedded image such as a chart or graph, that the fact value corresponds to. Used together with xbrlfs:pdfPage."
+            },
+            {
+                "labelType": "xbrl:documentation",
+                "language": "en",
+                "forObject": "xbrlfs:pdfImageHash",
+                "value": "A content hash of an embedded PDF image (e.g. md5:<hex>) identifying the image independently of its placement. Used with, or in place of, xbrlfs:pdfBBox."
+            },
+            {
+                "labelType": "xbrl:documentation",
+                "language": "en",
                 "forObject": "xbrlfs:pdfEscape",
                 "value": "If true, the value is the escaped representation of PDF content. Defaults to false."
             },
