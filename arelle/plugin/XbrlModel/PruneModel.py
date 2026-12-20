@@ -139,15 +139,13 @@ def pruneClosure(txmyMdl, includeNetworks=False):
             elif cls == "XbrlPropertyType":
                 add(getattr(obj, "dataType", None))
                 add(getattr(obj, "enumerationDomain", None))
-            elif cls == "XbrlLabelType":
-                add(getattr(obj, "formatType", None))
             elif cls == "XbrlReferenceType":
-                for pt in (getattr(obj, "allowedProperties", None) or ()):
+                for pt in (getattr(obj, "orderedProperties", None) or ()):
                     add(pt)
                 for pt in (getattr(obj, "requiredProperties", None) or ()):
                     add(pt)
             elif cls == "XbrlRelationshipType":
-                for pt in (getattr(obj, "allowedLinkProperties", None) or ()):
+                for pt in (getattr(obj, "optionalLinkProperties", None) or ()):
                     add(pt)
                 for pt in (getattr(obj, "requiredLinkProperties", None) or ()):
                     add(pt)

@@ -2,6 +2,7 @@
 See COPYRIGHT.md for copyright information.
 '''
 from .ErrorCatalog import emit_error
+from ordered_set import OrderedSet
 from .XbrlConcept import XbrlDataType
 from .XbrlConst import qnXbrlDimensionObj, EMPTY_FROZENSET
 from .XbrlCube import XbrlCubeType, coreDimensions, conceptDomainClass, entityDomainClass, unitDomainClass
@@ -10,6 +11,17 @@ from .XbrlModule import referencableObjectTypes
 from .XbrlNetwork import XbrlRelationshipType
 from .XbrlProperty import XbrlPropertyType
 
+
+def _inheritedCubeProperties(compMdl, cubeType, visited=None):
+    """The cubeProperties properties constraint object of cubeType, or the nearest one up its
+    baseCubeType chain, or None."""
+    visited = visited or set()
+    while isinstance(cubeType, XbrlCubeType) and id(cubeType) not in visited:
+        visited.add(id(cubeType))
+        if cubeType.cubeProperties is not None:
+            return cubeType.cubeProperties
+        cubeType = compMdl.namedObjects.get(cubeType.baseCubeType)
+    return None
 
 def validateCubeTypeFamily(compMdl, module, oimFile, *, assertObjectType, validateQNameReference, validateProperties):
     """Validate XbrlCubeType objects: core dimensions, dimension constraints, network constraints,
@@ -96,18 +108,25 @@ def validateCubeTypeFamily(compMdl, module, oimFile, *, assertObjectType, valida
                             if endPtCnstrObj.dataType:
                                 validateQNameReference(compMdl, endPtCnstrObj, "dataType", XbrlDataType,
                                                        invalidTypeMsgCode="oimte:invalidObjectType")
-        if cubeType.cubeProperties:
-            for ra in ("requiredProperties", "allowedProperties"):
-                for i, propTpQn in enumerate(getattr(cubeType.cubeProperties, ra) or ()):
+        # tavi-02 §Properties constraint object constraints: the property type references resolve
+        propConstrs = [("cubeProperties", cubeType.cubeProperties)]
+        if cubeType.cubeDimensionConstraints:
+            propConstrs.extend((f"cubeDimensionConstraints/allowed[{i}]/domainClassProperties", dConstr.domainClassProperties)
+                               for i, dConstr in enumerate(cubeType.cubeDimensionConstraints.allowed or ()))
+        for path, propConstr in propConstrs:
+            if propConstr is None:
+                continue
+            for ra in ("requiredProperties", "optionalProperties"):
+                for i, propTpQn in enumerate(getattr(propConstr, ra) or ()):
                     propTypeObj = compMdl.namedObjects.get(propTpQn)
                     if propTypeObj is None:
                         emit_error(compMdl, "oimte:invalidQNameReference",
-                                   _("The cube type %(name)s, cubeProperties/%(ra)s[%(i)s], references undefined propertyType %(qname)s."),
-                                   xbrlObject=cubeType, name=name, ra=ra, i=i, qname=propTpQn)
+                                   _("The cube type %(name)s, %(path)s/%(ra)s[%(i)s], references undefined propertyType %(qname)s."),
+                                   xbrlObject=cubeType, name=name, path=path, ra=ra, i=i, qname=propTpQn)
                     elif not isinstance(propTypeObj, XbrlPropertyType):
                         emit_error(compMdl, "oimte:invalidObjectType",
-                                   _("The cube type %(name)s, cubeProperties/%(ra)s[%(i)s], references %(qname)s which is not a propertyType object."),
-                                   xbrlObject=cubeType, name=name, ra=ra, i=i, qname=propTpQn)
+                                   _("The cube type %(name)s, %(path)s/%(ra)s[%(i)s], references %(qname)s which is not a propertyType object."),
+                                   xbrlObject=cubeType, name=name, path=path, ra=ra, i=i, qname=propTpQn)
         if cubeType.baseCubeType is not None:
             if cubeType.baseCubeType not in compMdl.namedObjects:
                 emit_error(compMdl, "oimte:invalidQNameReference",
@@ -217,25 +236,25 @@ def validateCubeTypeFamily(compMdl, module, oimFile, *, assertObjectType, valida
                                            _("The cube type %(name)s, must not set cubeNetworkConstraints/cubeNetworks[%(i)s] must not be added when base does not have that network constraint"),
                                            xbrlObject=cubeType, name=name, i=i)
                     if cubeType.cubeProperties:
-                        basePropertiesAllowed = baseCubeType.effectivePropVal(compMdl, "cubeProperties", "allowedProperties")
-                        basePropertiesRequired = baseCubeType.effectivePropVal(compMdl, "cubeProperties", "requiredProperties")
-                        if basePropertiesRequired:
-                            # Spec: the derived cube type MUST NOT exclude base-required properties, which is
-                            # achieved by reducing allowedProperties to exclude them. Omitting requiredProperties
-                            # on the derived merely inherits the base's requirement (not a relaxation), so the test
-                            # is against the derived's effective allowedProperties, not its requiredProperties.
-                            derivedPropertiesAllowed = cubeType.effectivePropVal(compMdl, "cubeProperties", "allowedProperties")
-                            if derivedPropertiesAllowed is not None:
-                                excludedReqdProps = basePropertiesRequired - derivedPropertiesAllowed
-                                if excludedReqdProps:
-                                    emit_error(compMdl, "oimte:invalidPropertyRequirementRelaxation",
-                                               _("The cube type %(name)s, must not exclude property types required by the base type from allowedProperties: %(qnames)s"),
-                                               xbrlObject=cubeType, name=name,
-                                               qnames=", ".join(sorted(str(qn) for qn in excludedReqdProps)))
-                        if basePropertiesAllowed and cubeType.cubeProperties.allowedProperties:
-                            unallowedAddedProps = cubeType.cubeProperties.allowedProperties - basePropertiesAllowed
-                            if unallowedAddedProps:
-                                emit_error(compMdl, "oimte:invalidPropertyExpansion",
-                                           _("The cube type %(name)s, must not add property types not permitted by the base type: %(qnames)s"),
+                        # tavi-02: each property type permitted by the derived cubeProperties MUST be
+                        # permitted by the base's, and each type the base requires MUST be permitted by
+                        # the derived. The base's cubeProperties are the nearest ones up its base chain.
+                        derivedProps = cubeType.cubeProperties
+                        baseProps = _inheritedCubeProperties(compMdl, baseCubeType)
+                        if baseProps is not None:
+                            notPermitted = [qn for qn in (baseProps.requiredProperties or ()) if not derivedProps.permits(qn)]
+                            if notPermitted:
+                                emit_error(compMdl, "oimte:invalidPropertyRequirementRelaxation",
+                                           _("The cube type %(name)s must permit the property types required by its base type: %(qnames)s"),
                                            xbrlObject=cubeType, name=name,
-                                           qnames=", ".join(sorted(str(qn) for qn in unallowedAddedProps)))
+                                           qnames=", ".join(sorted(str(qn) for qn in notPermitted)))
+                            if baseProps.additionalPropertiesAllowed is False:
+                                expanded = [qn for qn in OrderedSet(derivedProps.requiredProperties or ()) | OrderedSet(derivedProps.optionalProperties or ())
+                                            if not baseProps.permits(qn)]
+                                if derivedProps.additionalPropertiesAllowed is not False:
+                                    expanded.append("(additional properties)")
+                                if expanded:
+                                    emit_error(compMdl, "oimte:invalidPropertyExpansion",
+                                               _("The cube type %(name)s must not permit property types its base type does not: %(qnames)s"),
+                                               xbrlObject=cubeType, name=name,
+                                               qnames=", ".join(str(qn) for qn in expanded))

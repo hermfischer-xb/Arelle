@@ -127,16 +127,13 @@ class XbrlNetwork(XbrlReferencableModelObject, XbrlRelationshipSet):
         g = self.group
         return getattr(g, "groupURI", None) if g is not None else None
 
-class XbrlRelationshipConstraint(XbrlModelObject):
-    constraint: str # (required) The constraint is a string that defines the constraint on the relationship type. The constraint is defined using a string representation.
-
 class XbrlRelationshipType(XbrlReferencableModelObject):
     module: XbrlModuleAlias
     name: QNameKeyType # (required) The name is a QName that uniquely identifies the relationshipType object.
     uri: Optional[AnyURI] # (optional) The URI identifies the uri of the relationship type for historical and backward compatibility purposes.
     cycles: QName # (required) The cycles attribute indicates if the relationship when used in a hierarchy can include cycles. Possible values are any, none, and undirected. Any means cycles are allowed in the relationships, undirected means cycles are allowed, but they must be undirected, and none means cycles are not allowed in the relationships.
-    allowedLinkProperties: Optional[NonemptySet[QName]] # (optional) Defines an ordered set of property QNames that can be included on the relationship type. Each property is represented as the QName defined in the propertyType object. Only properties defined in this list can be added to the specific relationship type. MUST NOT be empty if provided.
-    requiredLinkProperties: Optional[NonemptySet[QName]] # (optional) Defines an ordered set of property QNames that MUST be included on the relationship type. Each property is represented as the QName defined in the propertyType object. MUST NOT be empty if provided.
+    requiredLinkProperties: Optional[OrderedSet[QName]] # (required) Property types that MUST be properties of each relationship of this type.
+    optionalLinkProperties: Optional[OrderedSet[QName]] # (required) Property types that MAY be properties of a relationship of this type, in addition to requiredLinkProperties (one in both is treated as required).
+    additionalLinkPropertiesAllowed: Union[bool, DefaultTrue] # (optional) If false, a relationship of this type can only have properties whose types are in requiredLinkProperties or optionalLinkProperties. Default true.
     sourceObjects: Optional[NonemptySet[QName]] # (optional) Defines a list of source object types that can be used as the source for the relationship. The only permitted values are referenceable taxonomy objects
     targetObjects: Optional[NonemptySet[QName]] # (optional) Defines a list of target object types that can be used as the source for the relationship. The only permitted values are referenceable taxonomy objects
-    constraints: Optional[NonemptySet[XbrlRelationshipConstraint]] # (optional) An ordered set of relationshipConstraint objects that define the allowable properties of source, target and links comprising the relationship. Each constraint is defined as a relationshipConstraint object. Separate relationshipConstraint objects are considered to be an OR.

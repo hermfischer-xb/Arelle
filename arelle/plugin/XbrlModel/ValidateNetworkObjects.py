@@ -11,8 +11,7 @@ from .XbrlConst import (objectsWithProperties, qnXbrlRootSource, qnsXbrlSummatio
                         xbrla)
 from .XbrlCube import XbrlCube, conceptCoreDim
 from .XbrlDimension import XbrlDomainNetwork
-from .XbrlLabel import XbrlLabelType
-from .XbrlModule import xbrlObjectQNames
+from .XbrlModule import xbrlObjectQNames, referencableObjectTypes
 from .XbrlNetwork import XbrlNetwork, XbrlRelationship, XbrlRelationshipType
 from .XbrlProperty import XbrlPropertyType
 
@@ -375,10 +374,18 @@ def validateNetworkFamily(compMdl, module, oimFile, *, assertObjectType, validat
                                    _("The network %(name)s relationship[%(nbr)s] is missing required properties %(properties)s defined by relationship type %(relType)s."),
                                    xbrlObject=relObj, name=ntwkObj.name, nbr=i,
                                    properties=", ".join(str(p) for p in missingProps), relType=ntwkObj.relationshipTypeName)
+                # tavi-01 §Relationship object constraints: with additionalLinkPropertiesAllowed false,
+                # only the required and optional link property types may be used
+                if getattr(relTypeObj, "additionalLinkPropertiesAllowed", True) is False:
+                    permitted = set(reqLinkProps or ()) | set(getattr(relTypeObj, "optionalLinkProperties", None) or ())
+                    for propObj in getattr(relObj, "properties", None) or ():
+                        if propObj.property not in permitted:
+                            emit_error(compMdl, "oimte:disallowedObjectProperty",
+                                       _("The network %(name)s relationship[%(nbr)s] property %(property)s is not a required or optional link property of relationship type %(relType)s."),
+                                       xbrlObject=relObj, name=ntwkObj.name, nbr=i,
+                                       property=propObj.property, relType=relTypeObj.name)
             relObjPrefLbl = relObj.propertyObjectValue(qnPreferredLabel)
-            if relObjPrefLbl is not None:
-                validateQNameReference(compMdl, relObj, qnPreferredLabel, XbrlLabelType,
-                                       invalidTypeMsgCode="oimte:invalidObjectType", qnRef=relObjPrefLbl)
+            # its value naming a label type is checked by allowedValueObjects (validateProperties)
             relKey = (relObj.source, relObj.target, relObjPrefLbl, relObj.order)
             ntwkCt[relKey] = ntwkCt.get(relKey, 0) + 1
         if any(ct > 1 for relKey, ct in ntwkCt.items()):
@@ -489,20 +496,28 @@ def validateNetworkFamily(compMdl, module, oimFile, *, assertObjectType, validat
                 emit_error(compMdl, "oimte:invalidAllowedObject",
                            _("The property %(name)s has an invalid allowed object %(allowedObj)s"),
                            xbrlObject=propTpObj, name=propTpObj.name, allowedObj=allowedObjQn)
+        # tavi-01 §Property type object constraints: allowedValueObjects names referenceable object
+        # types, and needs a QName-valued datatype (or a collection of QNames)
+        if propTpObj.allowedValueObjects:
+            for allowedObjQn in propTpObj.allowedValueObjects:
+                if allowedObjQn not in referencableObjectTypes:
+                    emit_error(compMdl, "oimte:invalidAllowedObject",
+                               _("The propertyType %(name)s allowedValueObjects %(allowedObj)s MUST be a referenceable object type."),
+                               xbrlObject=propTpObj, name=propTpObj.name, allowedObj=allowedObjQn)
+            itemTypeObj = dataTypeObj
+            if isinstance(dataTypeObj, XbrlCollectionType):
+                itemTypeObj = compMdl.namedObjects.get(dataTypeObj.dataType)
+            if not isinstance(itemTypeObj, XbrlDataType) or itemTypeObj.xsBaseType(compMdl) != "QName":
+                emit_error(compMdl, "oimte:invalidAllowedValueObjects",
+                           _("The propertyType %(name)s has allowedValueObjects, so its dataType %(dataType)s MUST be xs:QName, derived from it, or a collection of such values."),
+                           xbrlObject=propTpObj, name=propTpObj.name, dataType=propTpObj.dataType)
 
     # RelationshipType Objects
     for relTpObj in module.relationshipTypes or ():
         assertObjectType(compMdl, relTpObj, XbrlRelationshipType)
-        for prop in ("allowedLinkProperties", "requiredLinkProperties"):
+        for prop in ("requiredLinkProperties", "optionalLinkProperties"):
             for propTpQn in (getattr(relTpObj, prop, None) or ()):
                 validateQNameReference(compMdl, relTpObj, prop, XbrlPropertyType, qnRef=propTpQn)
-        if getattr(relTpObj, "allowedLinkProperties", None):
-            reqdNotAllowed = (getattr(relTpObj, "requiredLinkProperties", None) or set()) - relTpObj.allowedLinkProperties
-            if reqdNotAllowed:
-                emit_error(compMdl, "oimte:requiredPropertyNotAllowed",
-                           _("The relationshipType %(name)s has required properties which are not allowed %(propTypes)s"),
-                           xbrlObject=relTpObj, name=relTpObj.name,
-                           propTypes=", ".join(str(q) for q in reqdNotAllowed))
 
     _validateClassSubclassConsistency(compMdl, module)
 

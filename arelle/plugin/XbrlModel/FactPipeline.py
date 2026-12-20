@@ -58,9 +58,9 @@ qnInlineFactMaps = frozenset((qnInlineFactMap, qnInline10FactMap))
 
 # Default fact-count above which a producer SHOULD stream rather than
 # materialize. Set via --xbrlModelStreamThreshold or via
-# `compMdl.xbrlModelStreamThreshold`. The OIM spec exposes
-# `factSourceMetadata.factCount` (when present) which is preferred over
-# this default when deciding per-source whether to enforce streaming.
+# `compMdl.xbrlModelStreamThreshold`. (tavi-03 dropped the fact source
+# metadata whose factCount used to be compared with it; a producer compares
+# its own count.)
 DEFAULT_STREAM_THRESHOLD = 50_000
 
 
@@ -161,14 +161,6 @@ class LazyFactSourceLoader:
                 )
             self._resolved = True
         return self._backend
-
-    def shouldStream(self) -> bool:
-        """Return True if this source's declared factCount exceeds the threshold."""
-        metadata = getattr(self.factSource, "metadata", None)
-        declared = getattr(metadata, "factCount", None) if metadata is not None else None
-        if declared is None:
-            return False
-        return declared > streamThresholdFor(self.compMdl)
 
     def facts(self) -> Iterator["XbrlFact"]:
         backend = self._resolve()

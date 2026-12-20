@@ -108,6 +108,7 @@ class XbrlFootnote(XbrlReportObject):
     forObjects: NonemptySet[QName] # (required) QNames of the fact objects associated with this footnote.
     content: Optional[str] # (optional) The content of the footnote.
     language: Optional[str] # (optional) The language of the footnote text, specified using the BCP 47 standard language code (e.g., "en" for English, "fr" for French).
+    annotationType: Optional[QName] # (optional) tavi-03: the type of footnote (e.g. xbrl:footnote), informational and for rendering only.
 
 XbrlFactSourceAlias: TypeAlias = "XbrlFactSource"
 XbrlXMLTemplateMapAlias: TypeAlias = "XbrlXMLTemplateMap"
@@ -119,40 +120,6 @@ class XbrlNamespaceMap(XbrlObject):
     fromNamespacePrefix: Optional[str] # (optional) The original namespace prefix that is being redirected. Must be declared in documentInfo.namespaces.
     toNamespacePrefix: str # (required) The new namespace prefix that the fromNamespacePrefix is being redirected to. Must be declared in documentInfo.namespaces.
 
-XbrlFactSourceDimensionSummaryAlias: TypeAlias = "XbrlFactSourceDimensionSummary"
-class XbrlFactSourceDimensionSummaryRange(XbrlObject):
-    """ Fact Source Dimension Summary Range Object
-        Reference: oim-taxonomy#factsourcedimensionsummaryrange-object
-    """
-    factSourceDimensionSummary: XbrlFactSourceDimensionSummaryAlias
-    min: Any # (required) The minimum value for the dimension in the data source identified by the factSource object. For explicit dimensions, the minimum value is a QName that references a dimension member object defined in the taxonomy model. For typed dimensions, the minimum value is a typed value that is valid for the dimension.
-    max: Any # (required) The maximum value for the dimension in the data source identified by the factSource object. For explicit dimensions, the maximum value is a QName that references a dimension member object defined in the taxonomy model. For typed dimensions, the maximum value is a typed value that is valid for the dimension.
-
-XbrlFactSourceMetadataAlias: TypeAlias = "XbrlFactSourceMetadata"
-class XbrlFactSourceDimensionSummary(XbrlObject):
-    """ Fact Source Dimension Summary Object
-        Reference: oim-taxonomy#factsourcedimensionsummary-object
-    """
-    factSourceMetadata: XbrlFactSourceMetadataAlias
-    dimensionName: QName # (required) A QName that identifies the dimension.
-    memberCount: int # (required) The number of unique members for the dimension in the data source identified by the factSource object. This can be used to determine the size of the data source and to optimize processing of the data source.
-    isTyped: bool # (required) A boolean value that indicates whether the dimension is a typed dimension. This can be used to determine how to process the dimension values in the data source identified by the factSource object.
-    sampleMembers: Optional[OrderedSet[Any]] # (optional) An ordered set of sample members for the dimension in the data source identified by the factSource object. This can be used to provide examples of the dimension values in the data source and to optimize processing of the data source. For explicit dimensions, the sample members are QNames that reference dimension member objects defined in the taxonomy model. For typed dimensions, the sample members are typed values that are valid for the dimension.
-    memberRange: Optional[XbrlFactSourceDimensionSummaryRange] # (optional) A tuple that provides the range of members for the dimension in the data source identified by the factSource object. This can be used to provide information about the distribution of dimension values in the data source and to optimize processing of the data source. For explicit dimensions, the member range is a tuple of QNames that reference dimension member objects defined in the taxonomy model. For typed dimensions, the member range is a tuple of typed values that are valid for the dimension.
-
-XbrlFactSourceAlias: TypeAlias = "XbrlFactSource"
-class XbrlFactSourceMetadata(XbrlObject):
-    """ Fact Source Metadata Object
-        Reference: oim-taxonomy#factsourcemetadata-object
-    """
-    factSource: XbrlFactSourceAlias
-    factCount: int # (required) The factCount property is the number of facts that are obtained from the data source identified by the factSource object. This can be used to determine the size of the data source and to optimize processing of the data source.
-    validationTimestamp: str # (required) The validationTimestamp property is the date and time when the data source identified by the factSource object was last validated. This can be used to determine the freshness of the data source and to optimize processing of the data source.
-    concepts: OrderedSet[QName] # (required) An ordered set of QNames that reference concept objects defined in the taxonomy model. If provided, the factSource object only applies to the facts with these concepts. If not provided, the factSource object applies to all facts in the report.
-    dimensions: OrderedSet[XbrlFactSourceDimensionSummary] # (required) An ordered set of QNames that reference dimension objects defined in the taxonomy model. If provided, the factSource object only applies to the facts with these dimensions. If not provided, the factSource object applies to all facts inAn ordered set of factSourceDimensionSummary objects that describe the dimensions used in the fact collection, including the xbrl:concept dimension.
-    threshold: Optional[int] # (optional) The threshold property is a numeric value that can be used to determine when to apply certain processing rules or optimizations to the data source identified by the factSource object. For example, if the factCount property exceeds the threshold value, certain processing rules or optimizations may be applied to improve performance.
-    properties: Optional[NonemptySet[XbrlProperty]] # (optional) an ordered set of property objects used to specify additional properties associated with the factSource using the property object.
-
 class XbrlFactSource(XbrlReportObject):
     """ Fact Source Object
         Reference: oim-taxonomy#factsource-object
@@ -162,9 +129,6 @@ class XbrlFactSource(XbrlReportObject):
     factMapName: QName # (required) The fact map name is a QName that references a factMap object defined in the taxonomy model.
     cubeName: Optional[QName] # (optional) A QName that references a cube object defined in the taxonomy model. If provided, the fact source object only applies to the facts with this cube. If not provided, the fact source object applies to all facts in the report.
     namespaceMaps: OptionalList[XbrlNamespaceMap] # (optional) An array of namespaceMap objects that maps the namespace of the model defined in a datasource to the namespace of an updated model. This MUST only used with an XBRL data source.
-    factNames: Optional[OrderedSet[QName]] # (optional) An ordered set of QNames that reference fact objects defined in the taxonomy model. If provided, the factSource object only applies to the facts with these names. If not provided, the factSource object applies to all facts in the report.
-    hash: Optional[str] # (optional) A hash value that can be used to verify the integrity of the data source. The specific hashing algorithm used is not defined in the specification and may be determined by the implementation.
-    metadata: Optional[XbrlFactSourceMetadata] # (optional) A metadata object that can contain any additional information about the fact source. The structure and content of the metadata object is not defined in the specification and may be determined by the implementation.
     factIdentifierNamespacePrefix: Optional[str] # (optional) Namespace prefix (declared in documentInfo.namespaces) used for generated fact object names derived from this source; if absent the model's namespace prefix is used.
     properties: Optional[NonemptySet[XbrlProperty]] # (optional) an ordered set of property objects used to specify additional properties associated with the factSource using the property object.
 
@@ -209,8 +173,9 @@ class XbrlFactLocatorType(XbrlReportObject):
     module: XbrlModuleAlias  # fact locator types in taxonomy module are owned by the txmyMdl
     name: QNameKeyType # (required) The name is a QName that uniquely identifies this locator type.
     sourceMediaType: str # (optional) Advisory MIME type or media format hint (e.g. text/html, application/pdf, text/csv). Informational only; does not restrict which source documents a locator of this type may reference.
-    requiredProperties: Optional[NonemptySet[QName]] # (optional) A set of property QNames that MUST be present on any factValueSource object using this type.
-    allowedProperties: Optional[NonemptySet[QName]] # (optional) A set of property QNames that MAY be present on any factValueSource object using this type. If not provided, there are no restrictions on the properties that may be used with this locator type.
+    requiredProperties: Optional[OrderedSet[QName]] # (required) Property types that MUST be properties of a source locator using this type (oimte:missingRequiredProperty).
+    optionalProperties: Optional[OrderedSet[QName]] # (required) Property types that MAY be properties of a source locator using this type, in addition to requiredProperties.
+    additionalPropertiesAllowed: Union[bool, DefaultTrue] # (optional) If false, only the required and optional property types may be used (oimte:invalidLocatorProperty). Default true.
 
 # XbrlReport object has been removed: facts, footnotes, factSources, tableTemplates etc.
 # are owned directly by XbrlModule per the current oim-taxonomy specification.

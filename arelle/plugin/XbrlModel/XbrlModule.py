@@ -18,7 +18,7 @@ from .XbrlDimension import XbrlDimension, XbrlDomainNetwork, XbrlDomainClass, Xb
 from .XbrlEntity import XbrlEntity
 from .XbrlGroup import XbrlGroup
 from .XbrlLabel import XbrlLabel, XbrlLabelType
-from .XbrlNetwork import XbrlNetwork, XbrlRelationship, XbrlRelationshipType, XbrlRelationshipConstraint
+from .XbrlNetwork import XbrlNetwork, XbrlRelationship, XbrlRelationshipType
 from .XbrlProperty import XbrlProperty, XbrlPropertyType
 from .XbrlReference import XbrlReference, XbrlReferenceType
 from .XbrlFact import XbrlFact, XbrlFactLocatorType, XbrlValueSource, XbrlSourceLocator, XbrlFootnote, XbrlJSONTemplateMap, XbrlTableTemplate, XbrlFactSource, XbrlFactMap, XbrlXMLTemplateMap
@@ -70,7 +70,7 @@ class XbrlModule(XbrlModelObject):
     version: Optional[str] # (optional) Used to identify the version of the taxonomy such as the year of release.
     modelForm: Optional[str] # (optional) Indicates if the model is a compiled or is modularized. If no value is provided the model defaults to module. Possible values are compiled, module
     moduleType: Optional[QName] # (required in the model; an omitted moduleType is xbrl:module) The module type object this module meets.
-    duplicateFactsInModel: Optional[str] # (optional) A string value that indicates if the model validates duplicate facts. It can be one of the following: no duplicates, complete duplicates,consistent duplicates, or inconsistent duplicates. If no string value is provided the default value is inconsistent duplicates. The value of duplicateFactsInModel sets the default value of duplicateFactsInCube. The value of duplicateFactsInCube has precedence over duplicateFactsInModel
+    duplicateFactsInModel: Optional[str] # (optional) The duplicate facts permitted: none, complete, consistent or all (default all). The default for duplicateFactsInCube (tavi-01 XBRL model object).
     roundingMode: Optional[str] # (optional) How the facts of this model were obtained from the values they represent, `roundToNearest` or `truncation`. A fact value's own roundingMode takes precedence; where neither is present `roundToNearest` applies.
     concepts: Optional[NonemptySet[XbrlConcept]] # ordered set of concept objects.
     collectionTypes: Optional[NonemptySet[XbrlCollectionType]] # ordered set of collectionType objects.
@@ -163,7 +163,6 @@ nonReferencableObjectTypes = {
         qname(xbrl, "xbrl:periodConstraintObject"): XbrlPeriodConstraint,
         qname(xbrl, "xbrl:dateResolutionObject"): XbrlDateResolution,
         qname(xbrl, "xbrl:relationshipObject"): XbrlRelationship,
-        qname(xbrl, "xbrl:relationshipConstraintObject"): XbrlRelationshipConstraint,
         qname(xbrl, "xbrl:labelObject"): XbrlLabel,
         qname(xbrl, "xbrl:propertyObject"): XbrlProperty,
         qname(xbrl, "xbrl:axisObject"): XbrlAxis,

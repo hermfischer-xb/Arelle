@@ -20,7 +20,7 @@ factSource → factMap → factMap.factLocatorType, identifying an
 ``XbrlFactLocatorType`` object that describes:
 
   * which locator properties are required (``requiredProperties``)
-  * which locator properties are permitted (``allowedProperties``)
+  * which locator properties are permitted (``optionalProperties``, ``additionalPropertiesAllowed``)
   * the source media type (``sourceMediaType`` — ``text/html``,
     ``application/pdf``, ``text/csv`` ...)
 
@@ -230,8 +230,8 @@ def _registryFor(compMdl: "XbrlCompiledModel") -> LocatorPropertyRegistry:
 #       → factSource.factMapName → factMap object
 #         → factMap.factLocatorType → XbrlFactLocatorType object
 #
-# The XbrlFactLocatorType defines requiredProperties, allowedProperties,
-# and sourceMediaType for the value sources.
+# The XbrlFactLocatorType defines requiredProperties, optionalProperties,
+# additionalPropertiesAllowed and sourceMediaType for the value sources.
 # --------------------------------------------------------------------
 
 def _resolveFactLocatorType(
@@ -308,8 +308,8 @@ def validateAndResolveValueSources(
         ``XbrlFactLocatorType``.
       * ``oimte:missingRequiredProperty`` - a property listed in
         ``locatorType.requiredProperties`` was not provided.
-      * ``oimte:disallowedObjectProperty`` - a property was provided that is
-        not in ``locatorType.allowedProperties`` (when that list is set).
+      * ``oimte:invalidLocatorProperty`` - with ``additionalPropertiesAllowed``
+        false, a property was provided that is not required or optional.
     """
     valueSource = fact.valueSource
     valueSources = valueSource.sources if valueSource is not None else ()
@@ -410,8 +410,9 @@ def validateAndResolveValueSources(
         return True, None
 
     required = set(getattr(locatorType, "requiredProperties", None) or ())
-    allowed = set(getattr(locatorType, "allowedProperties", None) or ())
-    allowed |= required  # required implies allowed
+    # None: any property may be used (additionalPropertiesAllowed absent or true)
+    allowed = (required | set(getattr(locatorType, "optionalProperties", None) or ())
+               if getattr(locatorType, "additionalPropertiesAllowed", True) is False else None)
 
     # tavi "Value source object": the value is the concatenation, in order, of the content each
     # source locator identifies, to which transformation, scale and sign are then applied. It is
@@ -437,11 +438,11 @@ def validateAndResolveValueSources(
                 loc=locatorTypeQn,
             )
 
-        if allowed:
+        if allowed is not None:
             disallowed = propNames - allowed
             if disallowed:
                 compMdl.error(
-                    "oimte:disallowedObjectProperty",
+                    "oimte:invalidLocatorProperty",
                     _("Fact %(fact)s valueSource has disallowed "
                       "properties %(extra)s for factLocatorType %(loc)s."),
                     xbrlObject=fact,

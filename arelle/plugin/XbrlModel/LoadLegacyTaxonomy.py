@@ -346,7 +346,7 @@ class _LabelTypes:
             return known
         base, _, local = roleUri.rpartition("/")
         typeName = "{}:{}".format(self.pfx.prefixFor(base or roleUri), _safeLocal(local or roleUri))
-        self.declared[typeName] = {"name": typeName, "uri": roleUri, "formatType": "text"}
+        self.declared[typeName] = {"name": typeName, "uri": roleUri}
         self.byUri[roleUri] = typeName
         return typeName
 

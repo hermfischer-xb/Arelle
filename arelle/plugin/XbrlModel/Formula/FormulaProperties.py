@@ -1703,9 +1703,11 @@ def _relationshipTypeProp(rt, propName: str, args, ctx) -> FormulaValue:
         return _wrap(rt.uri)
     if propName in ("cycles", "cycles-allowed", "cyclesAllowed"):
         return _wrap(rt.cycles or "none")
-    if propName in ("allowedLinkProperties", "requiredLinkProperties",
+    if propName in ("requiredLinkProperties", "optionalLinkProperties",
                     "sourceObjects", "targetObjects"):
         return _wrapSet(getattr(rt, propName, None) or ())
+    if propName == "additionalLinkPropertiesAllowed":
+        return FormulaValue(FormulaValueType.BOOLEAN, rt.additionalLinkPropertiesAllowed is not False)
     if propName in ("label", "all-labels"):
         return _conceptLabel(rt, propName, args, ctx)
     if propName == "references":

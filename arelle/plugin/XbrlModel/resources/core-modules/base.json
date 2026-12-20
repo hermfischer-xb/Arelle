@@ -335,7 +335,7 @@
             },
             {
                 "name": "xbrl:negativePeriodEndLabel",
-                "uri": "http://www.xbrl.org/2009/role/negativePeriodEndTotalLabel",
+                "uri": "http://www.xbrl.org/2009/role/negativePeriodEndLabel",
                 "allowedObjects": [
                     "xbrl:conceptObject"
                 ]
@@ -377,7 +377,7 @@
             },
             {
                 "name": "xbrl:positivePeriodEndTotalLabel",
-                "uri": "http://www.xbrl.org/2009/role/positivePeriodStartTotalLabel",
+                "uri": "http://www.xbrl.org/2009/role/positivePeriodEndTotalLabel",
                 "allowedObjects": [
                     "xbrl:conceptObject"
                 ]

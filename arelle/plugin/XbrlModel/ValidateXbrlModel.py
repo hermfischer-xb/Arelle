@@ -38,7 +38,7 @@ from .XbrlNetwork import XbrlNetwork, XbrlRelationship, XbrlRelationshipType
 from .XbrlObject import XbrlReferencableModelObject
 from .XbrlProperty import XbrlPropertyType
 from .XbrlReference import XbrlReference, XbrlReferenceType
-from .XbrlFact import XbrlFact, XbrlFootnote, XbrlFactSource, XbrlTableTemplate
+from .XbrlFact import XbrlFact, XbrlFootnote, XbrlFactSource, XbrlTableTemplate, XbrlFactLocatorType
 from .XbrlModule import XbrlModule, XbrlModuleType, xbrlObjectTypes, referencableObjectTypes, xbrlObjectQNames
 from .XbrlUnit import XbrlUnit, XbrlQuantityType, parseUnitString
 from .XbrlPeriod import XbrlPeriod
@@ -381,6 +381,7 @@ def validateCompiledModel(compMdl):
 
     mdlLvlChecks = attrdict(
         labelsCt = defaultdict(list), # count of duplicated labels by forObject, labelType and language
+        labelTypeUris = defaultdict(list), # label types by uri (oimte:duplicateLabelURI)
     )
 
     # Validating a module can add another one: a factSource whose report names a taxonomy
@@ -402,6 +403,11 @@ def validateCompiledModel(compMdl):
     validateCompletedModel(compMdl)
 
     # model lavel checks
+    for uri, lblTpObjs in mdlLvlChecks.labelTypeUris.items():
+        if len(lblTpObjs) > 1:
+            emit_error(compMdl, "oimte:duplicateLabelURI",
+                       _("The label types %(names)s use the same uri %(uri)s."),
+                       xbrlObject=lblTpObjs, names=", ".join(str(o.name) for o in lblTpObjs), uri=uri)
     for lblKey, lblObjs in mdlLvlChecks.labelsCt.items():
         if len(lblObjs) > 1:
             emit_error(compMdl, "oimte:duplicateLabelObject",
@@ -469,8 +475,25 @@ def _expectedTypeName(objType):
 
 _LEI_NAMESPACE = "http://standards.iso.org/iso/17442"
 
-# Permitted labelType formatType values (oim-taxonomy label type object; replaced the former dataType).
-_LABEL_FORMAT_TYPES = frozenset(("text", "html", "markdown", "xbrl:xhtml", "structured"))
+# tavi-01 §Label format types: a label's formatType, and a content constraints object's
+# allowedFormatTypes (absent: both).
+_LABEL_FORMAT_TYPES = frozenset(("text", "markdown"))
+qnXbrlObjectClass = qname(xbrl, "xbrl:objectClass") # the type of an object class name, for labelType allowedObjects
+
+# Raw HTML as CommonMark defines it (an HTML block or inline raw HTML): an open or closing tag, a
+# comment, a processing instruction, a declaration or a CDATA section. Code spans and code blocks
+# are removed first, as their content is literal. An autolink (<https://...>) is not a tag: a tag
+# name is followed by whitespace, "/" or ">".
+_MD_FENCED_CODE = re.compile(r"^ {0,3}(`{3,}|~{3,})[^\n]*\n.*?(?:^ {0,3}\1[ \t]*$|\Z)", re.M | re.S)
+_MD_INDENTED_CODE = re.compile(r"(?:^(?: {4}|\t)[^\n]*\n?)+", re.M)
+_MD_CODE_SPAN = re.compile(r"(`+)(?!`).+?(?<!`)\1(?!`)", re.S)
+_MD_RAW_HTML = re.compile(r"<(?:/?[A-Za-z][A-Za-z0-9-]*(?:\s[^<>]*)?/?>|!--|\?|![A-Za-z]|!\[CDATA\[)")
+
+def markdownHasRawHtml(value: str) -> bool:
+    text = _MD_FENCED_CODE.sub("", value)
+    text = _MD_INDENTED_CODE.sub("", text)
+    text = _MD_CODE_SPAN.sub("", text)
+    return _MD_RAW_HTML.search(text) is not None
 
 def _validateImpliedObjectLocalName(compMdl, contextObj, qnRef):
     """Validate the local name of an implied object QName (e.g. LEI checksum)."""
@@ -663,6 +686,17 @@ def reqRelMatch(relQn, reqQn, compMdl):
             return True
     return False
 
+def objectIsOfType(obj, typeQn) -> bool:
+    """True if obj is of the object type named by the object class name typeQn, or of a
+    specialisation of it (tavi-01): the scalar and collection datatype objects specialise the
+    datatype object, whose class name the spec writes as xbrl:datatypeObject or xbrl:dataTypeObject."""
+    if obj is None or not isinstance(typeQn, QName):
+        return False
+    if typeQn.namespaceURI == xbrl and typeQn.localName in ("datatypeObject", "dataTypeObject"):
+        return isinstance(obj, (XbrlDataType, XbrlCollectionType))
+    cls = xbrlObjectTypes.get(typeQn)
+    return cls is not None and isinstance(obj, cls)
+
 def validateProperties(compMdl, oimFile, module, obj):
     """Validate the properties of an object, including checking that property types are valid and allowed for the object,
         and that property values are valid for their property type. Also check for conflicting property values for the
@@ -677,17 +711,17 @@ def validateProperties(compMdl, oimFile, module, obj):
             None
     """
     propTypeQns = defaultdict(set)
+    # identify the parent object in messages; a relationship has no name
+    if getattr(obj, "name", None) is not None:
+        parentName = obj.name
+    elif hasattr(obj, "source") and hasattr(obj, "target"):
+        parentName = f"{obj.source}\u2192{obj.target}"
+    else:
+        parentName = "(n/a)"
     for i, propObj in enumerate(getattr(obj, "properties", None) or ()):
         propTypeQn = propObj.property
         propTypeObj = compMdl.namedObjects.get(propTypeQn)
         if not isinstance(propTypeObj, XbrlPropertyType):
-            # identify parent object
-            if hasattr(obj, "name"):
-                parentName = obj.name
-            elif hasattr(obj, "source") and hasattr(obj, "target"): # relationship
-                parentName = f"{obj.source}\u2192{obj.target}"
-            else:
-                parentName = ""
             if propTypeObj is None:
                 compMdl.error("oimte:invalidQNameReference",
                           _("%(parentObjName)s %(parentName)s property %(name)s has undefined propertyType %(propertyType)s"),
@@ -703,15 +737,26 @@ def validateProperties(compMdl, oimFile, module, obj):
                 if not _qname_in_set(xbrlObjectQNames.get(type(obj)), propTypeObj.allowedObjects):
                     compMdl.error("oimte:disallowedObjectProperty",
                               _("%(parentObjName)s %(parentName)s property %(name)s not an allowed property type for the object."),
-                              file=oimFile, parentObjName=objType(obj), parentName=getattr(obj,"name","(n/a)"),
+                              file=oimFile, parentObjName=objType(obj), parentName=parentName,
                               name=propTypeQn)
             propObj._xValid, propObj._xValue = validateValue(compMdl, module, obj, propObj.value, propTypeObj.dataType, f"/properties[{i}]", "oimte:propertyValueDataTypeMismatch")
+            if propTypeObj.allowedValueObjects and propObj._xValid == VALID:
+                values = propObj._xValue if isinstance(propObj._xValue, list) else (propObj._xValue,)
+                for val in values:
+                    # a non-QName dataType is reported as oimte:invalidAllowedValueObjects
+                    if isinstance(val, QName) and not any(objectIsOfType(compMdl.namedObjects.get(val), typeQn)
+                               for typeQn in propTypeObj.allowedValueObjects):
+                        compMdl.error("oimte:invalidPropertyValueObject",
+                                  _("%(parentObjName)s %(parentName)s property %(name)s value %(value)s MUST name an object of type %(types)s."),
+                                  file=oimFile, parentObjName=objType(obj), parentName=parentName,
+                                  name=propTypeQn, value=val,
+                                  types=", ".join(str(t) for t in propTypeObj.allowedValueObjects))
 
             propTypeQns[propTypeQn].add(_hashable_value(propObj._xValue))
     if any(len(vals) > 1 for qn, vals in propTypeQns.items()):
         compMdl.error("oimte:conflictingPropertyValues",
                   _("%(parentObjName)s %(parentName)s has conflicting values for properties %(names)s"),
-                  file=oimFile, parentObjName=objType(obj), parentName=getattr(obj,"name","(n/a)"),
+                  file=oimFile, parentObjName=objType(obj), parentName=parentName,
                   names=", ".join(str(qn) for qn, vals in propTypeQns.items() if len(vals) > 1))
 
 
@@ -1672,14 +1717,25 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
                       _("Label has invalid related object %(forObject)s"),
                       xbrlObject=lblObj, forObject=forObject)
         lblTpObj = validateQNameReference(compMdl, lblObj, "labelType", XbrlLabelType)
+        formatType = lblObj.formatType or "text"
+        if formatType not in _LABEL_FORMAT_TYPES:
+            compMdl.error("oimte:invalidFormatType",
+                      _("The label for %(forObject)s formatType %(formatType)s MUST be text or markdown."),
+                      xbrlObject=lblObj, forObject=forObject, formatType=formatType)
+        elif formatType == "markdown" and isinstance(lblObj.value, str) and markdownHasRawHtml(lblObj.value):
+            compMdl.error("oimte:invalidLabelValue",
+                      _("The markdown label for %(forObject)s MUST NOT contain raw HTML."),
+                      xbrlObject=lblObj, forObject=forObject)
         if lblTpObj:
-            if lblTpObj.allowedObjects and relatedObj is not None and not any(
-                type(relatedObj) == xbrlObjectTypes.get(allowedObj) for allowedObj in lblTpObj.allowedObjects):
+            # a label for an object class name has the type xbrl:objectClass
+            relatedTypeQn = (qnXbrlObjectClass if relatedObj is forObject and forObject in xbrlObjectTypes
+                             else xbrlObjectQNames.get(type(relatedObj)) if relatedObj is not None else None)
+            if lblTpObj.allowedObjects and relatedTypeQn is not None and relatedTypeQn not in lblTpObj.allowedObjects:
                 compMdl.error("oimte:disallowedObjectLabelType",
-                          _("Label has disallowed related object %(forObject)s"),
-                          xbrlObject=lblObj, forObject=forObject)
+                          _("The labelType %(labelType)s does not allow labels for %(forObject)s, of type %(objectType)s."),
+                          xbrlObject=lblObj, forObject=forObject, labelType=lblObj.labelType, objectType=relatedTypeQn)
             # The label value MUST conform to the labelType's contentConstraints (maxLength / minLength /
-            # pattern), replacing the former dataType conformance check.
+            # pattern), and its formatType MUST be one of the allowedFormatTypes (absent: both).
             cc = getattr(lblTpObj, "contentConstraints", None)
             val = lblObj.value
             if cc and isinstance(val, str):
@@ -1692,6 +1748,10 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
                     compMdl.error("oimte:invalidLabelValue",
                               _("The value '%(labelValue)s' for label associated with '%(forObject)s' does not conform to the contentConstraints defined by its labelType '%(labelType)s'."),
                               xbrlObject=lblObj, labelValue=val, forObject=forObject, labelType=lblObj.labelType)
+            if cc and formatType in _LABEL_FORMAT_TYPES and formatType not in (cc.get("allowedFormatTypes") or _LABEL_FORMAT_TYPES):
+                compMdl.error("oimte:disallowedLabelFormatType",
+                          _("The label for %(forObject)s has formatType %(formatType)s, which its labelType %(labelType)s does not allow."),
+                          xbrlObject=lblObj, forObject=forObject, formatType=formatType, labelType=lblObj.labelType)
         validateProperties(compMdl, oimFile, module, lblObj)
         lblKey = (forObject, lblObj.labelType, lblObj.language)
         mdlLvlChecks.labelsCt[lblKey].append(lblObj)
@@ -1778,22 +1838,19 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
     lblTpCt = {}
     for lblObj in module.labelTypes or ():
         assertObjectType(compMdl, lblObj, XbrlLabelType)
-        # labelType now carries a formatType (content format) rather than a dataType QName reference.
-        if getattr(lblObj, "formatType", None) not in _LABEL_FORMAT_TYPES:
-            compMdl.error("oimte:invalidFormatType",
-                      _("The labelType %(name)s formatType %(formatType)s MUST be one of: text, html, markdown, xbrl:xhtml, structured."),
-                      xbrlObject=lblObj, name=lblObj.name, formatType=getattr(lblObj, "formatType", None))
-        if lblObj.allowedObjects is not None:
-            if not lblObj.allowedObjects:
-                compMdl.error("oimte:invalidEmptySet",
-                          _("The labelType %(name)s allowedObjects MUST not be empty."),
-                          xbrlObject=lblObj, name=lblObj.name)
-            else:
-                for allowedObj in lblObj.allowedObjects:
-                    if allowedObj not in xbrlObjectTypes:
-                        compMdl.error("oimte:invalidAllowedObject",
-                                  _("The labelType %(name)s allowedObject %(allowedObject)s MUST be a taxonomy model object."),
-                                  xbrlObject=lblObj, name=lblObj.name, allowedObject=allowedObj)
+        for fmt in ((lblObj.contentConstraints or {}).get("allowedFormatTypes") or ()):
+            if fmt not in _LABEL_FORMAT_TYPES:
+                compMdl.error("oimte:invalidFormatType",
+                          _("The labelType %(name)s allowedFormatTypes value %(formatType)s MUST be text or markdown."),
+                          xbrlObject=lblObj, name=lblObj.name, formatType=fmt)
+        # an empty or absent allowedObjects allows any referenceable object type
+        for allowedObj in lblObj.allowedObjects or ():
+            if allowedObj != qnXbrlObjectClass and allowedObj not in referencableObjectTypes:
+                compMdl.error("oimte:invalidModelObjectType",
+                          _("The labelType %(name)s allowedObject %(allowedObject)s MUST be a referenceable object type or xbrl:objectClass."),
+                          xbrlObject=lblObj, name=lblObj.name, allowedObject=allowedObj)
+        if lblObj.uri:
+            mdlLvlChecks.labelTypeUris[lblObj.uri].append(lblObj)
 
     # ReferenceType Objects
     refTpCt = {}
@@ -2087,6 +2144,14 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
         for nsMap in getattr(factSrc, "namespaceMaps", None) or ():
             _checkFactSourcePrefix(nsMap, getattr(nsMap, "fromNamespacePrefix", None), "fromNamespacePrefix", srcName)
             _checkFactSourcePrefix(nsMap, getattr(nsMap, "toNamespacePrefix", None), "toNamespacePrefix", srcName)
+
+    # tavi-03 §Fact locator type object constraints: the property sets name property types
+    for locTpObj in module.factLocatorTypes or ():
+        assertObjectType(compMdl, locTpObj, XbrlFactLocatorType)
+        for propSetName in ("requiredProperties", "optionalProperties"):
+            for propTpQn in getattr(locTpObj, propSetName, None) or ():
+                validateQNameReference(compMdl, locTpObj, propSetName, XbrlPropertyType,
+                                       invalidTypeMsgCode="oimte:invalidObjectType", qnRef=propTpQn)
 
 def validateCompletedModel(compMdl):
     """ Validate the completed model, including validating facts and complete cubes.

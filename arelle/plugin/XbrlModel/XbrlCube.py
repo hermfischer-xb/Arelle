@@ -156,7 +156,7 @@ class XbrlCube(XbrlReferencableModelObject):
     cubeNetworks: Optional[NonemptySet[QName]] # (optional) An ordered set of network object QNames that reference network objects that are directly related to the cube.
     excludeCubes: Optional[NonemptySet[QName]] # (optional) An ordered set of cube object QNames that remove the facts of the constraint cube from the facts of the defined cube.
     requiredCubes: Optional[NonemptySet[QName]] # (optional) An ordered set of cube object QNames that require the facts of the constraint cube to be included in the facts of the defined cube.
-    duplicateFactsInCube: Optional[str] # (optional) A string value that indicates if the cube validates duplicate facts. It can be one of the following: no duplicates, complete duplicates,consistent duplicates, or inconsistent duplicates. 
+    duplicateFactsInCube: Optional[str] # (optional) The duplicate facts permitted: none, complete, consistent or all (default all). Takes precedence over duplicateFactsInModel (tavi-02 cube object).
     properties: Optional[NonemptySet[XbrlProperty]] # (optional) An ordered set of property objects Used to specify additional properties associated with the cube using the property object. Only immutable properties as defined in the propertyType object can be added to a cube.
     extends: Optional[QName] # (required if no name) The cubeType QName of a cube that this cube extends. This is used to indicate that this cube is an extension of another cube and inherits the properties of the base cube. The base cube must be defined in the same taxonomy module as this cube or in a directly imported module.
     isExtensible: Union[bool, DefaultTrue] # (optional) If set to false, the cube is non-extensible, meaning that no importing taxonomy may add further relationships or members. If set to true or omitted, the cube may be extended by an importing taxonomy. The default value is true.
@@ -167,8 +167,15 @@ class XbrlPropertiesConstraint(XbrlModelObject):
         Reference: oim-taxonomy#propertiesconstraint-object
     """
     cubeDimensionConstraint: XbrlDimensionConstraintAlias
-    requiredProperties: Optional[NonemptySet[QName]] # (optional) An ordered set of property type QNames that must be used on the dimension.
-    allowedProperties: Optional[NonemptySet[QName]] # (optional) An ordered set of property type QNames that can be used on the dimension.
+    requiredProperties: Optional[OrderedSet[QName]] # (required) Property types that MUST be properties of each object of this type.
+    optionalProperties: Optional[OrderedSet[QName]] # (required) Property types that MAY be properties of an object of this type, in addition to requiredProperties.
+    additionalPropertiesAllowed: Union[bool, DefaultTrue] # (optional) If false, only the required and optional property types may be used. Default true.
+
+    def permits(self, propTypeQn) -> bool:
+        """tavi-02: permitted by a properties constraint object."""
+        return (self.additionalPropertiesAllowed is not False
+                or propTypeQn in (self.requiredProperties or ())
+                or propTypeQn in (self.optionalProperties or ()))
 
 XbrlDimensionsAllowedAlias: TypeAlias = "XbrlDimensionsAllowed"
 class XbrlDimensionConstraint(XbrlModelObject):
@@ -236,8 +243,15 @@ class XbrlCubePropertiesConstraint(XbrlModelObject):
         Reference: oim-taxonomy#cubepropertiesconstraint-object
     """
     cubeType: XbrlCubeTypeAlias
-    requiredProperties: Optional[NonemptySet[QName]] # (optional) An ordered set of property type QNames that must be associated with cubes of this type.
-    allowedProperties: Optional[NonemptySet[QName]] # (optional) An ordered set of property type QNames that are permitted on cubes of this type. If not specified, any property type defined in the taxonomy can be used.
+    requiredProperties: Optional[OrderedSet[QName]] # (required) Property types that MUST be properties of each cube of this type.
+    optionalProperties: Optional[OrderedSet[QName]] # (required) Property types that MAY be properties of a cube of this type, in addition to requiredProperties.
+    additionalPropertiesAllowed: Union[bool, DefaultTrue] # (optional) If false, only the required and optional property types may be used. Default true.
+
+    def permits(self, propTypeQn) -> bool:
+        """tavi-02: permitted by a properties constraint object."""
+        return (self.additionalPropertiesAllowed is not False
+                or propTypeQn in (self.requiredProperties or ())
+                or propTypeQn in (self.optionalProperties or ()))
 
 class XbrlCubeType(XbrlReferencableModelObject):
     """ Cube Type Object

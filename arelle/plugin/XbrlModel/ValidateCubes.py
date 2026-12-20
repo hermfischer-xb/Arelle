@@ -267,8 +267,8 @@ def _effectiveDuplicatePolicy(compMdl, cubeObj):
     """Resolve the effective duplicate-fact policy for a cube.
 
     Precedence: cubeObj.duplicateFactsInCube overrides the owning module's
-    duplicateFactsInModel; when neither is set the OIM Taxonomy default is
-    'inconsistent duplicates'.
+    duplicateFactsInModel; when neither is set the default is 'all' (tavi-03 Duplicate fact
+    validation: none, complete, consistent or all).
     """
     pol = getattr(cubeObj, "duplicateFactsInCube", None)
     if pol:
@@ -277,7 +277,7 @@ def _effectiveDuplicatePolicy(compMdl, cubeObj):
         modPol = getattr(mod, "duplicateFactsInModel", None)
         if modPol:
             return modPol
-    return "inconsistent duplicates"
+    return "all"
 
 
 def _roundToDecimals(value, decimals):
@@ -325,14 +325,14 @@ def validateCubeDuplicates(compMdl, cubeObj):
     if not cellFacts:
         return
     policy = _effectiveDuplicatePolicy(compMdl, cubeObj)
-    if policy == "inconsistent duplicates":
+    if policy == "all":
         return  # default: any duplicates allowed
     for cellKey, entries in cellFacts.items():
         if len(entries) < 2:
             continue
         # Determine whether this group of duplicates violates the policy.
         violates = False
-        if policy == "no duplicates":
+        if policy == "none":
             violates = True
         else:
             # Compare every pair against the policy.
@@ -345,12 +345,12 @@ def validateCubeDuplicates(compMdl, cubeObj):
                     f2 = entries[j]
                     v2 = None if f2.isNil else f2.value
                     d2 = None if f2.isNil else f2.decimals
-                    if policy == "complete duplicates":
+                    if policy == "complete":
                         # Require value AND decimals match
                         if v1 != v2 or d1 != d2:
                             violates = True
                             break
-                    elif policy == "consistent duplicates":
+                    elif policy == "consistent":
                         # Require values consistent at lower precision; allow
                         # complete duplicates (subset) too.
                         if not _isConsistentValuePair(v1, d1, v2, d2):

@@ -410,11 +410,6 @@
                     },
                     {
                         "source": "oimte:OIMErrorClassDomain",
-                        "target": "oimte:requiredPropertyNotAllowed",
-                        "order": 60.05
-                    },
-                    {
-                        "source": "oimte:OIMErrorClassDomain",
                         "target": "oimte:invalidCoreDimension",
                         "order": 60.1
                     },
@@ -568,6 +563,22 @@
                     {
                         "source": "oimte:OIMErrorClassDomain",
                         "target": "oimte:invalidExcludedExtension"
+                    },
+                    {
+                        "source": "oimte:OIMErrorClassDomain",
+                        "target": "oimte:disallowedLabelFormatType"
+                    },
+                    {
+                        "source": "oimte:OIMErrorClassDomain",
+                        "target": "oimte:invalidAllowedValueObjects"
+                    },
+                    {
+                        "source": "oimte:OIMErrorClassDomain",
+                        "target": "oimte:invalidPropertyValueObject"
+                    },
+                    {
+                        "source": "oimte:OIMErrorClassDomain",
+                        "target": "oimte:invalidLocatorProperty"
                     }
                 ]
             }
@@ -2210,18 +2221,6 @@
                 ]
             },
             {
-                "name": "oimte:requiredPropertyNotAllowed",
-                "domainClasses": [
-                    "oimte:OIMErrorClassDomain"
-                ],
-                "properties": [
-                    {
-                        "property": "xbrl:severity",
-                        "value": "error"
-                    }
-                ]
-            },
-            {
                 "name": "oimte:invalidCalculationRelationship",
                 "domainClasses": [
                     "oimte:OIMErrorClassDomain"
@@ -2535,6 +2534,54 @@
             },
             {
                 "name": "oimte:invalidExcludedExtension",
+                "domainClasses": [
+                    "oimte:OIMErrorClassDomain"
+                ],
+                "properties": [
+                    {
+                        "property": "xbrl:severity",
+                        "value": "error"
+                    }
+                ]
+            },
+            {
+                "name": "oimte:disallowedLabelFormatType",
+                "domainClasses": [
+                    "oimte:OIMErrorClassDomain"
+                ],
+                "properties": [
+                    {
+                        "property": "xbrl:severity",
+                        "value": "error"
+                    }
+                ]
+            },
+            {
+                "name": "oimte:invalidAllowedValueObjects",
+                "domainClasses": [
+                    "oimte:OIMErrorClassDomain"
+                ],
+                "properties": [
+                    {
+                        "property": "xbrl:severity",
+                        "value": "error"
+                    }
+                ]
+            },
+            {
+                "name": "oimte:invalidPropertyValueObject",
+                "domainClasses": [
+                    "oimte:OIMErrorClassDomain"
+                ],
+                "properties": [
+                    {
+                        "property": "xbrl:severity",
+                        "value": "error"
+                    }
+                ]
+            },
+            {
+                "name": "oimte:invalidLocatorProperty",
                 "domainClasses": [
                     "oimte:OIMErrorClassDomain"
                 ],
@@ -3167,6 +3214,22 @@
                     {
                         "source": "oimte:DataTypeErrors",
                         "target": "oimte:invalidQuantityRestriction"
+                    },
+                    {
+                        "source": "oimte:LabelErrors",
+                        "target": "oimte:disallowedLabelFormatType"
+                    },
+                    {
+                        "source": "oimte:PropertyTypeErrors",
+                        "target": "oimte:invalidAllowedValueObjects"
+                    },
+                    {
+                        "source": "oimte:PropertyErrors",
+                        "target": "oimte:invalidPropertyValueObject"
+                    },
+                    {
+                        "source": "oimte:PropertyErrors",
+                        "target": "oimte:invalidLocatorProperty"
                     }
                 ]
             },
@@ -3810,10 +3873,6 @@
                         "target": "oimte:disallowedObjectReferenceType"
                     },
                     {
-                        "source": "xbrl:relationshipTypeObject",
-                        "target": "oimte:requiredPropertyNotAllowed"
-                    },
-                    {
                         "source": "xbrl:networkObject",
                         "target": "oimte:invalidCalculationRelationship"
                     },
@@ -3873,6 +3932,22 @@
                     {
                         "source": "xbrl:unitObject",
                         "target": "oimte:duplicateUnitDefinition"
+                    },
+                    {
+                        "source": "xbrl:labelObject",
+                        "target": "oimte:disallowedLabelFormatType"
+                    },
+                    {
+                        "source": "xbrl:propertyTypeObject",
+                        "target": "oimte:invalidAllowedValueObjects"
+                    },
+                    {
+                        "source": "xbrl:propertyObject",
+                        "target": "oimte:invalidPropertyValueObject"
+                    },
+                    {
+                        "source": "xbrl:propertyObject",
+                        "target": "oimte:invalidLocatorProperty"
                     }
                 ]
             }
@@ -4857,18 +4932,6 @@
                 "labelType": "xbrl:errorMessage"
             },
             {
-                "forObject": "oimte:requiredPropertyNotAllowed",
-                "language": "en",
-                "value": "Required Property Not Allowed",
-                "labelType": "xbrl:label"
-            },
-            {
-                "forObject": "oimte:requiredPropertyNotAllowed",
-                "language": "en",
-                "value": "The property '{property}' in requiredLinkProperties of relationshipType '{relationshipType}' is not included in allowedLinkProperties.",
-                "labelType": "xbrl:errorMessage"
-            },
-            {
                 "forObject": "oimte:missingRequiredRelationshipProperty",
                 "language": "en",
                 "value": "Missing Required Relationship Property",
@@ -5165,13 +5228,13 @@
             {
                 "forObject": "oimte:invalidPropertyExpansion",
                 "language": "en",
-                "value": "The derived cubeType '{cubeTypeName}' includes property type '{propertyTypeName}' in cubeProperties.allowed that is not permitted by the base cube type '{baseCubeTypeName}'.",
+                "value": "The derived cubeType '{cubeTypeName}' permits property type '{propertyTypeName}', which the base cube type '{baseCubeTypeName}' does not permit.",
                 "labelType": "xbrl:errorMessage"
             },
             {
                 "forObject": "oimte:invalidPropertyExpansion",
                 "language": "en",
-                "value": "This error occurs when a derived cubeType adds a property type to cubeProperties.allowed that was not present in the base cube type's allowed properties. Derived types cannot expand the set of allowed property types.",
+                "value": "This error occurs when the base cube type's additionalPropertiesAllowed is false and the derived cube type permits a property type that the base cube type does not, either by listing it in requiredProperties or optionalProperties or by allowing additional properties. See tavi-02 Cube type object constraints.",
                 "labelType": "xbrl:documentation"
             },
             {
@@ -5183,13 +5246,13 @@
             {
                 "forObject": "oimte:invalidPropertyRequirementRelaxation",
                 "language": "en",
-                "value": "The derived cubeType '{cubeTypeName}' restricts cubeProperties.allowedProperties in a way that excludes required property '{propertyTypeName}' from the base cube type '{baseCubeTypeName}'.",
+                "value": "The derived cubeType '{cubeTypeName}' does not permit property '{propertyTypeName}', which the base cube type '{baseCubeTypeName}' requires.",
                 "labelType": "xbrl:errorMessage"
             },
             {
                 "forObject": "oimte:invalidPropertyRequirementRelaxation",
                 "language": "en",
-                "value": "This error occurs when a derived cubeType restricts cubeProperties.allowedProperties in a way that excludes a property that is required by the base cube type. Derived types cannot remove required properties by restricting the allowed property set.",
+                "value": "This error occurs when a property type required by a base cube type is not permitted by the derived cube type: it is neither in the derived cube type's requiredProperties or optionalProperties set, nor allowed by additionalPropertiesAllowed. See tavi-02 Cube type object constraints.",
                 "labelType": "xbrl:documentation"
             },
             {
@@ -5712,12 +5775,6 @@
                 "forObject": "oimte:duplicateItemsInCollection",
                 "language": "en",
                 "value": "This error occurs when a property value is a collection whose collectionType has uniqueValues set to true (or omitted, as true is the default), but the array contains duplicate values.",
-                "labelType": "xbrl:documentation"
-            },
-            {
-                "forObject": "oimte:requiredPropertyNotAllowed",
-                "language": "en",
-                "value": "This error occurs when a QName defined in the requiredLinkProperties set of a relationshipType object is not included in its allowedLinkProperties set. Every property listed in requiredLinkProperties MUST also appear in allowedLinkProperties.",
                 "labelType": "xbrl:documentation"
             },
             {
@@ -6655,6 +6712,54 @@
                 "language": "en",
                 "labelType": "xbrl:documentation",
                 "value": "Each expanded name in the excludeExtensions property of an import taxonomy object MUST be the name of a network object that is not defined in the imported module. See tavi-05 Import taxonomy object constraints."
+            },
+            {
+                "forObject": "oimte:disallowedLabelFormatType",
+                "language": "en",
+                "labelType": "xbrl:label",
+                "value": "Disallowed Label Format Type"
+            },
+            {
+                "forObject": "oimte:disallowedLabelFormatType",
+                "language": "en",
+                "labelType": "xbrl:documentation",
+                "value": "If the label type object referenced by the labelType property of a label object has a contentConstraints object, the formatType of the label object MUST be in its allowedFormatTypes set. See tavi-01 Label object constraints."
+            },
+            {
+                "forObject": "oimte:invalidAllowedValueObjects",
+                "language": "en",
+                "labelType": "xbrl:label",
+                "value": "Invalid Allowed Value Objects"
+            },
+            {
+                "forObject": "oimte:invalidAllowedValueObjects",
+                "language": "en",
+                "labelType": "xbrl:documentation",
+                "value": "If the allowedValueObjects property of a property type object is present and not empty, its dataType MUST be xs:QName, a scalar datatype derived from xs:QName, or a collection datatype whose items are of one of these datatypes. See tavi-01 Property type object constraints."
+            },
+            {
+                "forObject": "oimte:invalidPropertyValueObject",
+                "language": "en",
+                "labelType": "xbrl:label",
+                "value": "Invalid Property Value Object"
+            },
+            {
+                "forObject": "oimte:invalidPropertyValueObject",
+                "language": "en",
+                "labelType": "xbrl:documentation",
+                "value": "If the allowedValueObjects property of a property type object is present and not empty, each value of a property of that type MUST be the expanded name of an object in the resolved model whose object type is in the set, or is a specialisation of an object type in the set. See tavi-01 Property type object constraints."
+            },
+            {
+                "forObject": "oimte:invalidLocatorProperty",
+                "language": "en",
+                "labelType": "xbrl:label",
+                "value": "Invalid Locator Property"
+            },
+            {
+                "forObject": "oimte:invalidLocatorProperty",
+                "language": "en",
+                "labelType": "xbrl:documentation",
+                "value": "If the additionalPropertiesAllowed property of a fact locator type object is false, a source locator object using that type can only have properties whose property types are in its requiredProperties or optionalProperties set. See tavi-03 Fact locator type object."
             }
         ],
         "references": [
@@ -14050,58 +14155,6 @@
                     {
                         "property": "xbrl:specificationErrorURI",
                         "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#error-oimte-duplicateitemsincollection"
-                    }
-                ]
-            },
-            {
-                "name": "oimte:requiredPropertyNotAllowedReference",
-                "forObjects": [
-                    "oimte:requiredPropertyNotAllowed"
-                ],
-                "referenceType": "xbrl:conformanceTestReference",
-                "language": "en",
-                "properties": [
-                    {
-                        "property": "xbrl:conformanceTestFileName",
-                        "value": "RELATIONSHIPTYPE-RequiredPropertyNotAllowed.json"
-                    },
-                    {
-                        "property": "xbrl:conformanceStatus",
-                        "value": "❌ Fail"
-                    },
-                    {
-                        "property": "xbrl:conformanceErrorsProduced",
-                        "value": "1"
-                    },
-                    {
-                        "property": "xbrl:specificationErrorURI",
-                        "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#RELATIONSHIPTYPE-RequiredPropertyNotAllowed"
-                    }
-                ]
-            },
-            {
-                "name": "oimte:requiredPropertyNotAllowedPropertyTypeReference",
-                "forObjects": [
-                    "oimte:requiredPropertyNotAllowed"
-                ],
-                "referenceType": "xbrl:conformanceTestReference",
-                "language": "en",
-                "properties": [
-                    {
-                        "property": "xbrl:conformanceTestFileName",
-                        "value": "PROPERTYTYPE-RequiredLinkPropertiesNotInAllowedLinkProperties.json"
-                    },
-                    {
-                        "property": "xbrl:conformanceStatus",
-                        "value": "❌ Fail"
-                    },
-                    {
-                        "property": "xbrl:conformanceErrorsProduced",
-                        "value": "1"
-                    },
-                    {
-                        "property": "xbrl:specificationErrorURI",
-                        "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#PROPERTYTYPE-RequiredLinkPropertiesNotInAllowedLinkProperties"
                     }
                 ]
             },

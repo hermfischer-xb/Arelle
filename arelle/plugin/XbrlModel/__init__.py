@@ -192,6 +192,11 @@ def _processorSchemaOverlay(schema):
     factItem = schema["properties"]["xbrlModel"]["properties"]["facts"]["items"]
     for required in [factItem["oneOf"][0]["required"], factItem["not"]["anyOf"][0]["required"]]:
         required[:] = ["dimensions" if r == "factDimensions" else r for r in required]
+    # tavi-01 lets a label type's allowedObjects contain xbrl:objectClass (labels on object class
+    # names), but the schema's referenceableObjectTypeQName enum does not list it.
+    lblTypeAllowed = schema["properties"]["xbrlModel"]["properties"]["labelTypes"]["items"]["properties"]["allowedObjects"]
+    if "anyOf" not in lblTypeAllowed["items"]:
+        lblTypeAllowed["items"] = {"anyOf": [lblTypeAllowed["items"], {"const": "xbrl:objectClass"}]}
     return schema
 
 PROFILE_MIN_TIME = 0.1
@@ -1601,9 +1606,8 @@ def optionsExtender(parser, *args, **kwargs):
                       action="store",
                       type="int",
                       dest="xbrlModelStreamThreshold",
-                      help=_("Fact count above which an XbrlFactSource MUST stream rather than "
-                             "materialize. Default 50000. Overridden per-source by "
-                             "factSourceMetadata.factCount when present."))
+                      help=_("Fact count above which an XbrlFactSource producer streams rather than "
+                             "materializes. Default 50000."))
     # Save the loaded model as a single OIM compiled model (the CLI counterpart of the GUI
     # Save hook). --saveOIMmodel names the output (.json/.cbor/.xlsx); --oimSaveMode selects
     # full | prune | report (see SaveModel). This lets a facts-only module that imports its
