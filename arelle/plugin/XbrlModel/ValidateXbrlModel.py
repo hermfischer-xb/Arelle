@@ -2117,7 +2117,7 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
 
                 # NB: "an axis MUST specify either axisHeaders or gridAxis" (oim-taxonomy §Axis
                 # object constraints) is already enforced by the JSON schema (an axis with
-                # neither fails the schema anyOf → oime:invalidJSONStructure), so no separate
+                # neither fails the schema anyOf → oimte:invalidJSONStructure), so no separate
                 # semantic check is added here.
 
                 for gh in gridHeaders or ():

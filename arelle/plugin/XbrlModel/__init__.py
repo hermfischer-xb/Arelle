@@ -410,7 +410,7 @@ def loadXbrlModule(cntlr, error, warning, modelXbrl, moduleFile, mappedUri, **kw
                                           _("The %(map)s alias \"%(alias)s\" must be a canonical NCName value"),
                                           modelObject=modelXbrl, map=key, alias=_key)
                                 if UrlInvalidPattern.match(_value):
-                                    ldError("{}:invalidJSONStructure",
+                                    ldError("oimte:invalidJSONStructure", # tavi-10 names oimte:, not the OIM 1.0 oime:
                                           _("The %(map)s alias \"%(alias)s\" URI must be a canonical URI value: \"%(URI)s\"."),
                                           modelObject=modelXbrl, map=key, alias=_key, URI=_value)
                                 elif not (_value and UrlUtil.isAbsolute(_value)) or UrlInvalidPattern.match(_value):
@@ -583,7 +583,7 @@ def loadXbrlModule(cntlr, error, warning, modelXbrl, moduleFile, mappedUri, **kw
                     elif p_beforeLast == "dimensions" and ("valid under each of" in msg or "not valid under any of" in msg):
                         errCode = "oimte:invalidDimensionObject"
                     else:
-                        errCode = "oime:invalidJSONStructure",
+                        errCode = "oimte:invalidJSONStructure",
                     error(errCode,
                           _("Error: %(error)s, jsonObj: %(path)s"),
                           sourceFileLine=href,
@@ -620,7 +620,7 @@ def loadXbrlModule(cntlr, error, warning, modelXbrl, moduleFile, mappedUri, **kw
                     elif p_beforeLast == "dimensions" and " valid under each of {'required': ['domainClass']}, {'required': ['domainDataType']}" in msg:
                         errCode = "oimte:invalidDimensionObject"
                     else:
-                        errCode = "oime:invalidJSONStructure",
+                        errCode = "oimte:invalidJSONStructure",
                     error(errCode,
                           _("Error: %(error)s, jsonObj: %(path)s"),
                           sourceFileLine=href,
@@ -753,7 +753,7 @@ def loadXbrlModule(cntlr, error, warning, modelXbrl, moduleFile, mappedUri, **kw
                 try:
                     setXmlns(schemaDoc, prefix, ns)
                 except ValueError:
-                    # invalid namespace URI (already reported as oimce:invalidURI / oime:invalidJSONStructure);
+                    # invalid namespace URI (already reported as oimce:invalidURI / oimte:invalidJSONStructure);
                     # lxml rejects it when building the nsmap — skip registration rather than abort the load
                     pass
         if "documentNamespace" in documentInfo:
