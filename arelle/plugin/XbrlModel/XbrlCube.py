@@ -244,7 +244,7 @@ class XbrlCubePropertiesConstraint(XbrlModelObject):
     cubeType: XbrlCubeTypeAlias
     requiredProperties: Optional[OrderedSet[QName]] # (required) Property types that MUST be properties of each cube of this type.
     optionalProperties: Optional[OrderedSet[QName]] # (required) Property types that MAY be properties of a cube of this type, in addition to requiredProperties.
-    additionalPropertiesAllowed: Union[bool, DefaultTrue] # (optional) If false, only the required and optional property types may be used. Default true.
+    additionalPropertiesAllowed: Optional[bool] # (optional) If false, only the required and optional property types may be used. Absent, the base cube type's value is used, otherwise true (tavi-02; resolve with XbrlCubeType.cubeAdditionalPropertiesAllowed).
 
     def permits(self, propTypeQn) -> bool:
         """tavi-02: permitted by a properties constraint object."""
@@ -300,6 +300,36 @@ class XbrlCubeType(XbrlReferencableModelObject):
         if propNames[-1] in ("baseCubeType", "closed"): # scalars
             return None
         return set() # set object
+
+    def nearestCubeProperties(self, compMdl):
+        """The cubeProperties of this cube type, else of its nearest base cube type (tavi-02), or None."""
+        cubeType, seen = self, set()
+        while isinstance(cubeType, XbrlCubeType) and id(cubeType) not in seen:
+            seen.add(id(cubeType))
+            if cubeType.cubeProperties is not None:
+                return cubeType.cubeProperties
+            cubeType = compMdl.namedObjects.get(cubeType.baseCubeType)
+        return None
+
+    def cubeAdditionalPropertiesAllowed(self, compMdl) -> bool:
+        """tavi-02 properties constraint object: additionalPropertiesAllowed of the cubeProperties, taken
+        from the base cube type's cubeProperties when absent, otherwise true."""
+        cubeType, seen = self, set()
+        while isinstance(cubeType, XbrlCubeType) and id(cubeType) not in seen:
+            seen.add(id(cubeType))
+            value = getattr(cubeType.cubeProperties, "additionalPropertiesAllowed", None)
+            if value is not None:
+                return value
+            cubeType = compMdl.namedObjects.get(cubeType.baseCubeType)
+        return True
+
+    def cubePermits(self, compMdl, propTypeQn) -> bool:
+        """tavi-02: whether a property type is permitted by the cubeProperties of cubes of this type."""
+        if self.cubeAdditionalPropertiesAllowed(compMdl):
+            return True
+        constr = self.nearestCubeProperties(compMdl)
+        return constr is not None and (propTypeQn in (constr.requiredProperties or ())
+                                       or propTypeQn in (constr.optionalProperties or ()))
 
     def basemostCubeType(self, compMdl):
         """ Return the basemost cube type in the inheritance chain. If there is no base cube type then return this cube type's name.

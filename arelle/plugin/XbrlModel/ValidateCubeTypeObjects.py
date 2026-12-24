@@ -243,16 +243,17 @@ def validateCubeTypeFamily(compMdl, module, oimFile, *, assertObjectType, valida
                         derivedProps = cubeType.cubeProperties
                         baseProps = _inheritedCubeProperties(compMdl, baseCubeType)
                         if baseProps is not None:
-                            notPermitted = [qn for qn in (baseProps.requiredProperties or ()) if not derivedProps.permits(qn)]
+                            notPermitted = [qn for qn in (baseProps.requiredProperties or ()) if not cubeType.cubePermits(compMdl, qn)]
                             if notPermitted:
                                 emit_error(compMdl, "oimte:invalidPropertyRequirementRelaxation",
                                            _("The cube type %(name)s must permit the property types required by its base type: %(qnames)s"),
                                            xbrlObject=cubeType, name=name,
                                            qnames=", ".join(sorted(str(qn) for qn in notPermitted)))
-                            if baseProps.additionalPropertiesAllowed is False:
+                            # additionalPropertiesAllowed, when absent, is the base cube type's value (tavi-02)
+                            if not baseCubeType.cubeAdditionalPropertiesAllowed(compMdl):
                                 expanded = [qn for qn in OrderedSet(derivedProps.requiredProperties or ()) | OrderedSet(derivedProps.optionalProperties or ())
-                                            if not baseProps.permits(qn)]
-                                if derivedProps.additionalPropertiesAllowed is not False:
+                                            if not baseCubeType.cubePermits(compMdl, qn)]
+                                if cubeType.cubeAdditionalPropertiesAllowed(compMdl):
                                     expanded.append("(additional properties)")
                                 if expanded:
                                     emit_error(compMdl, "oimte:invalidPropertyExpansion",

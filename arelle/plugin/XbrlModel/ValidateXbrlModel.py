@@ -506,16 +506,6 @@ def _permittedByPropertiesConstraint(constr, propTypeQn):
     return (propTypeQn in (getattr(constr, "requiredProperties", None) or ()) or
             propTypeQn in (getattr(constr, "optionalProperties", None) or ()))
 
-def _nearestCubeProperties(compMdl, cubeType):
-    """The cubeProperties constraint of a cube type, else of its nearest base cube type."""
-    seen = set()
-    while cubeType is not None and id(cubeType) not in seen:
-        seen.add(id(cubeType))
-        if getattr(cubeType, "cubeProperties", None) is not None:
-            return cubeType.cubeProperties
-        cubeType = compMdl.namedObjects.get(getattr(cubeType, "baseCubeType", None))
-    return None
-
 def _unitEntryMeasures(entry):
     """(numerators, denominators) of an allowed units entry, each a tuple sorted by name."""
     return (tuple(sorted(entry.numeratorComponents or (), key=str)),
@@ -700,18 +690,18 @@ def validateValue(compMdl, module, obj, value, dataTypeQn, pathElt, msgCode):
             return (VALID, value) # no conversion or facets test
         else:
             value = str(value).lower() # convert True to true
-    elif isinstance(value, (int, float, Decimal)):
-        if isNumericXsdType(dataTypeLn):
-            if not facets:
-                return (VALID, value) # no conversion or facets test
-        else:
-            modelXbrl.error(msgCode,
-                _("Element %(element)s type %(typeName)s value error: %(value)s, %(error)s"),
-                modelObject=prototypeElt,
-                element=errElt,
-                typeName=baseXsdType,
-                value=value,
-                error="numeric value for non-numeric data type")
+    elif isinstance(value, (bool, int, float, Decimal)) and dataTypeLn not in ("anyType", "anySimpleType"):
+        # A JSON number or boolean is taken as the value itself, not as a lexical form, so it is valid
+        # only for a numeric datatype (a boolean only for xs:boolean, handled above). Parts 01 and 10
+        # do not say which JSON types a typed value may have (spec-feedback entry 42).
+        if isinstance(value, bool) or not isNumericXsdType(dataTypeLn):
+            emit_error(compMdl, msgCode,
+                       _("The JSON %(jsonType)s value %(value)s is not valid for datatype %(dataType)s, which is not numeric."),
+                       xbrlObject=obj, jsonType="boolean" if isinstance(value, bool) else "number",
+                       value=value, dataType=dataTypeQn if isinstance(dataTypeQn, QName) else dataTypeLn)
+            return (INVALID, None)
+        if not facets:
+            return (VALID, value) # no conversion or facets test
     elif isinstance(value, list) and dataTypeLn == "string" and all(isinstance(e, str) for e in value):
         # specially allowed list type
         return (VALID, value)
@@ -1189,9 +1179,8 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
                               properties=", ".join(str(p) for p in missingRequiredProps))
         # tavi-02 §Cube object constraints: each cube property MUST be of a property type permitted
         # by cubeProperties (the cube type's own, else the nearest base type's)
-        cubePropsConstr = _nearestCubeProperties(compMdl, cubeType)
         disallowed = [p.propertyType for p in compMdl.effectiveCubeProperties(cubeObj)
-                      if not _permittedByPropertiesConstraint(cubePropsConstr, getattr(p, "propertyType", None))]
+                      if not cubeType.cubePermits(compMdl, getattr(p, "propertyType", None))]
         if disallowed:
             compMdl.error("oimte:disallowedCubeProperty",
                           _("Cube %(name)s has properties %(properties)s that cubeType %(cubeType)s cubeProperties does not permit."),
