@@ -84,7 +84,7 @@ CUBE_FACTS_COLUMNS = ("object", "name", "kind", "value", "detail")
 
 # The property that best discriminates one object type from another in a structural pane,
 # shown in the "kind" column. The first one an object has wins.
-KIND_PROPERTIES = ("cubeType", "dimension", "relationshipTypeName", "dataType",
+KIND_PROPERTIES = ("cubeType", "dimension", "relationshipType", "dataType",
                    "domainDataType", "domainClass", "groupURI")
 
 # Fact properties that describe how the value was obtained or where it was displayed (formerly the
@@ -201,7 +201,7 @@ def findObjects(dialog, modelXbrl, pattern, isRE, isXP, options):
         return str(modelXbrl.labelValue(qn, qnStdLabel, lang) or "") if qn is not None else ""
     def balance(concept):
         for prop in getattr(concept, "properties", None) or ():
-            if getattr(getattr(prop, "property", None), "localName", None) == "balance":
+            if getattr(getattr(prop, "propertyType", None), "localName", None) == "balance":
                 return str(getattr(prop, "value", ""))
         return ""
     def conceptQnOf(fact):

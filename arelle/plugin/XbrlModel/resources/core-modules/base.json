@@ -678,6 +678,7 @@
                 "name": "xbrl:parent-child",
                 "uri": "http://www.xbrl.org/2003/arcrole/parent-child",
                 "cycles": "undirected",
+                "requiresRootSource": true,
                 "optionalLinkProperties": [
                     "xbrl:preferredLabel"
                 ],
@@ -834,6 +835,42 @@
                 ]
             },
             {
+                "name": "xbrl:group-content",
+                "uri": "https://xbrl.org/2026/arcrole/group-content",
+                "cycles": "none",
+                "requiresRootSource": true,
+                "sourceObjects": [
+                    "xbrl:groupObject"
+                ],
+                "targetObjects": [
+                    "xbrl:groupObject",
+                    "xbrl:networkObject",
+                    "xbrl:domainNetworkObject",
+                    "xbrl:cubeObject",
+                    "xbrl:tableTemplateObject"
+                ]
+            },
+            {
+                "name": "xbrl:domain-member",
+                "uri": "http://xbrl.org/int/dim/arcrole/domain-member",
+                "cycles": "none",
+                "requiresRootSource": true,
+                "sourceObjects": [
+                    "xbrl:conceptObject",
+                    "xbrl:entityObject",
+                    "xbrl:unitObject",
+                    "xbrl:periodObject",
+                    "xbrl:memberObject"
+                ],
+                "targetObjects": [
+                    "xbrl:conceptObject",
+                    "xbrl:entityObject",
+                    "xbrl:unitObject",
+                    "xbrl:periodObject",
+                    "xbrl:memberObject"
+                ]
+            },
+            {
                 "name": "xbrl:fact-inFact",
                 "uri": "http://xbrl.org/oim/fact-inFact",
                 "cycles": "undirected",
@@ -869,6 +906,7 @@
             {
                 "name": "xbrl:property-dependentProperty",
                 "cycles": "none",
+                "requiresRootSource": true,
                 "optionalLinkProperties": [
                     "xbrl:propertyValue"
                 ],
@@ -884,19 +922,19 @@
         "networks": [
             {
                 "name": "xbrl:groupTree",
-                "relationshipTypeName": "xbrl:group-content"
+                "relationshipType": "xbrl:group-content"
             },
             {
                 "name": "xbrl:fact-inFootnote-network",
-                "relationshipTypeName": "xbrl:fact-inFootnote"
+                "relationshipType": "xbrl:fact-inFootnote"
             },
             {
                 "name": "xbrl:fact-inFact-network",
-                "relationshipTypeName": "xbrl:fact-inFact"
+                "relationshipType": "xbrl:fact-inFact"
             },
             {
                 "name": "xbrl:fact-explanatoryFact-network",
-                "relationshipTypeName": "xbrl:fact-explanatoryFact"
+                "relationshipType": "xbrl:fact-explanatoryFact"
             }
         ],
         "dataTypes": [

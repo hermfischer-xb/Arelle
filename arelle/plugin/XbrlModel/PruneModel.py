@@ -50,14 +50,14 @@ _DROP_CLASSES = frozenset({
 # always kept on the grounds of being small, which holds for a large filing and badly fails for
 # a small one -- a two-fact model emitted 67 property types to use 2, and unreferenced type
 # definitions were 44% of the serialized bytes. pruneClosure follows the references that reach
-# them (a concept's properties, a label's labelType, a network's relationshipTypeName, ...).
+# them (a concept's properties, a label's labelType, a network's relationshipType, ...).
 _TYPEDEF_CLASSES = frozenset({
     "XbrlPropertyType", "XbrlLabelType", "XbrlReferenceType", "XbrlRelationshipType",
     "XbrlCubeType", "XbrlCollectionType", "XbrlModuleType"})
 
 # Everything else (facts, footnotes, factMaps/factSources/factLocatorTypes -- retained
 # deliberately as the chain by which a consumer locates the source document -- entities,
-# impliedObjects, ...) is always kept.
+# domainItemNamespaces, ...) is always kept.
 
 
 # Relationship-bearing collections walked for REPORT-mode network inclusion (decision 4a).
@@ -155,7 +155,7 @@ def pruneClosure(txmyMdl, includeNetworks=False):
             if cls != "XbrlPropertyType":
                 # any object may carry properties, each naming a propertyType
                 for propObj in getattr(obj, "properties", None) or ():
-                    add(getattr(propObj, "property", None))
+                    add(getattr(propObj, "propertyType", None))
 
     # ---- seed from the reported facts ----
     for module in txmyMdl.xbrlModels.values():
@@ -188,14 +188,14 @@ def pruneClosure(txmyMdl, includeNetworks=False):
                     # a reference carries its content as properties (ref:Status, ref:Name, ...),
                     # each naming a propertyType that must travel with it
                     for propObj in getattr(refObj, "properties", None) or ():
-                        add(getattr(propObj, "property", None))
+                        add(getattr(propObj, "propertyType", None))
             for coll in ("networks", "domainNetworks"):
                 for netObj in getattr(module, coll, None) or ():
                     if getattr(netObj, "name", None) in retained:
-                        add(getattr(netObj, "relationshipTypeName", None))
+                        add(getattr(netObj, "relationshipType", None))
                         for relObj in getattr(netObj, "relationships", None) or ():
                             for propObj in getattr(relObj, "properties", None) or ():
-                                add(getattr(propObj, "property", None))
+                                add(getattr(propObj, "propertyType", None))
             for cubeObj in getattr(module, "cubes", None) or ():
                 if getattr(cubeObj, "name", None) in retained:
                     add(getattr(cubeObj, "cubeType", None))

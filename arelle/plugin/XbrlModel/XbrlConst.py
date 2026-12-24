@@ -246,9 +246,6 @@ processorModuleFiles = {
     qname("https://xbrl.org/CR/2022-10-12/error", "calc11e:ErrorsTaxonomy"): "calc11e.json",
     qname("http://www.sec.gov/inlineXBRL/transformation/2015-08-31", "ixt-sec:TransformsTaxonomyModule"): "sec-transform-types.json",
     qname(xbrlx, "xbrlx:experimentalModule"): "xbrlx.json",
-    # core objects tavi-01 defines but no core module at the spec pin does (xbrl:group-content);
-    # loaded with xbrl:base, and to be removed when the spec's base module defines them
-    qname(xbrl, "xbrl:baseSupplement"): "base-supplement.json",
 }
 builtInModuleFiles = {**coreModuleFiles, **processorModuleFiles}
 
@@ -337,6 +334,7 @@ qnXbrlRootSource = qname(xbrl, "xbrl:rootSource")
 # tavi-01 group tree: the xbrl:base network that organises groups, and its relationship type
 qnXbrlGroupTree = qname(xbrl, "xbrl:groupTree")
 qnXbrlGroupContent = qname(xbrl, "xbrl:group-content")
+qnXbrlDomainMember = qname(xbrl, "xbrl:domain-member")
 
 unsupportedTypedDimensionDataTypes = set(
     qname(xsd, n) for n in ("ENTITY", "ENTITIES", "ID", "IDREF", "IDREFS", "NMTOKEN", "NMTOKENS", "NOTATION"))
@@ -602,7 +600,6 @@ def bundledModuleImports(*moduleQns):
 
 qnBaseModule = qname(xbrl, "xbrl:base")
 qnXsTypesModule = qname(xsd, "xs:XMLSchemaTypes")
-qnBaseSupplementModule = qname(xbrl, "xbrl:baseSupplement")
 qnDataTypesModule = qname(xbrlr, "xbrlr:dataTypes")
 qnQuantityTypesModule = qname(xbrlq, "xbrlq:quantityTypes")
 qnAccountingModule = qname(xbrla, "xbrla:accounting")

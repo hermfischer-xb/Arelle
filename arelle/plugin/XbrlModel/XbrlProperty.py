@@ -14,12 +14,12 @@ class XbrlProperty(XbrlModelClass):
         Reference: oim-taxonomy#property-object
         The property object is used to specify additional properties associated with a concept using the property object. Only immutable properties as defined in the propertyType object can be added to a concept. The property object has a property attribute that is a QName that uniquely identifies the property type object, and a value attribute that is the value of the property, that must be consistent with the datatype of the property. The property object can be used to specify additional properties associated with a concept using the property object. Only immutable properties as defined in the propertyType object can be added to a concept. The property object has a property attribute that is a QName that uniquely identifies the property type object, and a value attribute that is the value of the property, that must be consistent with the datatype of the property.
     """
-    property: QName # (required) The name is a QName that uniquely identifies the property type object.
+    propertyType: QName # (required) The property type object of the property, referenced by its name.
     value: Any # (required) The value of the property, that must be consistent with the datatype of the property.
 
     @property
     def propertyView(self):
-        return ( str(getattr(self, "property", "")), str(getattr(self, "value", "")) )
+        return ( str(getattr(self, "propertyType", "")), str(getattr(self, "value", "")) )
 
 
 class XbrlPropertyType(XbrlReferencableModelObject):

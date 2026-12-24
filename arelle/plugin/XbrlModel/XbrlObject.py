@@ -147,7 +147,7 @@ class XbrlObject(XbrlModelClass):
     # propertyObjectValue returns an object's property object validated typed xValue from .properties
     def propertyObjectValue(self, propertyType, defaultValue=None):
         for propObj in getattr(self, "properties", None) or ():
-            if propObj.property == propertyType and getattr(propObj, "_xValid", INVALID) >= VALID:
+            if propObj.propertyType == propertyType and getattr(propObj, "_xValid", INVALID) >= VALID:
                 return getattr(propObj, "_xValue", defaultValue)
         return defaultValue
 
@@ -171,7 +171,7 @@ class XbrlObject(XbrlModelClass):
                 if isTaxonomyObject: # for Taxonomy objects, not used by OIM Instance objects
                     if propName == "properties":
                         for propObj in val or ():
-                            propVals.append( (str(getattr(propObj, "property", "")), str(getattr(propObj, "value", ""))) )
+                            propVals.append( (str(getattr(propObj, "propertyType", "")), str(getattr(propObj, "value", ""))) )
                         continue
                     if propName in ("name", "groupName") and val and issubclass(objClass, XbrlReferencableModelObject):
                         # insert label first if any

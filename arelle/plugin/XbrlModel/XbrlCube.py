@@ -84,7 +84,7 @@ def isUsableRelationship(relObj) -> bool:
     property the relationship is usable, matching xbrldt:usable's default of true.
     """
     for propObj in (getattr(relObj, "properties", None) or ()):
-        if getattr(propObj, "property", None) == qnUsableProperty:
+        if getattr(propObj, "propertyType", None) == qnUsableProperty:
             value = getattr(propObj, "value", None)
             if isinstance(value, str):
                 return value.strip().lower() not in ("false", "0")
@@ -197,7 +197,7 @@ class XbrlDimensionsAllowed(XbrlModelObject):
     """
     cubeType: XbrlCubeTypeAlias
     allowed: Optional[NonemptySet[XbrlDimensionConstraint]] # (optional) An ordered set of dimension constraint objects. (xbrl:dimensionConstraintObject) The dimension constraint defines the constraints on dimensions that can be included in cubes of this type. MUST NOT be empty if provided.
-    closed: Union[bool, DefaultFalse] # (optional) If true, only dimensions listed in allowed can be used. If false, other taxonomy-defined dimensions are permitted. Defaults to false.
+    closed: Optional[bool] # (optional) If true, only dimensions listed in allowed can be used. If false, other taxonomy-defined dimensions are permitted. Absent, the base cube type's value is used, otherwise false (tavi-02; resolve with XbrlCubeType.effectivePropVal).
 
 XbrlCubeNetworkConstraintAlias: TypeAlias = "XbrlCubeNetworkConstraint"
 class XbrlEndpointConstraintObject(XbrlModelObject):
@@ -218,7 +218,6 @@ class XbrlCubeNetworkConstraint(XbrlModelObject):
     relationshipType: QName # (required) The relationship type QName that identifies the taxonomy defined relationship type.
     minNetworks: Optional[int] # (optional) An int value that indicates the minimum number of networks of the relationship type that must be associated with the cube.
     maxNetworks: Optional[int] # (optional) An int value that indicates the maximum number of networks of the relationship type that can be associated with the cube.
-    closed: Union[bool, DefaultFalse] # (optional) If true, only networks of the specified relationship type can be associated with the cube. If false, other networks are permitted. Defaults to false.
     source: Optional[XbrlEndpointConstraintObject] # (optional) Constraints on the relationship source.
     target: Optional[XbrlEndpointConstraintObject] # (optional) Constraints on the relationship target.
 
@@ -236,7 +235,7 @@ class XbrlCubeNetwork(XbrlModelObject):
     """
     cubeType: XbrlCubeTypeAlias
     cubeNetworks: Optional[NonemptySet[XbrlCubeNetworkConstraint]] # (optional) An ordered set of cube relationships constraint objects (xbrl:cubeRelationshipConstraintObject) that must be present.A set of dimension constraint objects. (xbrl:cubeNetworkConstraintObject) The dimension constraint defines the constraints on dimensions that can be included in cubes of this type.
-    closed: Union[bool, DefaultFalse] # (optional) If true, only networks that satisfy the cube relationship constraints can be used. If false, any network can be associated with the cube. Defaults to false.
+    closed: Optional[bool] # (optional) If true, only networks that match a cube network constraint can be associated with the cube. If false, other networks are permitted. Absent, the base cube type's value is used, otherwise false (tavi-02; resolve with XbrlCubeType.effectivePropVal).
 
 class XbrlCubePropertiesConstraint(XbrlModelObject):
     """ Cube Properties Constraint Object
@@ -291,7 +290,7 @@ class XbrlCubeType(XbrlReferencableModelObject):
         # check if there's a base type with a value
         baseCubeType = compMdl.namedObjects.get(self.baseCubeType)
         if isinstance(baseCubeType, XbrlCubeType):
-            baseEffectiveVal = baseCubeType.effectivePropVal(compMdl, propName)
+            baseEffectiveVal = baseCubeType.effectivePropVal(compMdl, *propNames)
             if accumVal is not None and isinstance(baseEffectiveVal, Iterable):
                 return accumVal | baseEffectiveVal
             return baseEffectiveVal

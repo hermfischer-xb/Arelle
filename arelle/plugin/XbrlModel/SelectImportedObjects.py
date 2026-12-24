@@ -9,7 +9,7 @@ from arelle.ModelValue import QName
 from ordered_set import OrderedSet
 from .XbrlConst import qnXbrlImportTaxonomyObj, qnXbrlGroupTree, qnXbrlRootSource
 from .XbrlLabel import XbrlLabel
-from .XbrlModule import xbrlObjectTypes, xbrlObjectQNames
+from .XbrlModule import xbrlObjectTypes, xbrlObjectQNames, isOfObjectClass
 from .XbrlObject import DEREFERENCE_OBJECT
 
 def eval(obj, whereObj):
@@ -23,7 +23,7 @@ def eval(obj, whereObj):
     else:
         # properties may be present-but-None (not just absent); guard the iteration
         for i, propObj in enumerate(getattr(obj, "properties", None) or ()):
-            if getattr(propObj, "property", None) == qn:
+            if getattr(propObj, "propertyType", None) == qn:
                 v1 = propObj.value # should use _xValue if _xValid >- VALID
                 break
     op = whereObj.operator
@@ -349,20 +349,19 @@ def _pruneModuleObjects(txmyMdl, moduleObj,
         hasSel = True
         for obj in txmyMdl.namedObjects.values():
             if i0 <= obj.xbrlMdlObjIndex <= iL:
-                if xbrlObjectQNames[type(obj)] in importObjectTypes:
+                if isOfObjectClass(type(obj), importObjectTypes):
                     selObjs[obj.xbrlMdlObjIndex - i0] = True
         for objs in txmyMdl.tagObjects.values():
             for obj in objs:
                 if i0 <= obj.xbrlMdlObjIndex <= iL:
-                    if xbrlObjectQNames[type(obj)] in importObjectTypes:
+                    if isOfObjectClass(type(obj), importObjectTypes):
                         selObjs[obj.xbrlMdlObjIndex - i0] = True
         # Nameless objects are registered in neither namedObjects nor tagObjects, so the two
         # scans above never reach them. Select those whose object type is in importObjectTypes
         # by walking this module's object range directly. (Labels are nameless too but already
         # covered above; a second select here is idempotent.)
         for obj in txmyMdl.xbrlObjects[i0:iL + 1]:
-            if getattr(obj, "name", None) is None and type(obj) in xbrlObjectQNames \
-                    and xbrlObjectQNames[type(obj)] in importObjectTypes:
+            if getattr(obj, "name", None) is None and isOfObjectClass(type(obj), importObjectTypes):
                 selObjs[obj.xbrlMdlObjIndex - i0] = True
 
     if selections:

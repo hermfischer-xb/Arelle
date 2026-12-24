@@ -413,7 +413,7 @@ def _emitFact(compMdl, module, imf, conceptQn, conceptObj,
     #                   TODO(multi-doc): set the per-document sourceMapping QName for imf.modelDocument.uri.
     if isNil:
         nilProp = XbrlProperty()
-        nilProp.property = qnNil
+        nilProp.propertyType = qnNil
         nilProp.value = qnUnknownNilReason
         fact.properties = [nilProp]
         # A displayed nil fact keeps a value source that only locates it (tavi-import, "Nil
@@ -542,7 +542,7 @@ def _displayValueSource(displays, fact) -> Optional["XbrlSourceLocator"]:
     source.properties = []
     for qn, values in byProperty.items():
         prop = XbrlProperty()
-        prop.property = qn
+        prop.propertyType = qn
         prop.value = values
         source.properties.append(prop)
     return source
@@ -585,7 +585,7 @@ def _htmlValueSource(imf, fact) -> Optional["XbrlSourceLocator"]:
     if not elementId:
         return _pointerValueSource(imf, fact)
     prop = XbrlProperty()
-    prop.property = qnHtmlElementId
+    prop.propertyType = qnHtmlElementId
     # xbrlfs:htmlElementId is declared xbrlr:stringCollection (resources/registry-modules/factSource.json), so its value
     # is a LIST even for one id. A bare string is silently wrong: a consumer that spreads the
     # collection gets one "id" per character and matches nothing, which is what an unbound
@@ -611,7 +611,7 @@ def _pointerValueSource(imf, fact) -> Optional["XbrlSourceLocator"]:
     if not pointer:
         return None
     prop = XbrlProperty()
-    prop.property = qnHtmlElementPointer
+    prop.propertyType = qnHtmlElementPointer
     prop.value = [pointer]
     source = XbrlSourceLocator()
     source.properties = [prop]

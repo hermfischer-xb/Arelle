@@ -37,7 +37,7 @@
                 "referenceType": "xbrl:dataTypeRequirement",
                 "properties": [
                     {
-                        "property": "ref:Requirement",
+                        "propertyType": "ref:Requirement",
                         "value": "Interoperable Taxonomy Architecture (ITA) initiative requirement for alignment of the EDINET, IFRS and US GAAP taxonomies."
                     }
                 ]
@@ -50,7 +50,7 @@
                 "referenceType": "xbrl:dataTypeRequirement",
                 "properties": [
                     {
-                        "property": "ref:Requirement",
+                        "propertyType": "ref:Requirement",
                         "value": "This data type is required to represent dates at varying levels of temporal precision, from year only through to full date-time. This is needed for financial reporting scenarios where the exact date of a transaction or contract event is not known with full precision — for example, an investment schedule where the maturity year and month of a bond are known but not the exact day. Fabricating a full date in such cases would misrepresent the precision of the data. The type accepts values conforming to ISO 8601 truncated date representations: YYYY, YYYY-MM, YYYY-MM-DD, YYYY-MM-DDTHH, YYYY-MM-DDTHH:MM, or YYYY-MM-DDTHH:MM:SS."
                     }
                 ]
@@ -69,7 +69,7 @@
                 "referenceType": "xbrl:dataTypeRequirement",
                 "properties": [
                     {
-                        "property": "ref:Requirement",
+                        "propertyType": "ref:Requirement",
                         "value": "These types are required in order to enable validation and conversion of units (via the Unit Types Registry) for values that are expressed as a price per unit for various physical measures, and reflect industry-specific common practice."
                     }
                 ]
@@ -125,7 +125,7 @@
                 "referenceType": "xbrl:specStatus",
                 "properties": [
                     {
-                        "property": "ref:Status",
+                        "propertyType": "ref:Status",
                         "value": "REC"
                     }
                 ]

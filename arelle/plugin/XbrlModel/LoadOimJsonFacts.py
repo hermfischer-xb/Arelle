@@ -176,7 +176,7 @@ def parseOimJsonFacts(compMdl, module, factSource, url):
         # as nil (matching native-OIM facts and the xBRL-XML / inline loaders).
         if fact.value is None:
             nilProp = XbrlProperty()
-            nilProp.property = qnNil
+            nilProp.propertyType = qnNil
             nilProp.value = qnUnknownNilReason
             fact.properties = [nilProp]
         facts.append(fact)

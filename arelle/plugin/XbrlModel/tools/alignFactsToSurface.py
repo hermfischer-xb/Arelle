@@ -791,16 +791,16 @@ def _content_sources(pageMcids: List[Tuple[int, int]]) -> List[Dict[str, Any]]:
     out = []
     for page, group in groupby(pageMcids, key=lambda pm: pm[0]):
         out.append({"properties": [
-            {"property": PDF_PAGE, "value": int(page)},
-            {"property": PDF_MCID, "value": [int(mc) for _p, mc in group]},
+            {"propertyType": PDF_PAGE, "value": int(page)},
+            {"propertyType": PDF_MCID, "value": [int(mc) for _p, mc in group]},
         ]})
     return out
 
 def _image_source(page: int, bbox: List[float], imgHash: str) -> List[Dict[str, Any]]:
     return [{"properties": [
-        {"property": PDF_PAGE, "value": int(page)},
-        {"property": PDF_BBOX, "value": " ".join(str(x) for x in bbox)},
-        {"property": PDF_IMAGE_HASH, "value": f"md5:{imgHash}"},
+        {"propertyType": PDF_PAGE, "value": int(page)},
+        {"propertyType": PDF_BBOX, "value": " ".join(str(x) for x in bbox)},
+        {"propertyType": PDF_IMAGE_HASH, "value": f"md5:{imgHash}"},
     ]}]
 
 
@@ -895,7 +895,7 @@ def _collect_fact_html_ids(factsDoc):
             ids: List[str] = []
             for vs in _sources(fv):
                 for p in vs.get("properties", []):
-                    if str(p.get("property", "")).endswith("htmlElementId"):
+                    if str(p.get("propertyType", "")).endswith("htmlElementId"):
                         v = p.get("value"); ids += v if isinstance(v, list) else [v]
             if ids:
                 perFactValue[id(fv)] = ids
@@ -1357,8 +1357,8 @@ def _bbox_source(page: int, bbox) -> List[Dict[str, Any]]:
     # A content fact located by a glyph bbox (no image hash), rendered by the
     # viewer's existing pdfBBox (image-region) path.
     return [{"properties": [
-        {"property": PDF_PAGE, "value": int(page)},
-        {"property": PDF_BBOX, "value": " ".join(str(x) for x in bbox)},
+        {"propertyType": PDF_PAGE, "value": int(page)},
+        {"propertyType": PDF_BBOX, "value": " ".join(str(x) for x in bbox)},
     ]}]
 
 
@@ -1804,9 +1804,9 @@ def _rewriteHtml5(factsDoc, perFV, runsByFV, tgt, idIndex, targetBasename,
                     _setLocation(fv, htmlSrc)
                 continue
             valueSources = [{"properties": [
-                {"property": HTML_ELEMENT_POINTER, "value": pointers},
-                {"property": HTML_TEXT_OFFSET, "value": offsets},
-                {"property": HTML_TEXT_QUOTE, "value": quotes},
+                {"propertyType": HTML_ELEMENT_POINTER, "value": pointers},
+                {"propertyType": HTML_TEXT_OFFSET, "value": offsets},
+                {"propertyType": HTML_TEXT_QUOTE, "value": quotes},
             ]}]
             if into == INTO_MODEL:
                 _setLocation(fv, tSrc, valueSources)

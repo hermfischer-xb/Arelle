@@ -32,10 +32,10 @@ for oimErrFile in ("oimte.json", "oime.json", "oimce.json", "oimtce.json"):
         errorsTxmy = json.load(fp)
     for refObj in errorsTxmy["xbrlModel"]["references"]:
       for propObj in refObj.get("properties", ()):
-          if propObj["property"] == "xbrl:conformanceTestFileName":
+          if propObj["propertyType"] == "xbrl:conformanceTestFileName":
               for errName in refObj.get("forObjects", ()):
                   fileErrs[propObj["value"]].append((errName, 
-                                                    any(propObj2["property"] == "xbrl:conformanceStatus" and "Fail" in propObj2["value"]
+                                                    any(propObj2["propertyType"] == "xbrl:conformanceStatus" and "Fail" in propObj2["value"]
                                                         for propObj2 in refObj.get("properties", ()))))
 # Error-code namespace prefixes that may be named in a test's documentInfo/description.
 ERROR_CODE_PREFIXES = ("oimte", "oime", "oimce", "oimtce", "calc11e")

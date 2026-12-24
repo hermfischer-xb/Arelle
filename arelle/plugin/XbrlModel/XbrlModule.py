@@ -49,9 +49,9 @@ class XbrlNamespacePrefix(XbrlReferencableModelObject):
     namespace: AnyURI # (required) The namespace URI for which preferred prefixes are being declared.
     preferredPrefixes: OrderedSet[str] # (required) An ordered set of preferred prefix strings for the namespace. Each value MUST be a valid xs:NCName. The first item is the most preferred prefix. Values MUST be unique within the set.
 
-class XbrlImpliedObject(XbrlReferencableModelObject):
-    """ Implied Object
-        Reference: oim-taxonomy#impliedobject-object
+class XbrlDomainItemNamespace(XbrlReferencableModelObject):
+    """ Domain item namespace object (tavi-01): every name in its namespace resolves to an
+        implied domain item of its objectType and domainClass.
     """
     module: XbrlModuleAlias
     name: QNameKeyType # (required) The name of the implied object definition. This is a QName that identifies the implied object namespace. The local name of the QName is not used for resolution; only the namespace URI is relevant.
@@ -109,7 +109,7 @@ class XbrlModule(XbrlModelObject):
     referenceModel: Optional[QName] # (optional) A QName that references a XBRL model object. The referenceModel property is only used with a resource bundle module (documentType https://xbrl.org/2026/resourceBundle).
     finalTaxonomy: Optional[XbrlFinalTaxonomy] # (optional) A final taxonomy object that indicates those components of the taxonomy that are final and cannot be amended or added by an importing taxonomy.
     namespacePrefixes: Optional[NonemptySet[XbrlNamespacePrefix]] # (optional) ordered set of namespace prefix objects that define preferred prefixes for namespaces used within the taxonomy.
-    impliedObjects: Optional[NonemptySet[XbrlImpliedObject]] # (optional) A set of implied Objects that defines objects that are implied by the model but not explicitly defined.
+    domainItemNamespaces: Optional[NonemptySet[XbrlDomainItemNamespace]] # (optional) A set of implied Objects that defines objects that are implied by the model but not explicitly defined.
     JSONTemplateMaps: Optional[NonemptySet[XbrlJSONTemplateMap]]
     XMLTemplateMaps: Optional[NonemptySet[XbrlXMLTemplateMap]]
     properties: Optional[NonemptySet[XbrlProperty]] # ordered set of property objects used to specify additional properties associated with the taxonomy. Only immutable properties as defined in the propertyType object can be added to a taxonom
@@ -158,7 +158,7 @@ nonReferencableObjectTypes = {
         qname(xbrl, "xbrl:cubeDimensionObject"): XbrlCubeDimension,
         qname(xbrl, "xbrl:valueSourceObject"): XbrlValueSource,
         qname(xbrl, "xbrl:sourceLocatorObject"): XbrlSourceLocator,
-        qname(xbrl, "xbrl:impliedObjectObject"): XbrlImpliedObject,
+        qname(xbrl, "xbrl:domainItemNamespaceObject"): XbrlDomainItemNamespace,
         qname(xbrl, "xbrl:namespacePrefixObject"): XbrlNamespacePrefix,
         qname(xbrl, "xbrl:periodConstraintObject"): XbrlPeriodConstraint,
         qname(xbrl, "xbrl:dateResolutionObject"): XbrlDateResolution,
@@ -170,6 +170,22 @@ nonReferencableObjectTypes = {
     }
 xbrlObjectTypes = referencableObjectTypes | nonReferencableObjectTypes
 xbrlObjectQNames = dict((v,k) for k,v in xbrlObjectTypes.items())
+
+# tavi-01: a domain network object is a specialisation of the network object, so it is included
+# wherever xbrl:networkObject is named (importObjectTypes, finalObjectTypes, allowedObjects);
+# xbrl:domainNetworkObject identifies domain networks only.
+_specialisedObjectClasses = {XbrlDomainNetwork: (qname(xbrl, "xbrl:networkObject"),)}
+
+def objectClassQNamesOf(objType) -> tuple:
+    """The object class names identifying objects of this Python type: its own and those it specialises."""
+    own = xbrlObjectQNames.get(objType)
+    if own is None:
+        return ()
+    return (own,) + _specialisedObjectClasses.get(objType, ())
+
+def isOfObjectClass(objType, objectClassQNames) -> bool:
+    """Whether objects of this Python type are identified by any of the object class names given."""
+    return any(qn in objectClassQNames for qn in objectClassQNamesOf(objType))
 # The xbrlfs:factSource registry module at the tavi-spec pin names the Part 03 value source and source
 # locator objects xbrl:factValueSourceObject and xbrl:factValueAnchorObject (in allowedObjects of its
 # locator property types), where Part 03 names them xbrl:valueSourceObject and xbrl:sourceLocatorObject.

@@ -127,7 +127,7 @@ from arelle import ModelDocument, PackageManager, UrlUtil, XmlValidate
 
 from .XbrlHeading import XbrlHeading
 from .XbrlConcept import XbrlConcept, XbrlDataType
-from .XbrlConst import qnErrorQname, builtInModuleFiles, registryModuleFileFor, qnBaseModule, qnXsTypesModule, qnBaseSupplementModule
+from .XbrlConst import qnErrorQname, builtInModuleFiles, registryModuleFileFor, qnBaseModule, qnXsTypesModule
 from .XbrlCube import (XbrlCube, XbrlCubeDimension, XbrlPeriodConstraint, XbrlDateResolution,
                        XbrlCubeType, coreDimensionsByLocalname)
 from .XbrlDimension import XbrlDimension, XbrlDomainNetwork
@@ -186,17 +186,12 @@ def _processorSchemaOverlay(schema):
         documentInfo["required"] = [r for r in documentInfo["required"] if r != "documentNamespacePrefix"]
         documentInfo["if"] = {"properties": {"documentType": {"not": {"const": oimCompiledDocType}}}}
         documentInfo["then"] = {"required": ["documentNamespacePrefix"]}
-    # At the tavi-spec pin the fact item lists the property `dimensions` (tavi-03, after the fact value
+    # At tavi-spec 6964073 the fact item lists the property `dimensions` (tavi-03, after the fact value
     # collapse) but its oneOf/not still require `factDimensions`, so no fact validates. Require the
     # listed property name until the schema is corrected.
     factItem = schema["properties"]["xbrlModel"]["properties"]["facts"]["items"]
     for required in [factItem["oneOf"][0]["required"], factItem["not"]["anyOf"][0]["required"]]:
         required[:] = ["dimensions" if r == "factDimensions" else r for r in required]
-    # tavi-01 lets a label type's allowedObjects contain xbrl:objectClass (labels on object class
-    # names), but the schema's referenceableObjectTypeQName enum does not list it.
-    lblTypeAllowed = schema["properties"]["xbrlModel"]["properties"]["labelTypes"]["items"]["properties"]["allowedObjects"]
-    if "anyOf" not in lblTypeAllowed["items"]:
-        lblTypeAllowed["items"] = {"anyOf": [lblTypeAllowed["items"], {"const": "xbrl:objectClass"}]}
     return schema
 
 PROFILE_MIN_TIME = 0.1
@@ -1194,11 +1189,9 @@ def loadXbrlModule(cntlr, error, warning, modelXbrl, moduleFile, mappedUri, **kw
                             # tavi-01: the XML Schema built-in datatypes are available in every resolved
                             # model without an import. xbrl:base and the registry modules use them but
                             # do not import xs:XMLSchemaTypes (only xbrlr:dataTypes does), so loading
-                            # xbrl:base loads the module that defines them as well. It also loads the
-                            # plugin's supplement of core objects that tavi-01 defines but the spec's
-                            # xbrl:base does not yet (resources/base-supplement.json).
+                            # xbrl:base loads the module that defines them as well.
                             if impModuleName == qnBaseModule:
-                                for withBaseQn in (qnXsTypesModule, qnBaseSupplementModule):
+                                for withBaseQn in (qnXsTypesModule,):
                                     if withBaseQn not in xbrlCompMdl.xbrlModels and withBaseQn not in xbrlCompMdl._loadingInProgress:
                                         loadXbrlModule(cntlr, error, warning, modelXbrl,
                                                        os.path.join(RESOURCES_DIR, builtInModuleFiles[withBaseQn]),

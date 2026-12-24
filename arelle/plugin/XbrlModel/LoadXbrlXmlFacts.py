@@ -182,7 +182,7 @@ def parseXbrlXmlFacts(compMdl, module, factSource, url):
         if isNil:
             fact.value = None
             nilProp = XbrlProperty()
-            nilProp.property = _qnNil
+            nilProp.propertyType = _qnNil
             nilProp.value = _qnUnknownNilReason
             fact.properties = [nilProp]
         else:

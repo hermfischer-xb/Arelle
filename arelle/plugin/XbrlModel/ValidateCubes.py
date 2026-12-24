@@ -570,7 +570,7 @@ def _datePropertyDays(compMdl, dateResObj):
     objQn, propQn = qname(objPart, prefixes), qname(propPart, prefixes)
     obj = compMdl.namedObjects.get(objQn) if objQn is not None else None
     for prop in getattr(obj, "properties", None) or ():
-        if prop.property == propQn:
+        if prop.propertyType == propQn:
             value = str(prop.value)
             if "/" in value:
                 period = _parsePeriod(value)

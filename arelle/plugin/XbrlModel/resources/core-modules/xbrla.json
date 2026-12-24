@@ -60,7 +60,7 @@
         ]
       }
     ],
-    "impliedObjects": [
+    "domainItemNamespaces": [
       {
         "name": "xbrla:LegalEntityIdentifier",
         "namespace": "http://standards.iso.org/iso/17442",
@@ -660,7 +660,7 @@
     "networks": [
       {
         "name": "xbrla:dependentPropertiesNetwork",
-        "relationshipTypeName": "xbrl:property-dependentProperty",
+        "relationshipType": "xbrl:property-dependentProperty",
         "relationships": [
           {
             "source": "xbrl:rootSource",
@@ -682,7 +682,7 @@
             "source": "xbrla:timeSeriesType",
             "properties": [
               {
-                "property": "xbrl:propertyValue",
+                "propertyType": "xbrl:propertyValue",
                 "value": "Aggregated"
               }
             ],
@@ -692,7 +692,7 @@
             "source": "xbrla:completeTimeSeries",
             "properties": [
               {
-                "property": "xbrl:propertyValue",
+                "propertyType": "xbrl:propertyValue",
                 "value": "true"
               }
             ],
@@ -710,7 +710,7 @@
         "referenceType": "xbrl:dataTypeRequirement",
         "properties": [
           {
-            "property": "ref:Requirement",
+            "propertyType": "ref:Requirement",
             "value": "These types are required in order to enable validation and conversion of units (via the Unit Types Registry) for values that are expressed as a price per unit for various physical measures, and reflect industry-specific common practice."
           }
         ]

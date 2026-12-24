@@ -115,8 +115,12 @@
                 "quantity": "xbrlq:volume",
                 "name": "utr:ft3",
                 "compositeUnitRepresentation": [
-                "utr:ft*utr:ft*utr:ft",
-                "utr:ft*utr:sqft"
+                    {
+                        "numeratorComponents": ["utr:ft", "utr:ft", "utr:ft"]
+                    },
+                    {
+                        "numeratorComponents": ["utr:ft", "utr:sqft"]
+                    }
                 ]
             },
             {

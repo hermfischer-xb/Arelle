@@ -28,7 +28,7 @@ def locatorPropertyView(locatorObj):
     properties (e.g. the html element ids a value is sourced from) are joined, since a Python
     list repr reads poorly in a property grid.
     """
-    return tuple((str(propObj.property),
+    return tuple((str(propObj.propertyType),
                   ", ".join(str(v) for v in propObj.value)
                   if isinstance(propObj.value, (list, tuple, set, OrderedSet))
                   else str(propObj.value))
@@ -97,7 +97,7 @@ class XbrlFact(XbrlReportObject):
     def isNil(self) -> bool:
         """True when the fact has the xbrl:nil property: it has no value, and any valueSources
         only locate where it is displayed."""
-        return any(getattr(p, "property", None) == qnFactNilProperty for p in (self.properties or ()))
+        return any(getattr(p, "propertyType", None) == qnFactNilProperty for p in (self.properties or ()))
 
 class XbrlFootnote(XbrlReportObject):
     """ Footnote Object

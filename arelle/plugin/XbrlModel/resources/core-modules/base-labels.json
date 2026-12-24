@@ -593,6 +593,18 @@
             {
                 "labelType": "xbrl:documentation",
                 "language": "en",
+                "forObject": "xbrl:group-content",
+                "value": "Relationship type used by the group tree to relate a group to its sub-groups and contents, and to identify the top-level groups."
+            },
+            {
+                "labelType": "xbrl:documentation",
+                "language": "en",
+                "forObject": "xbrl:domain-member",
+                "value": "Relationship type of every domain network, relating the concepts, entities, units, periods or members of the domain. It can only be used by domain networks."
+            },
+            {
+                "labelType": "xbrl:documentation",
+                "language": "en",
                 "forObject": "xbrl:general-special",
                 "value": "Relationship type used to indicate a general-to-special relationship between concepts (a refinement or more specific version)."
             },

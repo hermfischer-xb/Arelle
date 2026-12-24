@@ -6,7 +6,7 @@ from .XbrlEntity import XbrlEntity
 from .XbrlImportTaxonomy import XbrlImportTaxonomy, XbrlFinalTaxonomy
 from .XbrlLabel import XbrlLabel
 from .XbrlNetwork import XbrlNetwork
-from .XbrlModule import XbrlModule, xbrlObjectTypes, xbrlObjectQNames, referencableObjectTypes
+from .XbrlModule import XbrlModule, xbrlObjectTypes, xbrlObjectQNames, referencableObjectTypes, isOfObjectClass
 from .XbrlObject import XbrlReferencableModelObject
 from .XbrlFact import XbrlFact, XbrlFootnote
 from .XbrlConst import coreModuleFiles
@@ -89,7 +89,7 @@ def validateImportFamily(compMdl, module, oimFile, *, assertObjectType, validate
                         emit_error(compMdl, "oimte:invalidFinalTaxonomyModification",
                                    _("The importTaxonomy %(moduleName)s cannot be extended by object %(qname)s due to a finalTaxonomyFlag."),
                                    xbrlObject=_impTxObj, moduleName=_impMdlName, qname=obj.name)
-                elif _finalTxObj.finalObjectTypes and xbrlObjectQNames[type(obj)] in _finalTxObj.finalObjectTypes:
+                elif _finalTxObj.finalObjectTypes and isOfObjectClass(type(obj), _finalTxObj.finalObjectTypes):
                     emit_error(compMdl, "oimte:invalidFinalTaxonomyObjectType",
                                _("The importTaxonomy %(moduleName)s cannot be extended by object %(qname)s due to it's type, %(type)s, being in finalObjectTypes."),
                                xbrlObject=_impTxObj, moduleName=_impMdlName, qname=obj.name, type=xbrlObjectQNames[type(obj)])

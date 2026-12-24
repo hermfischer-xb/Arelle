@@ -13,10 +13,10 @@
     "name": "calc11e:ErrorsTaxonomy",
     "version": "1.0",
     "importedTaxonomies": [
-            {
-                "xbrlModelName": "xbrl:base"
-            }
-        ],
+      {
+        "xbrlModelName": "xbrl:base"
+      }
+    ],
     "domainClasses": [
       {
         "name": "calc11e:CALCErrorClassDomain",
@@ -64,7 +64,7 @@
         ],
         "properties": [
           {
-            "property": "xbrl:severity",
+            "propertyType": "xbrl:severity",
             "value": "error"
           }
         ]
@@ -76,7 +76,7 @@
         ],
         "properties": [
           {
-            "property": "xbrl:severity",
+            "propertyType": "xbrl:severity",
             "value": "error"
           }
         ]
@@ -88,7 +88,7 @@
         ],
         "properties": [
           {
-            "property": "xbrl:severity",
+            "propertyType": "xbrl:severity",
             "value": "error"
           }
         ]
@@ -100,7 +100,7 @@
         ],
         "properties": [
           {
-            "property": "xbrl:severity",
+            "propertyType": "xbrl:severity",
             "value": "error"
           }
         ]
@@ -112,7 +112,7 @@
         ],
         "properties": [
           {
-            "property": "xbrl:severity",
+            "propertyType": "xbrl:severity",
             "value": "error"
           }
         ]
@@ -126,7 +126,7 @@
     "networks": [
       {
         "name": "calc11e:ErrorsByObjectType",
-        "relationshipTypeName": "xbrl:parent-child",
+        "relationshipType": "xbrl:parent-child",
         "relationships": [
           {
             "source": "xbrl:rootSource",
@@ -250,19 +250,19 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "CALCULATION-InvalidSummationConceptValue.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
+            "propertyType": "xbrl:conformanceStatus",
             "value": "❌ Fail"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "2"
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#CALCULATION-InvalidSummationConceptValue"
           }
         ]
@@ -276,19 +276,19 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "CALCULATION-InvalidSummationConceptWeight.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
+            "propertyType": "xbrl:conformanceStatus",
             "value": "❌ Fail"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "1"
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#CALCULATION-InvalidSummationConceptWeight"
           }
         ]
@@ -302,19 +302,19 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "CALCULATION-InvalidSummationMultiEntityValue.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
+            "propertyType": "xbrl:conformanceStatus",
             "value": "❌ Fail"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "2"
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#CALCULATION-InvalidSummationMultiEntityValue"
           }
         ]
@@ -328,19 +328,19 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "CALCULATION-ValidSummationMultiEntityValue.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
+            "propertyType": "xbrl:conformanceStatus",
             "value": "✅ Pass"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "0"
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#CALCULATION-ValidSummationMultiEntityValue"
           }
         ]
@@ -354,19 +354,19 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "FACTSET-ValidChangeFactMapExternalFile.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
+            "propertyType": "xbrl:conformanceStatus",
             "value": "❌ Fail"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "1"
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#CALCULATION-InvalidSummationValue"
           }
         ]
@@ -380,19 +380,19 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "FACTSET-ValidChangeFactMapPrefPrefixExternalFile.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
+            "propertyType": "xbrl:conformanceStatus",
             "value": "❌ Fail"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "1"
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#CALCULATION-InvalidSummationValue"
           }
         ]
@@ -406,19 +406,19 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "FACTSET-ValidFactMapExternalFile.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
+            "propertyType": "xbrl:conformanceStatus",
             "value": "❌ Fail"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "1"
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#CALCULATION-InvalidSummationValue"
           }
         ]
@@ -432,19 +432,19 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "FACTSET-ValidFactMapWithFootnote.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
+            "propertyType": "xbrl:conformanceStatus",
             "value": "❌ Fail"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "1"
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#CALCULATION-InvalidSummationValue"
           }
         ]
@@ -458,19 +458,19 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "FACTSET-ValidFactMapWithFootnoteURL.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
+            "propertyType": "xbrl:conformanceStatus",
             "value": "❌ Fail"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "1"
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#CALCULATION-InvalidSummationValue"
           }
         ]
@@ -484,19 +484,19 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "FACTSET-InvalidChangeFactMapExternalFile.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
+            "propertyType": "xbrl:conformanceStatus",
             "value": "❌ Fail"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "1"
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#CALCULATION-InvalidSummationValue"
           }
         ]
@@ -510,19 +510,19 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "CALCULATION-InvalidDuplicateCalculationRelationships.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
+            "propertyType": "xbrl:conformanceStatus",
             "value": "❌ Fail"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "1"
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#CALCULATION-InvalidDuplicateCalculationRelationships"
           }
         ]
@@ -536,19 +536,19 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "CALCULATION-InvalidDuplicateCalcDiffWeightRelationships.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
+            "propertyType": "xbrl:conformanceStatus",
             "value": "❌ Fail"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "1"
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#CALCULATION-InvalidDuplicateCalcDiffWeightRelationships"
           }
         ]
@@ -562,7 +562,7 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://www.xbrl.org/Specification/calculation-1.1/CR-2022-10-12/calculation-1.1-CR-2022-10-12.html#error-calc11e-duplicatecalculationrelationships"
           }
         ]

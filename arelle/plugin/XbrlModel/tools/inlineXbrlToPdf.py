@@ -351,7 +351,7 @@ def _collectHtmlIds(factsDoc: Dict[str, Any]) -> Set[str]:
         for fv in _valued(fact):
             for vs in _sources(fv):
                 for prop in vs.get("properties", []):
-                    if str(prop.get("property", "")).endswith("htmlElementId"):
+                    if str(prop.get("propertyType", "")).endswith("htmlElementId"):
                         val = prop.get("value")
                         ids.update(val if isinstance(val, list) else [val])
     return ids
@@ -363,8 +363,8 @@ def _pdfValueSources(pageMcids: List[Tuple[int, int]]) -> List[Dict[str, Any]]:
     (aapl-10K-...-factset-pdf.json):
 
         {"properties": [
-            {"property": "xbrlfs:pdfPage", "value": <int>},        # scalar
-            {"property": "xbrlfs:pdfMcid", "value": [<int>, ...]}  # array
+            {"propertyType": "xbrlfs:pdfPage", "value": <int>},        # scalar
+            {"propertyType": "xbrlfs:pdfMcid", "value": [<int>, ...]}  # array
         ]}
 
     ``pdfPage`` is a scalar integer; ``pdfMcid`` is an array of integer MCIDs
@@ -380,8 +380,8 @@ def _pdfValueSources(pageMcids: List[Tuple[int, int]]) -> List[Dict[str, Any]]:
         mcids = [int(mcid) for _page, mcid in group]
         sources.append({
             "properties": [
-                {"property": PDF_PAGE, "value": int(page)},
-                {"property": PDF_MCID, "value": mcids},
+                {"propertyType": PDF_PAGE, "value": int(page)},
+                {"propertyType": PDF_MCID, "value": mcids},
             ]
         })
     return sources
@@ -415,7 +415,7 @@ def rewriteFacts(
             htmlIds: List[str] = []
             for vs in valueSources:
                 for prop in vs.get("properties", []):
-                    if str(prop.get("property", "")).endswith("htmlElementId"):
+                    if str(prop.get("propertyType", "")).endswith("htmlElementId"):
                         val = prop.get("value")
                         htmlIds.extend(val if isinstance(val, list) else [val])
             pageMcids: List[Tuple[int, int]] = []

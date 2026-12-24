@@ -617,7 +617,7 @@ def _referenceProp(ref, propName: str, args, ctx) -> FormulaValue:
             raise FormulaRuntimeError("part-by-name() requires a QName argument")
         target = args[0].value
         for p in ref.properties or ():
-            pq = p.property
+            pq = p.propertyType
             if pq == target:
                 return FormulaValue.fromScalar(p.value)
         return NONE_VALUE
@@ -626,19 +626,19 @@ def _referenceProp(ref, propName: str, args, ctx) -> FormulaValue:
 
 def _partProp(part, propName: str, args, ctx) -> FormulaValue:
     if propName == "name":
-        pq = part.property
+        pq = part.propertyType
         if isinstance(pq, QName):
             return FormulaValue(FormulaValueType.QNAME, pq)
         return NONE_VALUE
     if propName == "part-value":
         return _wrap(part.value)
     if propName == "local-name":
-        pq = part.property
+        pq = part.propertyType
         if isinstance(pq, QName):
             return _wrap(pq.localName, FormulaValueType.STRING)
         return NONE_VALUE
     if propName == "namespace-uri":
-        pq = part.property
+        pq = part.propertyType
         if isinstance(pq, QName):
             return _wrap(pq.namespaceURI, FormulaValueType.STRING)
         return NONE_VALUE
@@ -859,14 +859,14 @@ def _conceptProp(concept, propName: str, args, ctx) -> FormulaValue:
         # heading marker as a concept property for compatibility with
         # extension taxonomies.
         for prop in getattr(concept, "properties", None) or ():
-            pq = prop.property
+            pq = prop.propertyType
             if isinstance(pq, QName) and pq.localName == "heading":
                 v = prop.value
                 return _wrap(str(v).lower() in ("true", "1"), FormulaValueType.BOOLEAN)
         return _wrap(False, FormulaValueType.BOOLEAN)
     if propName == "substitution":
         for prop in getattr(concept, "properties", None) or ():
-            pq = prop.property
+            pq = prop.propertyType
             if isinstance(pq, QName) and pq.localName == "substitutionGroup":
                 v = prop.value
                 if isinstance(v, QName):
@@ -882,7 +882,7 @@ def _conceptProp(concept, propName: str, args, ctx) -> FormulaValue:
     if propName == "balance":
         # Stored as a property with QName 'xbrla:balance' on the concept.
         for prop in getattr(concept, "properties", None) or ():
-            pq = prop.property
+            pq = prop.propertyType
             if isinstance(pq, QName) and pq.localName == "balance":
                 return _wrap(prop.value, FormulaValueType.STRING)
         return NONE_VALUE
@@ -960,7 +960,7 @@ def _effectiveWeight(txmy, propName, args, ctx) -> FormulaValue:
 
     def weightOf(rel):
         for p in rel.properties or ():
-            if p.property == weightQn:
+            if p.propertyType == weightQn:
                 try:
                     return Decimal(str(p.value))
                 except Exception:
@@ -984,7 +984,7 @@ def _effectiveWeight(txmy, propName, args, ctx) -> FormulaValue:
 
     results = []
     for nwk in txmy.filterNamedObjects(XbrlNetwork):
-        if nwk.relationshipTypeName not in summationQns:
+        if nwk.relationshipType not in summationQns:
             continue
         if wantNetwork is not None and nwk.name != wantNetwork:
             continue
@@ -1055,6 +1055,10 @@ def _taxonomyProp(txmy, propName: str, args, ctx) -> FormulaValue:
         # no other function offers.
         arcArg = args[0].value if args else None
         objs = list(txmy.filterNetworks(arcrole=arcArg))
+        # tavi-09: networks() includes domain networks, whose relationship type is xbrl:domain-member
+        from XbrlModel.XbrlDimension import XbrlDomainNetwork
+        if arcArg is None or _isDomainMemberArg(arcArg):
+            objs.extend(txmy.filterNamedObjects(XbrlDomainNetwork))
         if len(args) > 1 and args[1].type != FormulaValueType.NONE:
             groupQn = args[1].value
             if not isinstance(groupQn, QName):
@@ -1062,7 +1066,7 @@ def _taxonomyProp(txmy, propName: str, args, ctx) -> FormulaValue:
             wanted = txmy.groupContents.get(groupQn, ())
             objs = [n for n in objs if n.name in wanted]
         return FormulaValue(FormulaValueType.SET, OrderedSet(
-            FormulaValue(FormulaValueType.NETWORK, n) for n in objs
+            _objValue(txmy, n.name) for n in objs
         ))
     if propName == "domainNetworks":
         from XbrlModel.XbrlDimension import XbrlDomainNetwork
@@ -1347,6 +1351,25 @@ def _mdlOf(obj, ctx):
     return ctx.txmyMdl if ctx is not None else None
 
 
+def _isDomainMemberArg(arcArg) -> bool:
+    """Whether a networks() relationship type argument names xbrl:domain-member (QName or local-name shorthand)."""
+    dm = _domainMemberQn()
+    if isinstance(arcArg, QName):
+        return arcArg == dm or arcArg.localName == dm.localName
+    return arcArg == dm.localName
+
+
+def _domainMemberQn():
+    from XbrlModel.XbrlConst import qnXbrlDomainMember
+    return qnXbrlDomainMember
+
+
+def _domainMemberTypeValue(mdl) -> FormulaValue:
+    """The xbrl:domain-member relationship type object, the type of every domain network (tavi-09)."""
+    rt = mdl.namedObjects.get(_domainMemberQn()) if mdl is not None else None
+    return FormulaValue(FormulaValueType.RELATIONSHIP_TYPE, rt) if rt is not None else NONE_VALUE
+
+
 def _objValue(mdl, qn) -> FormulaValue:
     """Wrap a model object QName as the typed FormulaValue for its object kind."""
     if qn is None:
@@ -1389,7 +1412,7 @@ def _objValue(mdl, qn) -> FormulaValue:
 def _propertyByQName(obj, qn, ctx=None) -> FormulaValue:
     """The model-defined property value of `obj` whose propertyType is `qn`."""
     for propObj in getattr(obj, "properties", None) or ():
-        if propObj.property == qn:
+        if propObj.propertyType == qn:
             return _typedPropertyValue(obj, qn, propObj.value, ctx)
     return NONE_VALUE
 
@@ -1442,7 +1465,7 @@ def _propertyByLocalName(obj, localName: str) -> Optional[FormulaValue]:
     names.  Returns None when nothing matches so the caller can go on to raise
     a proper unknown-property error; raises when the name is ambiguous."""
     matches = [p for p in (getattr(obj, "properties", None) or ())
-               if getattr(p.property, "localName", None) == localName]
+               if getattr(p.propertyType, "localName", None) == localName]
     if not matches:
         return None
     if len(matches) > 1:
@@ -1496,16 +1519,15 @@ def _relationshipProp(nav, propName: str, args, ctx) -> FormulaValue:
         return FormulaValue(FormulaValueType.RELATIONSHIP, nav)
 
     if propName in ("relationshipType", "relationship-type"):
-        # A domain network declares no relationship type, so a relationship it
-        # holds is untyped -- there is nothing to resolve.
+        # tavi-09: a relationship a domain network holds has the type xbrl:domain-member
         if isinstance(container, XbrlDomainNetwork):
-            return NONE_VALUE
-        rt = container.relationshipType
+            return _domainMemberTypeValue(mdl)
+        rt = container.relationshipTypeObject
         return FormulaValue(FormulaValueType.RELATIONSHIP_TYPE, rt) if rt is not None else NONE_VALUE
     if propName in ("relationshipTypeName", "relationship-type-name"):
         if isinstance(container, XbrlDomainNetwork):
-            return NONE_VALUE
-        rtn = container.relationshipTypeName
+            return FormulaValue(FormulaValueType.QNAME, _domainMemberQn())
+        rtn = container.relationshipType
         return FormulaValue(FormulaValueType.QNAME, rtn) if rtn is not None else NONE_VALUE
 
     if propName == "network":
@@ -1566,10 +1588,10 @@ def _networkProp(nwk, propName: str, args, ctx) -> FormulaValue:
     if propName == "name":
         return FormulaValue(FormulaValueType.QNAME, nwk.name)
     if propName in ("relationshipTypeName", "relationship-type-name"):
-        rtn = nwk.relationshipTypeName
+        rtn = nwk.relationshipType
         return FormulaValue(FormulaValueType.QNAME, rtn) if rtn is not None else NONE_VALUE
     if propName in ("relationshipType", "relationship-type"):
-        rt = nwk.relationshipType
+        rt = nwk.relationshipTypeObject
         return FormulaValue(FormulaValueType.RELATIONSHIP_TYPE, rt) if rt is not None else NONE_VALUE
     if propName == "relationships":
         from .FormulaNavigate import NavRelationship, _effectiveRelationships
@@ -1641,10 +1663,11 @@ def _domainNetworkProp(dom, propName: str, args, ctx) -> FormulaValue:
         if propName == "member-names":
             return _wrapSet(qns)
         return FormulaValue(FormulaValueType.SET, OrderedSet(_objValue(mdl, q) for q in qns))
-    if propName in ("relationshipTypeName", "relationship-type-name",
-                    "relationshipType"):
-        # A domain network declares no relationship type.
-        return NONE_VALUE
+    if propName in ("relationshipTypeName", "relationship-type-name"):
+        # tavi-09: a domain network's relationship type is always xbrl:domain-member
+        return FormulaValue(FormulaValueType.QNAME, _domainMemberQn())
+    if propName in ("relationshipType", "relationship-type"):
+        return _domainMemberTypeValue(mdl)
     if propName in ("group", "groups"):
         grps = _groupsOf(mdl, dom.name)
         if propName == "group":
@@ -1675,7 +1698,7 @@ def _groupProp(grp, propName: str, args, ctx) -> FormulaValue:
         from XbrlModel.XbrlCube import XbrlCube
         from XbrlModel.XbrlDimension import XbrlDomainNetwork
         from XbrlModel.XbrlNetwork import XbrlNetwork
-        wanted = {"networks": XbrlNetwork, "domainNetworks": XbrlDomainNetwork,
+        wanted = {"networks": (XbrlNetwork, XbrlDomainNetwork), "domainNetworks": XbrlDomainNetwork,
                   "cubes": XbrlCube}.get(propName)
         gName = grp.name
         out = OrderedSet()
@@ -2002,6 +2025,16 @@ def getProperty(
             return _conceptLabel(o, propName, args, ctx)
         if propName == "property":
             return _propertyByQName(o, args[0].value, ctx) if args else NONE_VALUE
+        if propName == "compositeUnitRepresentation" and type(o).__name__ == "XbrlUnit":
+            # tavi-09: each entry is a dictionary of numerator and denominator unit QName lists
+            def _qnList(qns):
+                return FormulaValue(FormulaValueType.LIST, [
+                    FormulaValue(FormulaValueType.QNAME, q) for q in qns or ()])
+            return FormulaValue(FormulaValueType.LIST, [
+                FormulaValue(FormulaValueType.DICT, {
+                    FormulaValue(FormulaValueType.STRING, "numerator"): _qnList(e.numeratorComponents),
+                    FormulaValue(FormulaValueType.STRING, "denominator"): _qnList(e.denominatorComponents)})
+                for e in o.compositeUnitRepresentation or ()])
         shorthand = _propertyByLocalName(o, propName)
         if shorthand is not None:
             return shorthand

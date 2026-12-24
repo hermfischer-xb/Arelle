@@ -31,14 +31,14 @@
         "collectionTypes": [
             {
                 "name": "xbrlx:textSequence",
-                "dataType": "xs:string",
+                "valueType": "xs:string",
                 "minItems": 1,
                 "orderedValues": true,
                 "uniqueValues": false
             },
             {
                 "name": "xbrlx:textOffsetSequence",
-                "dataType": "xs:nonNegativeInteger",
+                "valueType": "xs:nonNegativeInteger",
                 "minItems": 1,
                 "orderedValues": true,
                 "uniqueValues": false

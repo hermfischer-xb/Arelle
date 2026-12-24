@@ -1,8 +1,9 @@
 # XbrlModel plugin resources
 
 `core-modules/`, `registry-modules/` and `tavi-schema.json` are unmodified copies from the Tavi
-specification repository (tavi/tavi-spec, branch `phase-split`, commit 4cf7970, 2026-12-19:
-`core-modules/`, `registry-modules/`, `schemas/tavi-schema.json`). Replace them wholesale when the
+specification repository (tavi/tavi-spec, branch `phase-split`, commit 6964073, 2026-12-24:
+`core-modules/`, `registry-modules/`, `schemas/tavi-schema.json`), except `registry-modules/factSource*.json`,
+which add the xbrlfs:pdfImageLocatorType of Part 03 (unchanged in tavi-spec since 4cf7970). Replace them wholesale when the
 specification pin moves; do not edit them here. Anything this plugin needs beyond the specification
 goes in a module of its own (`xbrlx.json`), or in code (`XbrlConst.py`, the schema overlay in
 `__init__.py`).

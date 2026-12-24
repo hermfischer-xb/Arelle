@@ -4,7 +4,7 @@ See COPYRIGHT.md for copyright information.
 from arelle.ModelValue import QName
 from .ErrorCatalog import emit_error
 from .XbrlConst import reservedPrefixNamespaces, qnXbrlPropertyObj
-from .XbrlModule import XbrlModule, XbrlModuleType, xbrlObjectQNames
+from .XbrlModule import XbrlModule, XbrlModuleType, xbrlObjectQNames, isOfObjectClass
 from .XbrlTypes import collectionInfo
 
 
@@ -29,15 +29,15 @@ def validateNamespaceFamily(compMdl, module, oimFile, *, assertObjectType, valid
                     if cInfo is not None and len(getattr(module, propName, None) or ()) > 0:
                         eltType = cInfo[1]
                         objTypeQn = xbrlObjectQNames.get(eltType)
-                        if objTypeQn is not None:
+                        if objTypeQn is not None and not isOfObjectClass(eltType, modTpObj.allowedObjects):
                             disallowedObjs.add(objTypeQn)
-                disallowedObjs -= modTpObj.allowedObjects | {qnXbrlPropertyObj}
+                disallowedObjs -= {qnXbrlPropertyObj}
                 if disallowedObjs:
                     emit_error(compMdl, "oimte:objectDisallowedForModuleType",
                                _("The moduleType %(moduleType)s does not allow objects %(objNames)s."),
                                xbrlObject=module, moduleType=module.moduleType,
                                objNames=", ".join(str(p) for p in disallowedObjs))
-            modulePropQns = set(p.property for p in module.properties or ())
+            modulePropQns = set(p.propertyType for p in module.properties or ())
             reqProps = modTpObj.requiredProperties or set()
             missingReqProps = reqProps - modulePropQns
             if missingReqProps:

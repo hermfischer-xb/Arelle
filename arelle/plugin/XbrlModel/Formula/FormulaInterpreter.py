@@ -1334,7 +1334,7 @@ def _formatReference(ref) -> str:
     parts = ref.properties or ()
     pieces = []
     for p in parts:
-        pq = p.property
+        pq = p.propertyType
         pv = p.value
         pn = getattr(pq, "localName", None) if pq is not None else None
         if pn is None:
@@ -1344,7 +1344,7 @@ def _formatReference(ref) -> str:
 
 
 def _formatPart(part) -> str:
-    pq = part.property
+    pq = part.propertyType
     pv = part.value
     return f"{pq}: {pv}"
 
@@ -2146,7 +2146,7 @@ def _isNil(fact) -> bool:
     if _qnNilProperty is None:
         from XbrlModel.ValidateFacts import qnFactNilProperty
         _qnNilProperty = qnFactNilProperty
-    if any(p.property == _qnNilProperty for p in fact.properties or ()):
+    if any(p.propertyType == _qnNilProperty for p in fact.properties or ()):
         return True
     return False
 

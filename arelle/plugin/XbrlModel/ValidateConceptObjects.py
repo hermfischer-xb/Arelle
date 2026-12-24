@@ -13,7 +13,7 @@ from .XbrlDimension import XbrlDomainNetwork
 # Object types that may carry a dataType property (oim-taxonomy §dataType object allowedObjects).
 _DATATYPE_ALLOWED_OBJECT_TYPES = frozenset(qname(xbrl, "xbrl:" + ln) for ln in (
     "conceptObject", "domainClassObject", "cubeDimension", "transformObject", "collectionTypeObject",
-    "scalarTypeObject", "propertyTypeObject", "dimensionConstraintObject", "impliedObjectObject",
+    "scalarTypeObject", "propertyTypeObject", "dimensionConstraintObject", "domainItemNamespaceObject",
     "cubeNetworkConstraintObject"))
 
 
@@ -68,14 +68,14 @@ def validateConceptFamily(compMdl, module, oimFile, *, assertObjectType, validat
 
     for collObj in module.collectionTypes or ():
         assertObjectType(compMdl, collObj, XbrlCollectionType)
-        # a collectionType MUST NOT reference another collectionType as its dataType (no nested collections)
-        collDtObj = compMdl.namedObjects.get(collObj.dataType) if collObj.dataType else None
+        # a collectionType MUST NOT reference another collectionType as its valueType (no nested collections)
+        collDtObj = compMdl.namedObjects.get(collObj.valueType) if collObj.valueType else None
         if isinstance(collDtObj, XbrlCollectionType):
             emit_error(compMdl, "oimte:nestedCollection",
-                       _("The collectionType %(name)s dataType %(dataType)s references another collectionType, which is not permitted (nested collection)."),
-                       xbrlObject=collObj, name=collObj.name, dataType=collObj.dataType)
+                       _("The collectionType %(name)s valueType %(dataType)s references another collectionType, which is not permitted (nested collection)."),
+                       xbrlObject=collObj, name=collObj.name, dataType=collObj.valueType)
         else:
-            validateQNameReference(compMdl, collObj, "dataType", XbrlDataType,
+            validateQNameReference(compMdl, collObj, "valueType", XbrlDataType,
                                    invalidTypeMsgCode="oimte:invalidObjectType")
         minItems = getattr(collObj, "minItems", None)
         maxItems = getattr(collObj, "maxItems", None)

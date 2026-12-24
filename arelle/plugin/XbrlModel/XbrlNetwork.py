@@ -10,7 +10,7 @@ from arelle.ModelValue import QName, AnyURI
 from ordered_set import OrderedSet
 from .XbrlConst import qnXbrlRootSource
 from .XbrlProperty import XbrlProperty
-from .XbrlTypes import XbrlModuleAlias, QNameKeyType, DefaultTrue, NonemptySet
+from .XbrlTypes import XbrlModuleAlias, QNameKeyType, DefaultTrue, DefaultFalse, NonemptySet
 from .XbrlObject import XbrlModelObject, XbrlReferencableModelObject
 
 if TYPE_CHECKING:
@@ -32,7 +32,7 @@ class XbrlRelationship(XbrlModelObject):
             nestedProperties.append( ("order", str(self.order)) )
         if getattr(self, "properties", None):
             for propObj in self.properties:
-                nestedProperties.append( (str(propObj.property), str(propObj.value)) )
+                nestedProperties.append( (str(propObj.propertyType), str(propObj.value)) )
         return ("relationship", f"{str(self.source)}\u2192{self.target}", tuple(nestedProperties))
 
 class XbrlRelationshipSet:
@@ -86,16 +86,16 @@ class XbrlNetwork(XbrlReferencableModelObject, XbrlRelationshipSet):
         """
     module: XbrlModuleAlias
     name: QNameKeyType # (required if no extendedTargetName) The name is a QName that uniquely identifies the network object.
-    relationshipTypeName: QName # (required if no extendedTargetName) The relationshipType object of the network expressed as a QName such as xbrl:parent-child
+    relationshipType: QName # (required if no extendedTargetName) The relationship type object of the network, referenced by its name such as xbrl:parent-child
     relationships: Optional[NonemptySet[XbrlRelationship]] # (optional) An ordered set of the relationship objects comprising the network. Root nodes are identified by relationships from the virtual xbrl:rootSource origin.
-    extends: Optional[QName] # (required if no name) Names the network object that the defined network relationships should be appended to. The items in the network with this property are appended to the end of the relationships or roots defined in the target network object. This property cannot be used in conjunction with the relationshipTypeName and name property.
+    extends: Optional[QName] # (required if no name) Names the network object that the defined network relationships should be appended to. The items in the network with this property are appended to the end of the relationships or roots defined in the target network object. This property cannot be used in conjunction with the relationshipType and name property.
     isExtensible: Union[bool, DefaultTrue] # (optional) If set to false, the network is non-extensible and no importing taxonomy may augment it using extends. If set to true or omitted, the network may be extended. The default value is true.
     properties: Optional[NonemptySet[XbrlProperty]] # (optional) ordered set of property objects used to specify additional properties associated with the concept using the property object. Only immutable properties as defined in the propertyType object can be added to a concept.
 
     @property
-    def relationshipType(self) -> Optional["XbrlRelationshipType"]:
-        """The XbrlRelationshipType object referenced by relationshipTypeName, or None."""
-        rtn = getattr(self, "relationshipTypeName", None)
+    def relationshipTypeObject(self) -> Optional["XbrlRelationshipType"]:
+        """The XbrlRelationshipType object referenced by relationshipType, or None."""
+        rtn = getattr(self, "relationshipType", None)
         mdl = self.xbrlCompMdl
         if rtn is None or mdl is None:
             return None
@@ -107,7 +107,7 @@ class XbrlNetwork(XbrlReferencableModelObject, XbrlRelationshipSet):
         """The arcrole URI for this network's relationship type (from the
         XbrlRelationshipType.uri), or None when unavailable.
         """
-        rt = self.relationshipType
+        rt = self.relationshipTypeObject
         return getattr(rt, "uri", None) if rt is not None else None
 
     @property
@@ -131,7 +131,8 @@ class XbrlRelationshipType(XbrlReferencableModelObject):
     module: XbrlModuleAlias
     name: QNameKeyType # (required) The name is a QName that uniquely identifies the relationshipType object.
     uri: Optional[AnyURI] # (optional) The URI identifies the uri of the relationship type for historical and backward compatibility purposes.
-    cycles: QName # (required) The cycles attribute indicates if the relationship when used in a hierarchy can include cycles. Possible values are any, none, and undirected. Any means cycles are allowed in the relationships, undirected means cycles are allowed, but they must be undirected, and none means cycles are not allowed in the relationships.
+    cycles: Optional[str] # (required, default none; a token) The cycles attribute indicates if the relationship when used in a hierarchy can include cycles. Possible values are any, none, and undirected. Any means cycles are allowed in the relationships, undirected means cycles are allowed, but they must be undirected, and none means cycles are not allowed in the relationships.
+    requiresRootSource: Union[bool, DefaultFalse] # (required, default false) If true, the relationships of a network of this type form a hierarchy anchored by xbrl:rootSource, each reachable from it; if false, xbrl:rootSource MUST NOT be a source (tavi-01).
     requiredLinkProperties: Optional[OrderedSet[QName]] # (required) Property types that MUST be properties of each relationship of this type.
     optionalLinkProperties: Optional[OrderedSet[QName]] # (required) Property types that MAY be properties of a relationship of this type, in addition to requiredLinkProperties (one in both is treated as required).
     additionalLinkPropertiesAllowed: Union[bool, DefaultTrue] # (optional) If false, a relationship of this type can only have properties whose types are in requiredLinkProperties or optionalLinkProperties. Default true.

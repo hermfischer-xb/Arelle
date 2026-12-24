@@ -58,7 +58,7 @@ def _propertyValue(obj, propertyQn):
     if value is not None:
         return value
     for propObj in getattr(obj, "properties", None) or ():
-        if propObj.property == propertyQn:
+        if propObj.propertyType == propertyQn:
             return getattr(propObj, "value", None)
     return None
 
@@ -240,7 +240,7 @@ def validateCubeCalculations(compMdl, cubeObj):
         ntwkObj = compMdl.namedObjects.get(ntwkQn)
         if not isinstance(ntwkObj, XbrlNetwork):
             continue
-        if ntwkObj.relationshipTypeName in qnsXbrlSummationConcept:
+        if ntwkObj.relationshipType in qnsXbrlSummationConcept:
             calcNetworks.append(ntwkObj)
     if not calcNetworks:
         return

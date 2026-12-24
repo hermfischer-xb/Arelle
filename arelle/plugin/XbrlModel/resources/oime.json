@@ -71,7 +71,7 @@
         "name": "oime:invalidJSON",
         "properties": [
           {
-            "property": "xbrl:severity",
+            "propertyType": "xbrl:severity",
             "value": "error"
           }
         ]
@@ -80,7 +80,7 @@
         "name": "oime:invalidJSONStructure",
         "properties": [
           {
-            "property": "xbrl:severity",
+            "propertyType": "xbrl:severity",
             "value": "error"
           }
         ]
@@ -89,7 +89,7 @@
         "name": "oime:disallowedDuplicateFacts",
         "properties": [
           {
-            "property": "xbrl:severity",
+            "propertyType": "xbrl:severity",
             "value": "error"
           }
         ]
@@ -98,7 +98,7 @@
         "name": "oime:misplacedUnitDimension",
         "properties": [
           {
-            "property": "xbrl:severity",
+            "propertyType": "xbrl:severity",
             "value": "error"
           }
         ]
@@ -107,7 +107,7 @@
         "name": "oime:missingConceptDimension",
         "properties": [
           {
-            "property": "xbrl:severity",
+            "propertyType": "xbrl:severity",
             "value": "error"
           }
         ]
@@ -116,7 +116,7 @@
         "name": "oime:missingPeriodDimension",
         "properties": [
           {
-            "property": "xbrl:severity",
+            "propertyType": "xbrl:severity",
             "value": "error"
           }
         ]
@@ -125,7 +125,7 @@
         "name": "oime:invalidPeriodDimension",
         "properties": [
           {
-            "property": "xbrl:severity",
+            "propertyType": "xbrl:severity",
             "value": "error"
           }
         ]
@@ -142,7 +142,7 @@
     "networks": [
       {
         "name": "oime:ErrorsByObjectType",
-        "relationshipTypeName": "xbrl:parent-child",
+        "relationshipType": "xbrl:parent-child",
         "relationships": [
           {
             "source": "xbrl:rootSource",
@@ -191,7 +191,7 @@
       },
       {
         "name": "oime:ErrorsByBaseObjectType",
-        "relationshipTypeName": "xbrl:parent-child",
+        "relationshipType": "xbrl:parent-child",
         "relationships": [
           {
             "source": "xbrl:rootSource",
@@ -419,19 +419,19 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "FACT-MissingConceptDimension.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
+            "propertyType": "xbrl:conformanceStatus",
             "value": "❌ Fail"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "1"
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#FACT-MissingConceptDimension"
           }
         ]
@@ -445,19 +445,19 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "FACT-MissingPeriodDimension.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
+            "propertyType": "xbrl:conformanceStatus",
             "value": "❌ Fail"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "2"
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#FACT-MissingPeriodDimension"
           }
         ]
@@ -471,19 +471,19 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "FACT-InvalidPeriodTypeInstantNoPeriod.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
+            "propertyType": "xbrl:conformanceStatus",
             "value": "❌ Fail"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "1"
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#FACT-InvalidPeriodTypeInstantNoPeriod"
           }
         ]
@@ -497,19 +497,19 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "FACT-InvalidPeriodDimension.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
+            "propertyType": "xbrl:conformanceStatus",
             "value": "❌ Fail"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "3"
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#FACT-InvalidPeriodDimension"
           }
         ]
@@ -523,19 +523,19 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "FACT-InvalidPeriodDurationDateOrder.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
+            "propertyType": "xbrl:conformanceStatus",
             "value": "❌ Fail"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "1"
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#FACT-InvalidPeriodDurationDateOrder"
           }
         ]
@@ -549,19 +549,19 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "FACT-InvalidPeriodDurationInstantBadDate.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
+            "propertyType": "xbrl:conformanceStatus",
             "value": "❌ Fail"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "1"
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#FACT-InvalidPeriodDurationInstantBadDate"
           }
         ]
@@ -575,19 +575,19 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "FACT-InvalidPeriodDurationInstantBadTime.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
+            "propertyType": "xbrl:conformanceStatus",
             "value": "❌ Fail"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "1"
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#FACT-InvalidPeriodDurationInstantBadTime"
           }
         ]
@@ -601,19 +601,19 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "FACT-InvalidPeriodDurationStartEndSame.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
+            "propertyType": "xbrl:conformanceStatus",
             "value": "❌ Fail"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "1"
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#FACT-InvalidPeriodDurationStartEndSame"
           }
         ]
@@ -627,19 +627,19 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "FACT-UnitOnNonNumericFact.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
+            "propertyType": "xbrl:conformanceStatus",
             "value": "❌ Fail"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "1"
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#FACT-UnitOnNonNumericFact"
           }
         ]
@@ -653,19 +653,19 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "CUBE-DisallowedDuplicateFacts-Error.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
+            "propertyType": "xbrl:conformanceStatus",
             "value": "❌ Fail"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "1"
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#CUBE-DisallowedDuplicateFacts-Error"
           }
         ]
@@ -679,19 +679,19 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "CUBE-DisallowedDuplicateFacts-ConsistentDuplicate-Error.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
+            "propertyType": "xbrl:conformanceStatus",
             "value": "❌ Fail"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "1"
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#CUBE-DisallowedDuplicateFacts-ConsistentDuplicate-Error"
           }
         ]
@@ -705,19 +705,19 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "CUBE-DisallowedDuplicateFacts-InconsistentDuplicate-Error.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
+            "propertyType": "xbrl:conformanceStatus",
             "value": "❌ Fail"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "1"
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#CUBE-DisallowedDuplicateFacts-InconsistentDuplicate-Error"
           }
         ]
@@ -731,23 +731,23 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "CUBE-DisallowedDuplicateFacts-InconsistentDuplicate-Model.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
+            "propertyType": "xbrl:conformanceStatus",
             "value": "❌ Fail"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "1"
           },
           {
-            "property": "xbrl:conformanceTestDescription",
+            "propertyType": "xbrl:conformanceTestDescription",
             "value": "duplicateFactsInModel 'consistent duplicates'; two inconsistent duplicates (same dimensions, values disagree when rounded to lower precision) are prohibited."
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#CUBE-DisallowedDuplicateFacts-InconsistentDuplicate-Model"
           }
         ]
@@ -761,23 +761,23 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "CUBE-DisallowedDuplicateFactValues-InconsistentDuplicate-Model.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
+            "propertyType": "xbrl:conformanceStatus",
             "value": "❌ Fail"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "3"
           },
           {
-            "property": "xbrl:conformanceTestDescription",
+            "propertyType": "xbrl:conformanceTestDescription",
             "value": "duplicateFactsInModel 'consistent duplicates'; two of three facts with the same dimensions are inconsistent duplicates (same dimensions, values disagree when rounded to lower precision) and are prohibited."
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#CUBE-DisallowedDuplicateFactValues-InconsistentDuplicate-Model"
           }
         ]
@@ -791,23 +791,23 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "CUBE-DisallowedDuplicateFV-FO-InconsistentDuplicate-Model.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
+            "propertyType": "xbrl:conformanceStatus",
             "value": "❌ Fail"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "5"
           },
           {
-            "property": "xbrl:conformanceTestDescription",
+            "propertyType": "xbrl:conformanceTestDescription",
             "value": "duplicateFactsInModel 'consistent duplicates'; inconsistent duplicates among four facts with the same dimensions (including a consistent duplicate), producing multiple errors."
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#CUBE-DisallowedDuplicateFV-FO-InconsistentDuplicate-Model"
           }
         ]
@@ -821,23 +821,23 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "MODEL-DuplicateFactsInModel-NoDuplicates-Error.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
+            "propertyType": "xbrl:conformanceStatus",
             "value": "❌ Fail"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "1"
           },
           {
-            "property": "xbrl:conformanceTestDescription",
+            "propertyType": "xbrl:conformanceTestDescription",
             "value": "duplicateFactsInModel 'no duplicates' applied as cube default; two complete duplicates prohibited."
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#MODEL-DuplicateFactsInModel-NoDuplicates-Error"
           }
         ]
@@ -851,23 +851,23 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "MODEL-DuplicateFactsInModel-CompleteDuplicates-InconsistentFacts-Error.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
+            "propertyType": "xbrl:conformanceStatus",
             "value": "❌ Fail"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "1"
           },
           {
-            "property": "xbrl:conformanceTestDescription",
+            "propertyType": "xbrl:conformanceTestDescription",
             "value": "duplicateFactsInModel 'complete duplicates' applied as cube default; two inconsistent duplicates prohibited."
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#MODEL-DuplicateFactsInModel-CompleteDuplicates-InconsistentFacts-Error"
           }
         ]
@@ -881,23 +881,23 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "MODEL-DuplicateFactsInCube-OverridesModel-Valid.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
+            "propertyType": "xbrl:conformanceStatus",
             "value": "✅ Pass"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "0"
           },
           {
-            "property": "xbrl:conformanceTestDescription",
+            "propertyType": "xbrl:conformanceTestDescription",
             "value": "duplicateFactsInCube 'consistent duplicates' on the cube overrides model-level 'no duplicates'; two consistent duplicate facts are permitted."
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#MODEL-DuplicateFactsInCube-OverridesModel-Valid"
           }
         ]

@@ -204,7 +204,7 @@ def convertToType(value: FormulaValue, asType: Any, globalCtx) -> FormulaValue:
     from XbrlModel.XbrlConcept import XbrlCollectionType, XbrlDataType
     from arelle.XbrlConst import xsd
     if isinstance(typeObj, XbrlCollectionType):
-        itemQn = typeObj.dataType
+        itemQn = typeObj.valueType
         itemObj = mdl.namedObjects.get(itemQn)
         family = _scalarFamily(itemQn, itemObj if isinstance(itemObj, XbrlDataType) else None, mdl)
         if value.type in (FormulaValueType.SET, FormulaValueType.LIST):

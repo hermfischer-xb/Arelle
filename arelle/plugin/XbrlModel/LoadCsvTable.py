@@ -551,7 +551,7 @@ def csvTableRowFacts(table, txmyMdl, error, warning, module, reportUrl=None): # 
                 factPositionObj.language = factPositionObj.dimensions.get(languageCoreDim)
                 if factPositionObj.value is None:
                     nilProp = XbrlProperty()
-                    nilProp.property = qnNil
+                    nilProp.propertyType = qnNil
                     nilProp.value = qnUnknownNilReason
                     factPositionObj.properties = [nilProp]
 

@@ -79,7 +79,7 @@
         ],
         "properties": [
           {
-            "property": "xbrl:severity",
+            "propertyType": "xbrl:severity",
             "value": "error"
           }
         ]
@@ -91,7 +91,7 @@
         ],
         "properties": [
           {
-            "property": "xbrl:severity",
+            "propertyType": "xbrl:severity",
             "value": "error"
           }
         ]
@@ -103,7 +103,7 @@
         ],
         "properties": [
           {
-            "property": "xbrl:severity",
+            "propertyType": "xbrl:severity",
             "value": "error"
           }
         ]
@@ -115,7 +115,7 @@
         ],
         "properties": [
           {
-            "property": "xbrl:severity",
+            "propertyType": "xbrl:severity",
             "value": "error"
           }
         ]
@@ -127,7 +127,7 @@
         ],
         "properties": [
           {
-            "property": "xbrl:severity",
+            "propertyType": "xbrl:severity",
             "value": "error"
           }
         ]
@@ -139,7 +139,7 @@
         ],
         "properties": [
           {
-            "property": "xbrl:severity",
+            "propertyType": "xbrl:severity",
             "value": "error"
           }
         ]
@@ -151,7 +151,7 @@
         ],
         "properties": [
           {
-            "property": "xbrl:severity",
+            "propertyType": "xbrl:severity",
             "value": "error"
           }
         ]
@@ -163,7 +163,7 @@
         ],
         "properties": [
           {
-            "property": "xbrl:severity",
+            "propertyType": "xbrl:severity",
             "value": "error"
           }
         ]
@@ -175,7 +175,7 @@
         ],
         "properties": [
           {
-            "property": "xbrl:severity",
+            "propertyType": "xbrl:severity",
             "value": "error"
           }
         ]
@@ -185,7 +185,7 @@
       {
         "forObject": "oimce:OIMCommonErrorClassDomain",
         "language": "en",
-        "value": "\ud83d\udeab",
+        "value": "🚫",
         "labelType": "xbrl:iconLabel"
       },
       {
@@ -227,7 +227,7 @@
       {
         "forObject": "oimce:multipleAliasesForURI",
         "language": "en",
-        "value": "Raised in two contexts: (1) Within the importing model's own namespaces map, two or more prefix keys map to the same namespace URI \u2014 each URI must be unique within the map. (2) During import, a prefix collision occurs where the imported URI is already declared in the importing model's namespaces map, but under more than one alias, making implicit re-prefixing ambiguous. The taxonomy author resolves this by removing the duplicate alias from their namespaces map.",
+        "value": "Raised in two contexts: (1) Within the importing model's own namespaces map, two or more prefix keys map to the same namespace URI — each URI must be unique within the map. (2) During import, a prefix collision occurs where the imported URI is already declared in the importing model's namespaces map, but under more than one alias, making implicit re-prefixing ambiguous. The taxonomy author resolves this by removing the duplicate alias from their namespaces map.",
         "labelType": "xbrl:documentation"
       },
       {
@@ -245,7 +245,7 @@
       {
         "forObject": "oimce:multipleURIsForAlias",
         "language": "en",
-        "value": "Raised in two contexts: (1) Within the importing model's own namespaces map, a single prefix alias is bound to more than one URI \u2014 each alias must map to exactly one URI. (2) During import, a prefix collision occurs where the imported model's prefix maps to a URI that is not declared under any alias in the importing model's namespaces map, so implicit re-prefixing cannot resolve the collision. The taxonomy author resolves this by adding the imported URI under a chosen prefix to their namespaces map \u2014 implicit resolution then applies automatically.",
+        "value": "Raised in two contexts: (1) Within the importing model's own namespaces map, a single prefix alias is bound to more than one URI — each alias must map to exactly one URI. (2) During import, a prefix collision occurs where the imported model's prefix maps to a URI that is not declared under any alias in the importing model's namespaces map, so implicit re-prefixing cannot resolve the collision. The taxonomy author resolves this by adding the imported URI under a chosen prefix to their namespaces map — implicit resolution then applies automatically.",
         "labelType": "xbrl:documentation"
       },
       {
@@ -373,19 +373,19 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "NAMESPACE-InvalidURIAlias.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
-            "value": "\u274c Fail"
+            "propertyType": "xbrl:conformanceStatus",
+            "value": "❌ Fail"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "1"
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#NAMESPACE-InvalidURIAlias"
           }
         ]
@@ -399,19 +399,19 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "NAMESPACE-InvalidAliasForReservedURI.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
-            "value": "\u274c Fail"
+            "propertyType": "xbrl:conformanceStatus",
+            "value": "❌ Fail"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "1"
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#NAMESPACE-InvalidAliasForReservedURI"
           }
         ]
@@ -425,19 +425,19 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "NAMESPACE-PrefixRemapRequired-Error.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
-            "value": "\u274c Fail"
+            "propertyType": "xbrl:conformanceStatus",
+            "value": "❌ Fail"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "1"
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#NAMESPACE-PrefixRemapRequired-Error"
           }
         ]
@@ -451,19 +451,19 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "NAMESPACE-PrefixRemapAmbiguous-Invalid.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
-            "value": "\u274c Fail"
+            "propertyType": "xbrl:conformanceStatus",
+            "value": "❌ Fail"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "2"
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#NAMESPACE-PrefixRemapAmbiguous-Invalid"
           }
         ]
@@ -477,19 +477,19 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "UNIT-InvalidUnitStringRepresentationBadChars.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
-            "value": "\u274c Fail"
+            "propertyType": "xbrl:conformanceStatus",
+            "value": "❌ Fail"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "1"
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#UNIT-InvalidUnitStringRepresentationBadChars"
           }
         ]
@@ -503,19 +503,19 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "UNIT-InvalidUnitStringRepresentationUnknownUnit.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
-            "value": "\u274c Fail"
+            "propertyType": "xbrl:conformanceStatus",
+            "value": "❌ Fail"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "2"
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#UNIT-InvalidUnitStringRepresentationUnknownUnit"
           }
         ]
@@ -529,19 +529,19 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "UNIT-UnitWithInvalidStringRepresentation.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
-            "value": "\u274c Fail"
+            "propertyType": "xbrl:conformanceStatus",
+            "value": "❌ Fail"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "2"
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#UNIT-UnitWithInvalidStringRepresentation"
           }
         ]
@@ -555,19 +555,19 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "NAMESPACE-RestrictedPrefix.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
-            "value": "\u274c Fail"
+            "propertyType": "xbrl:conformanceStatus",
+            "value": "❌ Fail"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "7"
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#NAMESPACE-RestrictedPrefix"
           }
         ]
@@ -581,19 +581,19 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "IMPORTTAXONOMY-PassThroughPrefixError.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
-            "value": "\u274c Fail"
+            "propertyType": "xbrl:conformanceStatus",
+            "value": "❌ Fail"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "3"
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#IMPORTTAXONOMY-PassThroughPrefixError"
           }
         ]
@@ -607,19 +607,19 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "NAMESPACE-InvalidURI.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
-            "value": "\u274c Fail"
+            "propertyType": "xbrl:conformanceStatus",
+            "value": "❌ Fail"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "1"
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#NAMESPACE-InvalidURI"
           }
         ]
@@ -633,19 +633,19 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "NAMESPACE-InvalidURI-FactIdentifierNamespacePrefix.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
-            "value": "\u274c Fail"
+            "propertyType": "xbrl:conformanceStatus",
+            "value": "❌ Fail"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "1"
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#NAMESPACE-InvalidURI-FactIdentifierNamespacePrefix"
           }
         ]
@@ -659,19 +659,19 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "NAMESPACE-InvalidURI-FactIdentifierNamespace.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
+            "propertyType": "xbrl:conformanceStatus",
             "value": "❌ Fail"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "1"
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#error-oimce-unboundprefix"
           }
         ]
@@ -685,19 +685,19 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "NAMESPACE-InvalidURI-NamespacePrefix.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
-            "value": "\u274c Fail"
+            "propertyType": "xbrl:conformanceStatus",
+            "value": "❌ Fail"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "1"
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#NAMESPACE-InvalidURI-NamespacePrefix"
           }
         ]
@@ -711,19 +711,19 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "NAMESPACE-InvalidURI-NamespaceMap.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
-            "value": "\u274c Fail"
+            "propertyType": "xbrl:conformanceStatus",
+            "value": "❌ Fail"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "2"
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#NAMESPACE-InvalidURI-NamespaceMap"
           }
         ]
@@ -737,19 +737,19 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "NAMESPACE-PrefixNotDefined.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
-            "value": "\u274c Fail"
+            "propertyType": "xbrl:conformanceStatus",
+            "value": "❌ Fail"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "3"
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#NAMESPACE-PrefixNotDefined"
           }
         ]
@@ -763,19 +763,19 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "FACTSET-InvalidChangeFactMapExternalFile.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
-            "value": "\u274c Fail"
+            "propertyType": "xbrl:conformanceStatus",
+            "value": "❌ Fail"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "1"
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#FACTSET-InvalidFactIdentifierNamespacePrefix"
           }
         ]
@@ -789,19 +789,19 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "NAMESPACE-DocumentNamespaceDoesNotMatch.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
-            "value": "\u274c Fail"
+            "propertyType": "xbrl:conformanceStatus",
+            "value": "❌ Fail"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "3"
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#NAMESPACE-DocumentNamespaceDoesNotMatch"
           }
         ]
@@ -815,19 +815,19 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "NAMESPACE-PrefixNotDefinedCompiled.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
-            "value": "\u274c Fail"
+            "propertyType": "xbrl:conformanceStatus",
+            "value": "❌ Fail"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "3"
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#NAMESPACE-PrefixNotDefinedCompiled"
           }
         ]
@@ -841,19 +841,19 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "NAMESPACE-DocumentNamespaceNotInNamespaceMap.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
-            "value": "\u274c Fail"
+            "propertyType": "xbrl:conformanceStatus",
+            "value": "❌ Fail"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "1"
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#NAMESPACE-DocumentNamespaceNotInNamespaceMap"
           }
         ]
@@ -867,19 +867,19 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:conformanceTestFileName",
+            "propertyType": "xbrl:conformanceTestFileName",
             "value": "NAMESPACE-InvalidUnboundPrefixOnImport.json"
           },
           {
-            "property": "xbrl:conformanceStatus",
-            "value": "\u274c Fail"
+            "propertyType": "xbrl:conformanceStatus",
+            "value": "❌ Fail"
           },
           {
-            "property": "xbrl:conformanceErrorsProduced",
+            "propertyType": "xbrl:conformanceErrorsProduced",
             "value": "1"
           },
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#NAMESPACE-InvalidUnboundPrefixOnImport"
           }
         ]
@@ -893,7 +893,7 @@
         "language": "en",
         "properties": [
           {
-            "property": "xbrl:specificationErrorURI",
+            "propertyType": "xbrl:specificationErrorURI",
             "value": "https://oim.ci.xbrl.org/oim/spec-dev-1/Specification/oim-taxonomy/WGWD-YYYY-MM-DD/oim-taxonomy-WGWD-YYYY-MM-DD.html#error-oimce-unboundprefix"
           }
         ]

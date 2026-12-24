@@ -183,31 +183,31 @@
     "collectionTypes": [
       {
         "name": "xbrlr:QNameSet",
-        "dataType": "xs:QName",
+        "valueType": "xs:QName",
         "uniqueValues": true,
         "orderedValues": true
       },
       {
         "name": "xbrlr:excludedIntervalsSet",
-        "dataType": "xs:string",
+        "valueType": "xs:string",
         "uniqueValues": true,
         "orderedValues": false
       },
       {
         "name": "xbrlr:stringCollection",
-        "dataType": "xs:string",
+        "valueType": "xs:string",
         "minItems": 1,
         "orderedValues": true
       },
       {
         "name": "xbrlr:gYearList",
-        "dataType": "xs:gYear",
+        "valueType": "xs:gYear",
         "uniqueValues": true,
         "orderedValues": false
       },
       {
         "name": "xbrlr:SQNames",
-        "dataType": "xbrl:SQName",
+        "valueType": "xbrl:SQName",
         "uniqueValues": true,
         "orderedValues": true
       }

@@ -207,12 +207,17 @@ def selectContainers(ctx, scopeKind: Optional[str], scopeValue: Optional[Formula
 def _relationshipTypeMatches(container, wanted: Optional[set], mdl) -> bool:
     """Whether a network's declared relationship type is one of those wanted.
 
-    A domain network declares none, so a relationship type never selects one:
-    it is named through `domain` or `cube` scope instead.
+    tavi-09: every domain network has the relationship type xbrl:domain-member, which
+    selects the domain networks in scope and no network; a particular domain network
+    is named through `domain` or `cube` scope.
     """
     if not wanted:
         return True
-    return getattr(container, "relationshipTypeName", None) in wanted
+    from XbrlModel.XbrlConst import qnXbrlDomainMember
+    from XbrlModel.XbrlDimension import XbrlDomainNetwork
+    if isinstance(container, XbrlDomainNetwork):
+        return qnXbrlDomainMember in wanted
+    return getattr(container, "relationshipType", None) in wanted
 
 
 # ---------------------------------------------------------------------------
@@ -347,12 +352,13 @@ def navigate(ctx, spec: Dict[str, Any]) -> List[NavRelationship]:
 
     wantedTypes = set(_asQNames(spec["relationshipType"])) if spec.get("relationshipType") is not None else None
     if wantedTypes and spec.get("scopeKind") in ("domain", "cube"):
-        # A relationship type selects networks; domain and cube scope select
-        # domain networks, which declare none. Silently selecting nothing would
-        # hide the mistake.
-        raise FormulaNavigateError(
-            "A relationship type selects networks, which "
-            f"{spec['scopeKind']} scope contains none of.")
+        # tavi-09: domain and cube scope select only domain networks, whose type is
+        # xbrl:domain-member; any other relationship type selects none of them.
+        from XbrlModel.XbrlConst import qnXbrlDomainMember
+        if wantedTypes - {qnXbrlDomainMember}:
+            raise FormulaNavigateError(
+                "taviqe:relationshipTypeNotApplicable: a relationship type other than xbrl:domain-member "
+                f"selects no domain network, which is all that {spec['scopeKind']} scope contains.")
     containers = selectContainers(ctx, spec.get("scopeKind"), spec.get("scopeValue"),
                                   spec.get("dimensionValue"), mdl)
     containers = [(c, cube, cd) for (c, cube, cd) in containers

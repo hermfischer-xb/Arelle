@@ -7,7 +7,7 @@ from ordered_set import OrderedSet
 from arelle.ModelValue import QName, qname
 from .ErrorCatalog import emit_error
 from .XbrlConcept import XbrlCollectionType, XbrlDataType, XbrlConcept
-from .XbrlConst import (objectsWithProperties, qnXbrlRootSource, qnsXbrlSummationConcept, xbrl,
+from .XbrlConst import (objectsWithProperties, qnXbrlDomainMember, qnXbrlRootSource, qnsXbrlSummationConcept, xbrl,
                         xbrla)
 from .XbrlCube import XbrlCube, conceptCoreDim
 from .XbrlDimension import XbrlDomainNetwork
@@ -60,7 +60,7 @@ _FLOW_RULES = {
 def _conceptBalance(conceptObj):
     """Return the raw xbrla:balance property value of a concept, or None if not defined."""
     for propObj in getattr(conceptObj, "properties", None) or ():
-        if propObj.property == qnXbrlaBalance:
+        if propObj.propertyType == qnXbrlaBalance:
             return getattr(propObj, "value", None)
     return None
 
@@ -76,7 +76,7 @@ def _rawPropertyValue(obj, propertyQn):
     if value is not None:
         return value
     for propObj in getattr(obj, "properties", None) or ():
-        if propObj.property == propertyQn:
+        if propObj.propertyType == propertyQn:
             return getattr(propObj, "value", None)
     return None
 
@@ -230,7 +230,7 @@ def _relMergeKey(relObj):
     """Identity of a relationship for merging the relationships of extending networks into their
     base: source, target, order and the link properties (tavi-01 §Network object constraints)."""
     return (relObj.source, relObj.target, getattr(relObj, "order", None),
-            tuple(sorted((str(p.property), str(p.value)) for p in getattr(relObj, "properties", None) or ())))
+            tuple(sorted((str(p.propertyType), str(p.value)) for p in getattr(relObj, "properties", None) or ())))
 
 def validateNetworkFamily(compMdl, module, oimFile, *, assertObjectType, validateQNameReference, validateProperties):
     """Validate networks, propertyTypes and relationshipTypes within a module."""
@@ -243,7 +243,7 @@ def validateNetworkFamily(compMdl, module, oimFile, *, assertObjectType, validat
             extendTargetObj = validateQNameReference(compMdl, ntwkObj, "extends", XbrlNetwork,
                                                      invalidTypeMsgCode="oimte:invalidObjectType")
             if extendTargetObj is not None:
-                relTypeObj = validateQNameReference(compMdl, extendTargetObj, "relationshipTypeName", XbrlRelationshipType)
+                relTypeObj = validateQNameReference(compMdl, extendTargetObj, "relationshipType", XbrlRelationshipType)
                 if not getattr(extendTargetObj, "isExtensible", True):
                     emit_error(compMdl, "oimte:illegalExtensionOfNonExtensibleObject",
                                _("The network %(target)s cannot be extended because it is non-extensible."),
@@ -255,15 +255,20 @@ def validateNetworkFamily(compMdl, module, oimFile, *, assertObjectType, validat
                     ntwkObj._extendResolved = True
                     # Check for conflicting property values between extending network and target network
                     if getattr(ntwkObj, "properties", None) and getattr(extendTargetObj, "properties", None):
-                        targetPropMap = {p.property: p.value for p in extendTargetObj.properties}
+                        targetPropMap = {p.propertyType: p.value for p in extendTargetObj.properties}
                         for propObj in ntwkObj.properties:
-                            if propObj.property in targetPropMap and targetPropMap[propObj.property] != propObj.value:
+                            if propObj.propertyType in targetPropMap and targetPropMap[propObj.propertyType] != propObj.value:
                                 emit_error(compMdl, "oimte:conflictingPropertyValues",
                                            _("The network %(name)s extending %(target)s defines property %(prop)s with value %(value)s conflicting with target value %(targetValue)s."),
                                            xbrlObject=ntwkObj, name=ntwkObj.extends, target=extendTargetObj.name,
-                                           prop=propObj.property, value=propObj.value, targetValue=targetPropMap[propObj.property])
+                                           prop=propObj.propertyType, value=propObj.value, targetValue=targetPropMap[propObj.propertyType])
         elif ntwkObj.name:
-            relTypeObj = validateQNameReference(compMdl, ntwkObj, "relationshipTypeName", XbrlRelationshipType)
+            relTypeObj = validateQNameReference(compMdl, ntwkObj, "relationshipType", XbrlRelationshipType)
+            # tavi-01: only a domain network (whose relationshipType is implicit) is xbrl:domain-member
+            if ntwkObj.relationshipType == qnXbrlDomainMember:
+                emit_error(compMdl, "oimte:invalidDomainMemberRelationshipType",
+                           _("The network %(name)s is not a domain network and must not have relationshipType xbrl:domain-member."),
+                           xbrlObject=ntwkObj, name=ntwkObj.name)
         if not relTypeObj:
             continue
         flowRule = _FLOW_RULES.get(getattr(relTypeObj, "name", None))
@@ -321,6 +326,12 @@ def validateNetworkFamily(compMdl, module, oimFile, *, assertObjectType, validat
             isRootSourceRel = relObj.source == qnXbrlRootSource
             if isRootSourceRel:
                 hasRootSourceRel = True
+                # tavi-01 §Relationship object constraints: xbrl:rootSource may be a source only
+                # where the relationship type has requiresRootSource true
+                if relTypeObj is not None and not getattr(relTypeObj, "requiresRootSource", False):
+                    emit_error(compMdl, "oimte:invalidRelationshipSourceObject",
+                               _("The network %(name)s relationship[%(nbr)s] has xbrl:rootSource as its source, but relationship type %(relType)s does not have requiresRootSource true."),
+                               xbrlObject=relObj, name=ntwkObj.name, nbr=i, relType=relTypeObj.name)
                 # xbrl:rootSource is a virtual origin; validate only the target.
                 # A rootSource→rootSource self-reference is reported by the cycle check below.
                 if relObj.target == qnXbrlRootSource:
@@ -330,6 +341,12 @@ def validateNetworkFamily(compMdl, module, oimFile, *, assertObjectType, validat
                                            undefinedMessage=_("The network %(name)s rootSource relationship[%(nbr)s] target %(qname)s must be defined in the taxonomy model."),
                                            errorArgs={"name": ntwkObj.name, "nbr": i, "qname": relObj.target})
                 else:
+                    # a network root is the top of a hierarchy, so it MUST be of a sourceObjects type
+                    rootTypeQn = xbrlObjectQNames.get(type(compMdl.namedObjects[relObj.target]))
+                    if getattr(relTypeObj, "sourceObjects", None) and rootTypeQn not in relTypeObj.sourceObjects:
+                        emit_error(compMdl, "oimte:invalidRelationshipTargetObject",
+                                   _("The network %(name)s root %(target)s (relationship[%(nbr)s] from xbrl:rootSource) is %(targetType)s, which is not allowed by the relationship type sourceObjects."),
+                                   xbrlObject=relObj, name=ntwkObj.name, nbr=i, target=relObj.target, targetType=rootTypeQn)
                     if extendTargetObj is not None and _relMergeKey(relObj) not in _baseRelKeys:
                         extendTargetObj.relationships.add(relObj)
             elif relObj.target == qnXbrlRootSource:
@@ -372,23 +389,23 @@ def validateNetworkFamily(compMdl, module, oimFile, *, assertObjectType, validat
             if not isRootSourceRel:
                 reqLinkProps = getattr(relTypeObj, "requiredLinkProperties", None)
                 if reqLinkProps:
-                    relPropQNs = set(p.property for p in getattr(relObj, "properties", None) or ())
+                    relPropQNs = set(p.propertyType for p in getattr(relObj, "properties", None) or ())
                     missingProps = reqLinkProps - relPropQNs
                     if missingProps:
                         emit_error(compMdl, "oimte:missingRequiredRelationshipProperty",
                                    _("The network %(name)s relationship[%(nbr)s] is missing required properties %(properties)s defined by relationship type %(relType)s."),
                                    xbrlObject=relObj, name=ntwkObj.name, nbr=i,
-                                   properties=", ".join(str(p) for p in missingProps), relType=ntwkObj.relationshipTypeName)
+                                   properties=", ".join(str(p) for p in missingProps), relType=ntwkObj.relationshipType)
                 # tavi-01 §Relationship object constraints: with additionalLinkPropertiesAllowed false,
                 # only the required and optional link property types may be used
                 if getattr(relTypeObj, "additionalLinkPropertiesAllowed", True) is False:
                     permitted = set(reqLinkProps or ()) | set(getattr(relTypeObj, "optionalLinkProperties", None) or ())
                     for propObj in getattr(relObj, "properties", None) or ():
-                        if propObj.property not in permitted:
+                        if propObj.propertyType not in permitted:
                             emit_error(compMdl, "oimte:disallowedObjectProperty",
                                        _("The network %(name)s relationship[%(nbr)s] property %(property)s is not a required or optional link property of relationship type %(relType)s."),
                                        xbrlObject=relObj, name=ntwkObj.name, nbr=i,
-                                       property=propObj.property, relType=relTypeObj.name)
+                                       property=propObj.propertyType, relType=relTypeObj.name)
             relObjPrefLbl = relObj.propertyObjectValue(qnPreferredLabel)
             # its value naming a label type is checked by allowedValueObjects (validateProperties)
             relKey = (relObj.source, relObj.target, relObjPrefLbl, relObj.order)
@@ -407,9 +424,11 @@ def validateNetworkFamily(compMdl, module, oimFile, *, assertObjectType, validat
             _validateSummationConceptNetwork(compMdl, ntwkObj)
         ntwkObj._rootsFound = sources - targets
 
-        # Non-extending networks with relationships must have at least one xbrl:rootSource relationship.
-        # Extending networks inherit the base's rootSource and are not required to add their own.
-        if ntwkObj.extends is None and ntwkObj.relationships and not hasRootSourceRel:
+        # A non-extending network of a type with requiresRootSource true, with relationships, must have
+        # at least one xbrl:rootSource relationship (reachability of the resolved network is checked
+        # in validateResolvedNetworks). Extending networks inherit the base's.
+        if (ntwkObj.extends is None and ntwkObj.relationships and not hasRootSourceRel and
+                getattr(relTypeObj, "requiresRootSource", False)):
             emit_error(compMdl, "oimte:missingRootSource",
                        _("The network %(name)s has relationships but no xbrl:rootSource relationship; every network with relationships MUST define at least one xbrl:rootSource relationship."),
                        xbrlObject=ntwkObj, name=ntwkObj.name)
@@ -423,15 +442,22 @@ def validateNetworkFamily(compMdl, module, oimFile, *, assertObjectType, validat
         _cyclesVal = getattr(relTypeObj, "cycles", None)
         cyclesProp = _cyclesVal.localName if isinstance(_cyclesVal, QName) else str(_cyclesVal) if _cyclesVal else "none"
 
-        # The parts at the pin state no rule for a source that is not reached from xbrl:rootSource
-        # (spec-feedback entry 36), so none is reported. Whether a network root may also be the
-        # target of another relationship is not stated either; NETWORK-RootIsChild expects
-        # oimte:networkCyclic for it, which is kept here.
+        # Whether a network root may also be the target of another relationship is not stated
+        # (spec-feedback entry 36); NETWORK-RootIsChild expects oimte:networkCyclic for it, which is
+        # kept here. Only relationships reached from xbrl:rootSource count: one that is not reached
+        # is reported as oimte:missingRootSource (validateResolvedNetworks).
         if cyclesProp != "any":
-            rootSourceTargets = OrderedSet(
-                relObj.target for relObj in (ntwkObj.relationships or ())
-                if getattr(relObj, "source", None) == qnXbrlRootSource)
-            rootsAsTargets = rootSourceTargets & targets
+            children = defaultdict(set)
+            for relObj in ntwkObj.relationships or ():
+                children[relObj.source].add(relObj.target)
+            rootSourceTargets = OrderedSet(children.get(qnXbrlRootSource, ()))
+            reached, stack = set(rootSourceTargets), list(rootSourceTargets)
+            while stack:
+                for tgt in children.get(stack.pop(), ()):
+                    if tgt not in reached:
+                        reached.add(tgt); stack.append(tgt)
+            reachedTargets = {t for src in reached for t in children.get(src, ())}
+            rootsAsTargets = rootSourceTargets & reachedTargets
             if rootsAsTargets:
                 emit_error(compMdl, "oimte:networkCyclic",
                            _("The network %(name)s has root(s) %(roots)s appearing as relationship targets."),
@@ -503,7 +529,7 @@ def validateNetworkFamily(compMdl, module, oimFile, *, assertObjectType, validat
                                xbrlObject=propTpObj, name=propTpObj.name, allowedObj=allowedObjQn)
             itemTypeObj = dataTypeObj
             if isinstance(dataTypeObj, XbrlCollectionType):
-                itemTypeObj = compMdl.namedObjects.get(dataTypeObj.dataType)
+                itemTypeObj = compMdl.namedObjects.get(dataTypeObj.valueType)
             if not isinstance(itemTypeObj, XbrlDataType) or itemTypeObj.xsBaseType(compMdl) != "QName":
                 emit_error(compMdl, "oimte:invalidAllowedValueObjects",
                            _("The propertyType %(name)s has allowedValueObjects, so its dataType %(dataType)s MUST be xs:QName, derived from it, or a collection of such values."),
@@ -512,6 +538,12 @@ def validateNetworkFamily(compMdl, module, oimFile, *, assertObjectType, validat
     # RelationshipType Objects
     for relTpObj in module.relationshipTypes or ():
         assertObjectType(compMdl, relTpObj, XbrlRelationshipType)
+        cyclesVal = getattr(relTpObj, "cycles", None)
+        if cyclesVal is not None and (getattr(cyclesVal, "namespaceURI", None) is not None or
+                                      getattr(cyclesVal, "localName", str(cyclesVal)) not in ("none", "undirected", "any")):
+            emit_error(compMdl, "oimte:invalidCyclesValue",
+                       _("The relationship type %(name)s cycles value %(cycles)s MUST be one of none, undirected or any."),
+                       xbrlObject=relTpObj, name=relTpObj.name, cycles=cyclesVal)
         for prop in ("requiredLinkProperties", "optionalLinkProperties"):
             for propTpQn in (getattr(relTpObj, prop, None) or ()):
                 validateQNameReference(compMdl, relTpObj, prop, XbrlPropertyType, qnRef=propTpQn)
@@ -554,7 +586,7 @@ def _conceptOwnPropertyMap(concept):
     """Return a dict {propertyQName: value} for the concept's properties list."""
     result = {}
     for prop in (getattr(concept, "properties", None) or ()):
-        pq = getattr(prop, "property", None)
+        pq = getattr(prop, "propertyType", None)
         if pq is not None and pq not in result:
             result[pq] = getattr(prop, "value", None)
     return result
@@ -568,7 +600,7 @@ def _validateClassSubclassConsistency(compMdl, module):
     # Collect class-subclass edges across all networks in this module
     edges = {}  # subclass concept QName -> list of class concept QNames
     for ntwkObj in module.networks or ():
-        if ntwkObj.relationshipTypeName != qnXbrlClassSubclass:
+        if ntwkObj.relationshipType != qnXbrlClassSubclass:
             continue
         for rel in ntwkObj.relationships or ():
             src = getattr(rel, "source", None)
@@ -636,3 +668,33 @@ def _validateClassSubclassConsistency(compMdl, module):
                            _("Concept %(name)s property %(prop)s value %(subVal)r conflicts with inherited value %(ancVal)r from class %(ancName)s."),
                            xbrlObject=subObj, name=subObj.name, prop=pq,
                            subVal=subVal, ancVal=anc[1], ancName=anc[0].name)
+
+
+def validateResolvedNetworks(compMdl):
+    """tavi-01 §Network object constraints, on each resolved network (its extensions merged):
+    where its relationship type has requiresRootSource true, each relationship MUST be reachable
+    from the root source (oimte:missingRootSource). A network with no relationship from
+    xbrl:rootSource at all is reported when it is validated (validateNetworkFamily)."""
+    for ntwkObj in compMdl.filterNamedObjects(XbrlNetwork):
+        if ntwkObj.extends is not None or not ntwkObj.relationships:
+            continue
+        relTypeObj = ntwkObj.relationshipTypeObject
+        if relTypeObj is None or not getattr(relTypeObj, "requiresRootSource", False):
+            continue
+        children = defaultdict(set)
+        for relObj in ntwkObj.relationships:
+            children[relObj.source].add(relObj.target)
+        if qnXbrlRootSource not in children:
+            continue
+        reached = {qnXbrlRootSource}
+        stack = [qnXbrlRootSource]
+        while stack:
+            for tgt in children.get(stack.pop(), ()):
+                if tgt not in reached:
+                    reached.add(tgt)
+                    stack.append(tgt)
+        unreached = sorted({str(r.source) for r in ntwkObj.relationships if r.source not in reached})
+        if unreached:
+            emit_error(compMdl, "oimte:missingRootSource",
+                       _("The network %(name)s has relationships not reachable from xbrl:rootSource, from %(sources)s; relationship type %(relType)s requires every relationship to be reachable from the root source."),
+                       xbrlObject=ntwkObj, name=ntwkObj.name, sources=", ".join(unreached), relType=relTypeObj.name)

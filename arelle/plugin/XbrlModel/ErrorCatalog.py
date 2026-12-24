@@ -69,7 +69,7 @@ class ErrorCatalog:
                 for prop in properties:
                     if not isinstance(prop, dict):
                         continue
-                    propName = prop.get("property")
+                    propName = prop.get("propertyType")
                     propValue = prop.get("value")
                     if not isinstance(propName, str):
                         continue

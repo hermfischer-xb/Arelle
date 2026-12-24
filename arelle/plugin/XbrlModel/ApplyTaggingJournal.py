@@ -95,7 +95,7 @@ def _factIndexes(compMdl):
                 byFactName[str(factName)] = fact
             for source in fact.sources:
                 for prop in getattr(source, "properties", None) or ():
-                    if getattr(prop, "property", None) == qnHtmlElementId:
+                    if getattr(prop, "propertyType", None) == qnHtmlElementId:
                         value = prop.value
                         for elementId in (value if isinstance(value, (list, tuple)) else [value]):
                             byElementId.setdefault(str(elementId), fact)
@@ -132,7 +132,7 @@ def _valueSourceFrom(entry, fact):
         sourceObj.properties = []
         for propDict in sourceDict.get("properties") or ():
             propObj = XbrlProperty()
-            propObj.property = propDict.get("property")
+            propObj.propertyType = propDict.get("property")
             propObj.value = propDict.get("value")
             sourceObj.properties.append(propObj)
         sources.append(sourceObj)

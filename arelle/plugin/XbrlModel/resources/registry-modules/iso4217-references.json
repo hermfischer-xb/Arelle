@@ -212,7 +212,7 @@
                             ],
                 "referenceType" : "utr:unitCreationDate",
                 
-                "properties" : [{"property":"utr:dateUnitCreated", "value":"2012-10-31"}]
+                "properties" : [{"propertyType":"utr:dateUnitCreated", "value":"2012-10-31"}]
             },
             {
                 "name" : "iso4217-ref:IsoMonetaryUnitsRef",
@@ -409,7 +409,7 @@
                                     "iso4217:ZWL"
                 ],
                 "referenceType" : "xbrl:baseUnitsStandard",
-                "properties" : [{"property":"xbrl:baseStandardIdentifier", "value":"iso4217"}]
+                "properties" : [{"propertyType":"xbrl:baseStandardIdentifier", "value":"iso4217"}]
             }
         ]
     }

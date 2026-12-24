@@ -23,7 +23,7 @@
                 "referenceType": "xbrl:dataTypeRequirement",
                 "properties": [
                     {
-                        "property": "ref:Requirement",
+                        "propertyType": "ref:Requirement",
                         "value": "This data type acts as a supertype for all custom types that rely on namespace-prefix bindings. It allows processors to 'fail fast' if presented with prefixed content that they do not understand, rather than silently breaking or changing the semantics of such values."
                     }
                 ]

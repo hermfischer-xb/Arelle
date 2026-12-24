@@ -121,7 +121,7 @@ class XbrlCompiledModel(ModelXbrl): # complete wrapper for ModelXbrl
     #
     # The implied object registry maps namespace URIs to their implied object
     # definitions (domain class, object type). It is built lazily from the
-    # impliedObjects property of loaded modules.
+    # domainItemNamespaces property of loaded modules.
     # ──────────────────────────────────────────────────────────────────
 
     def _buildImpliedObjectRegistry(self):
@@ -129,7 +129,7 @@ class XbrlCompiledModel(ModelXbrl): # complete wrapper for ModelXbrl
             return
         self._impliedObjectNamespaces = {}
         for module in self.xbrlModels.values():
-            for implObj in getattr(module, "impliedObjects", None) or ():
+            for implObj in getattr(module, "domainItemNamespaces", None) or ():
                 ns = getattr(implObj, "namespace", None)
                 if ns:
                     self._impliedObjectNamespaces[str(ns)] = implObj
@@ -586,7 +586,7 @@ class XbrlCompiledModel(ModelXbrl): # complete wrapper for ModelXbrl
     def filterNetworks(self, arcrole=None, role=None):
         """Yield XbrlNetwork objects optionally filtered by arcrole and/or role.
 
-        arcrole: may be a QName (matched against relationshipTypeName by exact
+        arcrole: may be a QName (matched against relationshipType by exact
             equality, or — for the Xule shorthand convention — by localName),
             a non-empty string equal to a relationship type local-name shorthand
             (e.g. "parent-child"), or a full arcrole URI string matched against
@@ -598,18 +598,18 @@ class XbrlCompiledModel(ModelXbrl): # complete wrapper for ModelXbrl
         roleStr = role if isinstance(role, str) and role else None
         for n in self.filterNamedObjects(XbrlNetwork):
             if arcQn is not None:
-                rtn = getattr(n, "relationshipTypeName", None)
+                rtn = getattr(n, "relationshipType", None)
                 if rtn != arcQn:
                     # shorthand: also accept by localName alone
                     if getattr(rtn, "localName", None) != arcQn.localName:
                         continue
             elif arcStr is not None:
-                rtn = getattr(n, "relationshipTypeName", None)
+                rtn = getattr(n, "relationshipType", None)
                 if rtn is None:
                     continue
                 # match by local-name shorthand or by full arcrole URI
                 if arcStr != getattr(rtn, "localName", None):
-                    rt = n.relationshipType
+                    rt = n.relationshipTypeObject
                     if rt is None or getattr(rt, "uri", None) != arcStr:
                         continue
             if roleStr is not None and n.roleUri != roleStr:

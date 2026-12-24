@@ -619,7 +619,7 @@ def saveOIMFacts(
                 "dimensions": factDims,
             }
             if fact.isNil:
-                newFact["properties"] = [{"property": nilProperty, "value": unknownNilReason}]
+                newFact["properties"] = [{"propertyType": nilProperty, "value": unknownNilReason}]
             factPositions.append(newFact)
         return newFact
     
@@ -694,7 +694,7 @@ def saveOIMFacts(
                     if fact.sign:
                         valueSource["sign"] = fact.sign
                 valueSource["sources"] = [
-                    {"properties": [{"property": htmlElementIdProperty, "value": [elementId]}]}
+                    {"properties": [{"propertyType": htmlElementIdProperty, "value": [elementId]}]}
                     for elementId in elementIds
                 ]
             else:  # non-inline fact: literal value
@@ -848,7 +848,7 @@ def saveOIMFacts(
             networkPrefix = footnoteNetworkNamePrefixes[0] or reportPrefix
             oimModel["xbrlModel"]["networks"] = [{
                 "name": f"{networkPrefix}:FactFactFootnoteNetwork",
-                "relationshipTypeName": "xbrl:fact-fact",
+                "relationshipType": "xbrl:fact-fact",
                 "relationships": [{"source": r[0], "target": r[1]} for r in sorted(factFactFootnoteRels)]
                 }]
 

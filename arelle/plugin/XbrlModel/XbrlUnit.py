@@ -10,14 +10,6 @@ from ordered_set import OrderedSet
 from .XbrlTypes import XbrlModuleAlias, SQNameKeyType, QNameKeyType, NonemptySet, OptionalList
 from .XbrlObject import XbrlModelObject, XbrlReferencableModelObject
 
-class XbrlUnit(XbrlReferencableModelObject):
-    """ Unit Object
-        Reference: tavi-01#unit-object"""
-    module: XbrlModuleAlias
-    name: SQNameKeyType # (required) The unitQName that identifies the unit so it can be referenced by other objects.
-    quantity: QName # (required) The quantity type object that the unit measures.
-    compositeUnitRepresentation: Optional[NonemptySet[str]] # (required, may be empty) Composite units equivalent to this unit. tavi-01 describes allowed units entries; tavi-schema.json and the utr registry module use unit string representations, which is the form read here.
-
 class XbrlAllowedUnitsEntry(XbrlModelObject):
     """ Allowed Units Entry
         A numerator and a denominator multiset of unit components: the expanded name of a unit
@@ -26,6 +18,14 @@ class XbrlAllowedUnitsEntry(XbrlModelObject):
         Reference: tavi-01#quantity-type-object"""
     numeratorComponents: OptionalList[QName] # (required, may be empty) components whose units are multiplied together
     denominatorComponents: OptionalList[QName] # (required, may be empty) components whose units divide them
+
+class XbrlUnit(XbrlReferencableModelObject):
+    """ Unit Object
+        Reference: tavi-01#unit-object"""
+    module: XbrlModuleAlias
+    name: SQNameKeyType # (required) The unitQName that identifies the unit so it can be referenced by other objects.
+    quantity: QName # (required) The quantity type object that the unit measures.
+    compositeUnitRepresentation: OptionalList[XbrlAllowedUnitsEntry] # (required, may be empty) allowed units entries, each a composite unit equivalent to this unit (tavi-01)
 
 class XbrlQuantityType(XbrlReferencableModelObject):
     """ Quantity Type Object

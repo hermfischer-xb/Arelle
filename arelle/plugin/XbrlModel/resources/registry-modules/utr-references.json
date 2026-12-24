@@ -87,7 +87,7 @@
                                     "utr:s"
                             ],
                 "referenceType" : "utr:unitCreationDate",
-                "properties" : [{"property":"utr:dateUnitCreated", "value":"2012-10-03"}]
+                "properties" : [{"propertyType":"utr:dateUnitCreated", "value":"2012-10-03"}]
                         
             },
             {
@@ -137,7 +137,7 @@
                                     "utr:TJ",
                                     "utr:MVA" ],
                 "referenceType" : "xbrl:baseUnitsStandard",
-                "properties" :  [{"property":"xbrl:baseStandardIdentifier", "value":"si"}]
+                "properties" :  [{"propertyType":"xbrl:baseStandardIdentifier", "value":"si"}]
 
             },
             {
@@ -200,7 +200,7 @@
                                     "utr:MWd",
                                     "utr:Mvar" ],
                 "referenceType" : "xbrl:baseUnitsStandard",
-                "properties" : [{"property":"xbrl:baseStandardIdentifier", "value":"customary"}]
+                "properties" : [{"propertyType":"xbrl:baseStandardIdentifier", "value":"customary"}]
                         
             },
             {
@@ -221,7 +221,7 @@
                                     "utr:MtCO2e",
                                     "utr:GtCO2e" ],
                 "referenceType" : "xbrl:baseUnitsStandard",
-                "properties" : [{"property":"xbrl:baseStandardIdentifier", "value":"Non-SI"}]
+                "properties" : [{"propertyType":"xbrl:baseStandardIdentifier", "value":"Non-SI"}]
             }
         ]
     }

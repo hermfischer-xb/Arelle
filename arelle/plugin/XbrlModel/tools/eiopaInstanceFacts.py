@@ -188,7 +188,7 @@ def instanceFacts(instancePath):
         name = f"{FOLD_PREFIX}:f{len(facts) + 1}"
         fact = {"name": name, "dimensions": dims}
         if elt.get(f"{{{XSI}}}nil") in ("true", "1"):
-            fact["properties"] = [{"property": "xbrl:nil", "value": "xbrl:unknownNilReason"}]
+            fact["properties"] = [{"propertyType": "xbrl:nil", "value": "xbrl:unknownNilReason"}]
         else:
             text = elt.text or ""
             fact["value"] = foldQName(text, elt.nsmap) or text  # enumerated values are folded too

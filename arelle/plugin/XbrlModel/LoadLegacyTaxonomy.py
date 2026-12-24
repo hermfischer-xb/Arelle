@@ -322,9 +322,37 @@ def _builtInRelationshipTypesByUri():
                 continue
             for relType in (doc.get("xbrlModel") or {}).get("relationshipTypes") or ():
                 uri, typeName = relType.get("uri"), relType.get("name")
-                if uri and typeName:
+                # tavi-01: xbrl:domain-member is the relationship type of domain networks only, so
+                # an XDT domain-member arc carried as an ordinary network keeps a name of its own
+                if uri and typeName and typeName != "xbrl:domain-member":
                     _builtInRelTypeCache.setdefault(uri, typeName)
     return _builtInRelTypeCache
+
+
+_builtInRequiresRootCache = None
+
+
+def _requiresRootSource(typeName, relationshipTypes=()):
+    """Whether the relationship type named typeName has requiresRootSource true: one declared in
+    this translation (relationshipTypes), else a built-in one."""
+    for rt in relationshipTypes:
+        if rt.get("name") == typeName:
+            return bool(rt.get("requiresRootSource", False))
+    global _builtInRequiresRootCache
+    if _builtInRequiresRootCache is None:
+        import json as _json
+        _builtInRequiresRootCache = set()
+        resourcesDir = os.path.join(os.path.dirname(__file__), "resources")
+        for resource in specModuleFiles:
+            try:
+                with io.open(os.path.join(resourcesDir, resource), "rt", encoding="utf-8") as fh:
+                    doc = _json.load(fh)
+            except (IOError, OSError, ValueError):
+                continue
+            for relType in (doc.get("xbrlModel") or {}).get("relationshipTypes") or ():
+                if relType.get("requiresRootSource"):
+                    _builtInRequiresRootCache.add(relType.get("name"))
+    return typeName in _builtInRequiresRootCache
 
 
 _builtInLabelTypeCache = None
@@ -458,6 +486,7 @@ def _customArcroleNetworks(modelXbrl, pfx, emit, relationshipTypes, networks, la
                            if c), None)
             if cycles:
                 rtDict["cycles"] = cycles
+            rtDict["requiresRootSource"] = True # its networks are anchored (tavi-01 requiresRootSource)
             relationshipTypes.append(rtDict)
             # The arcrole's <definition> is prose about the relationship, and a relationshipType
             # object has no documentation property -- it goes on a documentation label, as every
@@ -480,13 +509,15 @@ def _customArcroleNetworks(modelXbrl, pfx, emit, relationshipTypes, networks, la
                     srcs.add(src); tgts.add(tgt)
             if rels:
                 # roots (sources that are never targets) are declared from the virtual
-                # xbrl:rootSource origin, as for the presentation networks
-                rels = [{"source": "xbrl:rootSource", "target": n}
-                        for n in sorted(srcs - tgts)] + rels
+                # xbrl:rootSource origin, as for the presentation networks, where the relationship
+                # type requires it (a built-in type may not: tavi-01 requiresRootSource)
+                if _requiresRootSource(typeName, relationshipTypes):
+                    rels = [{"source": "xbrl:rootSource", "target": n}
+                            for n in sorted(srcs - tgts)] + rels
                 netName = "{}:group_{}_{}Net".format(
                     pfx.prefixFor(_documentNs(modelXbrl)), _safeLocal(roleUri),
                     _safeLocal(arcroleUri.rpartition("/")[2]))
-                networks.append({"name": netName, "relationshipTypeName": typeName,
+                networks.append({"name": netName, "relationshipType": typeName,
                                  "relationships": rels})
 
 
@@ -560,14 +591,16 @@ def _dimensionalNetworks(modelXbrl, pfx, emit, relationshipTypes, networks, grou
                                if c), None)
                 if cycles:
                     rtDict["cycles"] = cycles
+                rtDict["requiresRootSource"] = True # its networks are anchored (tavi-01 requiresRootSource)
                 relationshipTypes.append(rtDict)
                 declared.add(typeName)
             grpName = _groupForRole(modelXbrl, pfx, roleUri, groups, groupForRole, labels)
             # roots (sources that are never targets) from the virtual xbrl:rootSource origin, as
             # for the presentation networks; sorted, since set order is hash-randomised per run
-            rels = [{"source": "xbrl:rootSource", "target": n} for n in sorted(srcs - tgts)] + rels
+            if _requiresRootSource(typeName, relationshipTypes):
+                rels = [{"source": "xbrl:rootSource", "target": n} for n in sorted(srcs - tgts)] + rels
             netName = "{}_{}Net".format(grpName, arcroleLocal)
-            networks.append({"name": netName, "relationshipTypeName": typeName,
+            networks.append({"name": netName, "relationshipType": typeName,
                              "relationships": rels})
             groupContents.append({"groupName": grpName, "forObject": netName})
 
@@ -749,7 +782,7 @@ def legacyTaxonomyToOimModule(modelXbrl, moduleName: Optional[str] = None,
                 # (which _conceptLabels carries for the target: tavi.md requires the target to
                 # have a label of that type)
                 if r.preferredLabel:
-                    rel["properties"] = [{"property": "xbrl:preferredLabel",
+                    rel["properties"] = [{"propertyType": "xbrl:preferredLabel",
                                           "value": labelTypes.name(r.preferredLabel)}]
                 frels.append(rel)
                 srcs.add(s); tgts.add(t)
@@ -759,7 +792,7 @@ def legacyTaxonomyToOimModule(modelXbrl, moduleName: Optional[str] = None,
             # hash-randomised order, so the same input produced a different document each run
             rels = [{"source": "xbrl:rootSource", "target": n} for n in sorted(srcs - tgts)]
             rels += frels
-            networks.append({"name": netName, "relationshipTypeName": "xbrl:parent-child",
+            networks.append({"name": netName, "relationshipType": "xbrl:parent-child",
                              "relationships": rels})
             groupContents.append({"groupName": grpName, "forObject": netName})
         groupContents.append({"groupName": grpName, "forObject": cubeName})
@@ -838,7 +871,7 @@ def legacyTaxonomyToOimModule(modelXbrl, moduleName: Optional[str] = None,
     if labels:        m["labels"] = labels
     # A translated domain with xbrldt:usable="false" arcs uses the provisional xbrlx:usable, which
     # the core modules do not define, so the model carries its definition (resources/xbrlx.json).
-    if any(p.get("property") == "xbrlx:usable"
+    if any(p.get("propertyType") == "xbrlx:usable"
            for dn in domainNetworks for r in dn.get("relationships", ()) for p in r.get("properties", ())):
         m.setdefault("propertyTypes", []).append(
             {"name": "xbrlx:usable", "dataType": "xs:boolean", "definitional": False,
@@ -853,7 +886,6 @@ def legacyTaxonomyToOimModule(modelXbrl, moduleName: Optional[str] = None,
 # maps). Order is not significant; objects are merged by their key (name / forObject) so
 # re-declares are idempotent.
 _BASE_SPEC_RESOURCES = ("core-modules/xs-types.json", "core-modules/base.json",
-                        "base-supplement.json", # xbrl:group-content (no core module defines it)
                         "core-modules/quantity.json", "core-modules/types.json",
                         "core-modules/xbrla.json", "core-modules/ref.json",
                         "registry-modules/utr.json", "registry-modules/iso4217.json",
@@ -927,7 +959,7 @@ def _calculationNetworks(modelXbrl, pfx, emit, networks, groupContents, roleGrou
                     continue
                 frels.append({"source": s, "target": t,
                               "order": r.orderDecimal,
-                              "properties": [{"property": "xbrla:weight",
+                              "properties": [{"propertyType": "xbrla:weight",
                                               "value": "1" if weight > 0 else "-1"}]})
                 srcs.add(s); tgts.add(t)
         if not frels:
@@ -937,12 +969,10 @@ def _calculationNetworks(modelXbrl, pfx, emit, networks, groupContents, roleGrou
             # a role with calculation arcs only: a group of its own, so the network's role is known
             grpName = _groupForRole(modelXbrl, pfx, roleUri, groups, groupForRole, labels)
         netName = (grpName or (pfx.prefixFor(_documentNs(modelXbrl)) + ":group_" + _safeLocal(roleUri))) + "_CalcNet"
-        # sorted: see the note in the presentation-network builder -- a set's iteration order
-        # is hash-randomised per process, and these relationships are emitted in that order
-        rels = [{"source": "xbrl:rootSource", "target": n} for n in sorted(srcs - tgts)]
-        rels += frels
-        networks.append({"name": netName, "relationshipTypeName": "xbrla:summation-concept",
-                         "relationships": rels})
+        # xbrla:summation-concept does not have requiresRootSource, so a calculation network is
+        # not anchored at xbrl:rootSource (tavi-01): its roots are its sources that are not targets
+        networks.append({"name": netName, "relationshipType": "xbrla:summation-concept",
+                         "relationships": frels})
         if grpName:
             groupContents.append({"groupName": grpName, "forObject": netName})
         netNames.append(netName)
@@ -1228,7 +1258,7 @@ def _inferCubeFromDefinition(modelXbrl, roleUri, pfx, domainNetworks, emit, cube
                 dn["relationships"] = [
                     {"source": "xbrl:rootSource" if s == domRoot else s, "target": t} if usable else
                     {"source": "xbrl:rootSource" if s == domRoot else s, "target": t,
-                     "properties": [{"property": "xbrlx:usable", "value": False}]}
+                     "properties": [{"propertyType": "xbrlx:usable", "value": False}]}
                     for s, t, usable in edges]
             domainNetworks.append(dn)
             axisDims.append({"dimension": axisName, "domainNetwork": domNetName, "optional": optional})

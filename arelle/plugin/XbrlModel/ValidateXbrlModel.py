@@ -39,7 +39,7 @@ from .XbrlObject import XbrlReferencableModelObject
 from .XbrlProperty import XbrlPropertyType
 from .XbrlReference import XbrlReference, XbrlReferenceType
 from .XbrlFact import XbrlFact, XbrlFootnote, XbrlFactSource, XbrlFactMap, XbrlTableTemplate, XbrlFactLocatorType
-from .XbrlModule import XbrlModule, XbrlModuleType, xbrlObjectTypes, referencableObjectTypes, xbrlObjectQNames
+from .XbrlModule import XbrlModule, XbrlModuleType, xbrlObjectTypes, referencableObjectTypes, xbrlObjectQNames, objectClassQNamesOf
 from .XbrlUnit import XbrlUnit, XbrlQuantityType, parseUnitString
 from .XbrlPeriod import XbrlPeriod
 from .UnitSignature import (XSD_NAMESPACE, quantitySignature, compositionSignature, isComposed, quantityCycle,
@@ -49,7 +49,7 @@ from .ValidateConceptObjects import validateConceptFamily
 from .ValidateCubeTypeObjects import validateCubeTypeFamily
 from .ValidateImportObjects import validateImportFamily
 from .ValidateNamespaceObjects import validateNamespaceFamily
-from .ValidateNetworkObjects import validateNetworkFamily
+from .ValidateNetworkObjects import validateNetworkFamily, validateResolvedNetworks
 from arelle.FunctionFn import true
 from .ErrorCatalog import emit_error, get_error_catalog
 resolveFact = validateFactPosition = None
@@ -66,13 +66,13 @@ def validateRefDimensions(compMdl, module):
     from .ValidateCubes import matchFactToCube
     prefixNs = getattr(module, "_prefixNamespaces", None)
     for ntwkObj in module.networks or ():
-        if getattr(ntwkObj, "relationshipTypeName", None) != qnConceptRefDimension:
+        if getattr(ntwkObj, "relationshipType", None) != qnConceptRefDimension:
             continue
         for relObj in ntwkObj.relationships or ():
             if relObj.source == qnXbrlRootSource:
                 continue
             refCubeVal = next((p.value for p in getattr(relObj, "properties", None) or ()
-                               if p.property == qnReferenceCubeName), None)
+                               if p.propertyType == qnReferenceCubeName), None)
             if not refCubeVal:
                 continue  # referenceCubeName absent → relationship is documentation-only, no validation
             refCubeQn = qname(refCubeVal, prefixNs) if isinstance(refCubeVal, str) else refCubeVal
@@ -258,7 +258,7 @@ _RESOLVED_COUNT_KEYS = frozenset((
     "Networks", "Labels", "References", "PropertyTypes", "ModuleTypes", "LabelTypes", "ReferenceTypes",
     "RelationshipTypes", "CubeTypes", "DataTypes", "Units", "Entities", "Groups", "Periods", "QuantityTypes",
     "Facts", "Transforms", "FactMaps", "FactSources", "Layouts", "TableTemplates", "CollectionTypes",
-    "ImpliedObjects", "Footnotes"))
+    "DomainItemNamespaces", "Footnotes"))
 _RESOLVED_COUNT_RE = re.compile(r"RESOLVED:\s*\{([^}]*)\}")
 
 def _importClosureModules(compMdl, module):
@@ -400,6 +400,8 @@ def validateCompiledModel(compMdl):
 
     validateGroupTree(compMdl)
 
+    validateResolvedNetworks(compMdl)
+
     validateCompletedModel(compMdl)
 
     # model lavel checks
@@ -424,7 +426,7 @@ def validateGroupTree(compMdl):
     compMdl._groupTreeCache = None
     for module in compMdl.xbrlModels.values():
         for ntwkObj in module.networks or ():
-            if ntwkObj.relationshipTypeName == qnXbrlGroupContent and ntwkObj.name != qnXbrlGroupTree:
+            if ntwkObj.relationshipType == qnXbrlGroupContent and ntwkObj.name != qnXbrlGroupTree:
                 emit_error(compMdl, "oimte:groupContentOutsideGroupTree",
                            _("The network %(name)s uses the xbrl:group-content relationship type, which MUST only be used by xbrl:groupTree and the networks that extend it."),
                            xbrlObject=ntwkObj, name=ntwkObj.name)
@@ -495,9 +497,54 @@ def markdownHasRawHtml(value: str) -> bool:
 
 _NO_PREFIXES_MODULE = attrdict(_prefixNamespaces={})
 
+def _permittedByPropertiesConstraint(constr, propTypeQn):
+    """tavi-02: a property type is permitted by a properties constraint object if it is in its
+    requiredProperties or optionalProperties, or its additionalPropertiesAllowed is not false.
+    No constraint object permits any property type."""
+    if constr is None or getattr(constr, "additionalPropertiesAllowed", True) is not False:
+        return True
+    return (propTypeQn in (getattr(constr, "requiredProperties", None) or ()) or
+            propTypeQn in (getattr(constr, "optionalProperties", None) or ()))
+
+def _nearestCubeProperties(compMdl, cubeType):
+    """The cubeProperties constraint of a cube type, else of its nearest base cube type."""
+    seen = set()
+    while cubeType is not None and id(cubeType) not in seen:
+        seen.add(id(cubeType))
+        if getattr(cubeType, "cubeProperties", None) is not None:
+            return cubeType.cubeProperties
+        cubeType = compMdl.namedObjects.get(getattr(cubeType, "baseCubeType", None))
+    return None
+
+def _unitEntryMeasures(entry):
+    """(numerators, denominators) of an allowed units entry, each a tuple sorted by name."""
+    return (tuple(sorted(entry.numeratorComponents or (), key=str)),
+            tuple(sorted(entry.denominatorComponents or (), key=str)))
+
+def _unitDependsOnItself(compMdl, unitObj):
+    """tavi-01 unit object constraints: a unit depends on the units named by its
+    compositeUnitRepresentation entries and on what those depend on; True if that reaches itself."""
+    def components(u):
+        for entry in getattr(u, "compositeUnitRepresentation", None) or ():
+            yield from entry.numeratorComponents or ()
+            yield from entry.denominatorComponents or ()
+    seen = set()
+    stack = list(components(unitObj))
+    while stack:
+        qn = stack.pop()
+        if qn == unitObj.name:
+            return True
+        if qn in seen:
+            continue
+        seen.add(qn)
+        compObj = compMdl.namedObjects.get(qn)
+        if isinstance(compObj, XbrlUnit):
+            stack.extend(components(compObj))
+    return False
+
 def _validateImpliedObjectLocalName(compMdl, contextObj, qnRef):
-    """Validate the local name of an implied object QName against the localNameConstraint
-    datatype of its implied object definition (tavi-01 §Implied object constraints).
+    """Validate the local name of an implied domain item against the localNameConstraint
+    datatype of its domain item namespace object (tavi-01 §Domain item namespace object constraints).
     LEI check digits are not checked here: Part 03 leaves them to a formula rule."""
     impliedObj = compMdl.impliedObjectDefinition(qnRef)
     constraintQn = getattr(impliedObj, "localNameConstraint", None)
@@ -507,7 +554,7 @@ def _validateImpliedObjectLocalName(compMdl, contextObj, qnRef):
     # module's prefix map, which a local name (an NCName) never needs, and a nested object such
     # as a relationship has no link back to its module.
     validateValue(compMdl, _NO_PREFIXES_MODULE, contextObj, qnRef.localName, constraintQn,
-                  "/localName", "oimte:invalidImpliedObjectLocalName")
+                  "/localName", "oimte:invalidImpliedDomainItemLocalName")
 
 
 def validateQNameReference(compMdl, contextObj, propName, objType=None, msgCode=None,
@@ -629,7 +676,7 @@ def validateValue(compMdl, module, obj, value, dataTypeQn, pathElt, msgCode):
 
             validatedItems = []
             for i, item in enumerate(value):
-                itemValid, itemXValue = validateValue(compMdl, module, obj, item, dataTypeObj.dataType, f"{pathElt}[{i}]", msgCode)
+                itemValid, itemXValue = validateValue(compMdl, module, obj, item, dataTypeObj.valueType, f"{pathElt}[{i}]", msgCode)
                 if itemValid != VALID:
                     return (INVALID, None)
                 validatedItems.append(itemXValue)
@@ -723,7 +770,7 @@ def validateProperties(compMdl, oimFile, module, obj):
     else:
         parentName = "(n/a)"
     for i, propObj in enumerate(getattr(obj, "properties", None) or ()):
-        propTypeQn = propObj.property
+        propTypeQn = propObj.propertyType
         if not propTypeQn:
             continue # its QName did not parse, already reported (oimce:unboundPrefix)
         propTypeObj = compMdl.namedObjects.get(propTypeQn)
@@ -740,7 +787,7 @@ def validateProperties(compMdl, oimFile, module, obj):
                           name=propTypeQn, propertyType=propTypeQn)
         else: # have property type object
             if propTypeObj.allowedObjects:
-                if not _qname_in_set(xbrlObjectQNames.get(type(obj)), propTypeObj.allowedObjects):
+                if not any(_qname_in_set(qn, propTypeObj.allowedObjects) for qn in objectClassQNamesOf(type(obj))):
                     compMdl.error("oimte:disallowedObjectProperty",
                               _("%(parentObjName)s %(parentName)s property %(name)s not an allowed property type for the object."),
                               file=oimFile, parentObjName=objType(obj), parentName=parentName,
@@ -842,14 +889,14 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
             else:
                  ntwks.add(ntwk)
 
-        cubeNtwkConstrObj = cubeType.effectivePropVal(compMdl, "cubeNetworkConstraints")
+        cubeNtwksClosed = bool(cubeType.effectivePropVal(compMdl, "cubeNetworkConstraints", "closed"))
         cubeNtwkConstrs = cubeType.effectivePropVal(compMdl, "cubeNetworkConstraints", "cubeNetworks")
         if cubeNtwkConstrs:
             relConstraintNetworkPresent = defaultdict(int)  # networks present by relationshipType (missing vs. wrong)
             relConstraintNetworkMatches = defaultdict(int)  # networks whose endpoints satisfy the constraint
             maxZeroViolatedConstrs = set()
             for ntwk in ntwks:
-                matchingConstrs = [c for c in cubeNtwkConstrs if c.relationshipType == ntwk.relationshipTypeName]
+                matchingConstrs = [c for c in cubeNtwkConstrs if c.relationshipType == ntwk.relationshipType]
                 for cnst in matchingConstrs:
                     relConstraintNetworkPresent[cnst] += 1
                 ntwkMatchedConstraints = set()
@@ -857,10 +904,10 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
                     if relObj.source == qnXbrlRootSource:
                         continue  # rootSource is a virtual origin, not subject to constraints
                     if not matchingConstrs:
-                        if getattr(cubeNtwkConstrObj, "closed", False):
+                        if cubeNtwksClosed:
                             compMdl.error("oimte:invalidCubeNetworkRelationship",
                                           _("Cube %(name)s has network %(network)s with relationship type %(relationshipType)s which is not allowed by cubeNetworkConstraints."),
-                                          xbrlObject=(cubeObj, ntwk, relObj), name=name, network=ntwk.name, relationshipType=ntwk.relationshipTypeName)
+                                          xbrlObject=(cubeObj, ntwk, relObj), name=name, network=ntwk.name, relationshipType=ntwk.relationshipType)
                         continue
                     relSObj = compMdl.namedObjects.get(relObj.source)
                     relTObj = compMdl.namedObjects.get(relObj.target)
@@ -934,7 +981,7 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
                     # network must CONTAIN the required matching relationships (enforced by the minNetworks
                     # check below), but it is not blocked from containing additional relationships that
                     # match no constraint. So a non-matching relationship is permitted on an open constraint.
-                    if not relMatched and getattr(cubeNtwkConstrObj, "closed", False):
+                    if not relMatched and cubeNtwksClosed:
                         compMdl.error("oimte:invalidCubeNetworkRelationship",
                                       _("Cube %(name)s network %(network)s relationship %(source)s -> %(target)s violates cubeNetworkConstraints."),
                                       xbrlObject=(cubeObj, ntwk, relObj), name=name, network=ntwk.name, source=relObj.source, target=relObj.target)
@@ -968,7 +1015,7 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
                                             invalidTypeMsgCode="oimte:invalidObjectType")
             if dimObj:
                 # specific cubeType dimension property validations
-                tsProps = {timeSeriesPropType, intervalOfMeasurementPropType, intervalConventionPropType, excludedIntervalsPropType, completeTimeSeriesPropType} & set(p.property for p in (dimObj.properties or EMPTY_FROZENSET))
+                tsProps = {timeSeriesPropType, intervalOfMeasurementPropType, intervalConventionPropType, excludedIntervalsPropType, completeTimeSeriesPropType} & set(p.propertyType for p in (dimObj.properties or EMPTY_FROZENSET))
                 if tsProps:
                     if cubeType and not isTimeSeriesCubeType:
                         compMdl.error("oimte:invalidTaxonomyDefinedDimension" if timeSeriesPropType in tsProps else
@@ -1014,11 +1061,11 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
                     isDateTimeType = domClass.allowedDomainItem == qnXsDateTime or cubeDimObj.domainDataType == qnXsDateTime
                     if isDateTimeType:
                         # Get all domain class property QNames for existence checks
-                        allDomClassPropQns = set(p.property for p in getattr(domClass, 'properties', None) or ())
+                        allDomClassPropQns = set(p.propertyType for p in getattr(domClass, 'properties', None) or ())
                         domClassTsProps = {timeSeriesPropType, intervalOfMeasurementPropType, intervalConventionPropType, completeTimeSeriesPropType} & allDomClassPropQns
                         if domClassTsProps:
                             # Use raw property value lookup for value-dependent checks
-                            domClassPropVals = {p.property: p.value for p in getattr(domClass, 'properties', None) or ()}
+                            domClassPropVals = {p.propertyType: p.value for p in getattr(domClass, 'properties', None) or ()}
                             tsTypeVal = domClassPropVals.get(timeSeriesPropType)
                             ctsVal = domClassPropVals.get(completeTimeSeriesPropType)
                             hasIom = intervalOfMeasurementPropType in allDomClassPropQns
@@ -1112,7 +1159,7 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
         for reqRel in cubeType.effectivePropVal(compMdl, "requiredCubeRelationships"):
             reqRelSatisfied = False
             for ntwk in ntwks:
-                if (ntwk.relationshipTypeName == reqRel.relationshipTypeName and
+                if (ntwk.relationshipType == reqRel.relationshipType and
                     any(((not reqRel.source or reqRelMatch(r.source, reqRel.source, compMdl)) and
                             (not reqRel.target or reqRelMatch(r.target, reqRel.target, compMdl)) and
                             (not reqRel.sourceObject or isinstance(type(compMdl.namedObjects.get(r.source)), xbrlObjectTypes.get(reqRel.sourceObject))) and
@@ -1121,7 +1168,7 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
                     reqRelSatisfied = True
                     break
             if not reqRelSatisfied:
-                reqRelStr = f"{reqRel.relationshipTypeName}"
+                reqRelStr = f"{reqRel.relationshipType}"
                 if reqRel.source: reqRelStr += f" source {reqRel.source}"
                 if reqRel.target: reqRelStr += f" target {reqRel.target}"
                 compMdl.error("oimte:cubeMissingRelationship",
@@ -1132,14 +1179,24 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
         if requiredCubeProps:
             cubePropQNs = set()
             for propObj in compMdl.effectiveCubeProperties(cubeObj):
-                if hasattr(propObj, "property"):
-                    cubePropQNs.add(propObj.property)
+                if hasattr(propObj, "propertyType"):
+                    cubePropQNs.add(propObj.propertyType)
             missingRequiredProps = [p for p in requiredCubeProps if p not in cubePropQNs]
             if missingRequiredProps:
                 compMdl.error("oimte:missingRequiredCubeProperty",
                               _("Cube %(name)s is missing required cube properties %(properties)s defined by cubeType %(cubeType)s."),
                               xbrlObject=cubeObj, name=name, cubeType=cubeType.name,
                               properties=", ".join(str(p) for p in missingRequiredProps))
+        # tavi-02 §Cube object constraints: each cube property MUST be of a property type permitted
+        # by cubeProperties (the cube type's own, else the nearest base type's)
+        cubePropsConstr = _nearestCubeProperties(compMdl, cubeType)
+        disallowed = [p.propertyType for p in compMdl.effectiveCubeProperties(cubeObj)
+                      if not _permittedByPropertiesConstraint(cubePropsConstr, getattr(p, "propertyType", None))]
+        if disallowed:
+            compMdl.error("oimte:disallowedCubeProperty",
+                          _("Cube %(name)s has properties %(properties)s that cubeType %(cubeType)s cubeProperties does not permit."),
+                          xbrlObject=cubeObj, name=name, cubeType=cubeType.name,
+                          properties=", ".join(str(p) for p in disallowed))
 
 
         for exclCubeQn in compMdl.effectiveExcludeCubes(cubeObj):
@@ -1227,9 +1284,20 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
                             continue
                     matchedConstr = dimConstr
                     break
-                reqProps = getattr(getattr(matchedConstr, "domainClassProperties", None), "requiredProperties", None)
+                domClsPropsConstr = getattr(matchedConstr, "domainClassProperties", None)
+                # tavi-02 §Cube object constraints: each property of the dimension's domain class MUST
+                # be of a property type permitted by domainClassProperties
+                disallowed = [p.propertyType for p in getattr(domClass, "properties", None) or ()
+                              if not _permittedByPropertiesConstraint(domClsPropsConstr, p.propertyType)]
+                if disallowed:
+                    compMdl.error("oimte:disallowedDimensionProperty",
+                                  _("Cube %(name)s dimension %(dimensionName)s domainClass %(domainClass)s has properties %(properties)s that the cube type's domainClassProperties does not permit."),
+                                  xbrlObject=(cubeObj, cubeDimObj, dimObj), name=name,
+                                  dimensionName=cubeDimObj.dimension, domainClass=domClass.name,
+                                  properties=", ".join(str(p) for p in disallowed))
+                reqProps = getattr(domClsPropsConstr, "requiredProperties", None)
                 if reqProps:
-                    domainPropQNs = set(p.property for p in getattr(domClass, "properties", None) or ())
+                    domainPropQNs = set(p.propertyType for p in getattr(domClass, "properties", None) or ())
                     missingReqProps = [p for p in reqProps if p not in domainPropQNs]
                     if missingReqProps:
                         compMdl.error("oimte:missingRequiredDimensionProperty",
@@ -1457,7 +1525,7 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
                     else:
                         reqProps = getattr(getattr(matchedConstr, "domainClassProperties", None), "requiredProperties", None)
                         if reqProps:
-                            domainPropQNs = set(p.property for p in getattr(domClass, "properties", None) or ())
+                            domainPropQNs = set(p.propertyType for p in getattr(domClass, "properties", None) or ())
                             missingReqProps = [p for p in reqProps if p not in domainPropQNs]
                             if missingReqProps:
                                 compMdl.error("oimte:missingRequiredDimensionProperty",
@@ -1616,11 +1684,11 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
 
     # DomainClass Objects
     valid_allowedDomainItem_qnames = (qnXbrlMemberObj, qnXbrlConceptObj, qnXbrlEntityObj, qnXbrlUnitObj, qnXbrlPeriodObj)
-    for implObj in module.impliedObjects or ():
+    for implObj in module.domainItemNamespaces or ():
         implObjType = getattr(implObj, "objectType", None)
         if implObjType is not None and implObjType not in (qnXbrlMemberObj, qnXbrlEntityObj):
-            compMdl.error("oimte:invalidObjectTypeForImpliedObject",
-                      _("The implied object %(name)s objectType %(objectType)s MUST be xbrl:memberObject or xbrl:entityObject."),
+            compMdl.error("oimte:invalidDomainItemNamespaceObjectType",
+                      _("The domain item namespace %(name)s objectType %(objectType)s MUST be xbrl:memberObject or xbrl:entityObject."),
                       xbrlObject=implObj, name=getattr(implObj, "name", None), objectType=implObjType)
 
     reservedCoreDomainClasses = frozenset((conceptDomainClass, entityDomainClass, unitDomainClass,
@@ -1668,7 +1736,7 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
         isDateTimeType = domRtObj.allowedDomainItem == qnXsDateTime
         if isDateTimeType:
             # Get time-series properties from domain class
-            domClassTsProps = {timeSeriesPropType, intervalOfMeasurementPropType, intervalConventionPropType, completeTimeSeriesPropType} & set(p.property for p in getattr(domRtObj, 'properties') or EMPTY_FROZENSET)
+            domClassTsProps = {timeSeriesPropType, intervalOfMeasurementPropType, intervalConventionPropType, completeTimeSeriesPropType} & set(p.propertyType for p in getattr(domRtObj, 'properties') or EMPTY_FROZENSET)
             if domClassTsProps:
                 # Validate dependent properties
                 tsTypeVal = domRtObj.propertyObjectValue(timeSeriesPropType)
@@ -1728,9 +1796,10 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
                       xbrlObject=lblObj, forObject=forObject)
         if lblTpObj:
             # a label for an object class name has the type xbrl:objectClass
-            relatedTypeQn = (qnXbrlObjectClass if relatedObj is forObject and forObject in xbrlObjectTypes
-                             else xbrlObjectQNames.get(type(relatedObj)) if relatedObj is not None else None)
-            if lblTpObj.allowedObjects and relatedTypeQn is not None and relatedTypeQn not in lblTpObj.allowedObjects:
+            relatedTypeQns = ((qnXbrlObjectClass,) if relatedObj is forObject and forObject in xbrlObjectTypes
+                              else objectClassQNamesOf(type(relatedObj)) if relatedObj is not None else ())
+            relatedTypeQn = relatedTypeQns[0] if relatedTypeQns else None
+            if lblTpObj.allowedObjects and relatedTypeQns and not any(qn in lblTpObj.allowedObjects for qn in relatedTypeQns):
                 compMdl.error("oimte:disallowedObjectLabelType",
                           _("The labelType %(labelType)s does not allow labels for %(forObject)s, of type %(objectType)s."),
                           xbrlObject=lblObj, forObject=forObject, labelType=lblObj.labelType, objectType=relatedTypeQn)
@@ -1784,13 +1853,13 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
             if refTypeObj.allowedObjects:
                 for relName in refObj.forObjects or ():
                     relatedObj = compMdl.namedObjects.get(relName)
-                    if relatedObj is not None and not _qname_in_set(xbrlObjectQNames.get(type(relatedObj)), refTypeObj.allowedObjects):
+                    if relatedObj is not None and not any(_qname_in_set(qn, refTypeObj.allowedObjects) for qn in objectClassQNamesOf(type(relatedObj))):
                         compMdl.error("oimte:disallowedObjectReferenceType",
                                   _("The reference %(name)s forObject %(forObject)s has an object type not permitted by referenceType %(refType)s allowedObjects."),
                                   xbrlObject=refObj, name=name, forObject=relName, refType=refTp)
             # a reference MUST include all properties required by its referenceType
             if refTypeObj.requiredProperties:
-                refPropQns = set(p.property for p in refObj.properties or ())
+                refPropQns = set(p.propertyType for p in refObj.properties or ())
                 missingReqProps = [p for p in refTypeObj.requiredProperties if p not in refPropQns]
                 if missingReqProps:
                     compMdl.error("oimte:missingRequiredProperty",
@@ -1884,30 +1953,31 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
         validateQNameReference(compMdl, unitObj, "quantity", XbrlQuantityType,
                                invalidTypeMsgCode="oimte:invalidObjectType")
 
-        unitObj._unitsMeasures = [parseUnitString(uStr, unitObj, module, compMdl) for uStr in unitObj.compositeUnitRepresentation or ()]
+        # tavi-01: each compositeUnitRepresentation entry holds numerator and denominator multisets
+        # of unit objects; kept as sorted (numerators, denominators) tuples, the form parseUnitString
+        # gives for a reported unit string, so the two can be compared
+        unitObj._unitsMeasures = [_unitEntryMeasures(entry) for entry in unitObj.compositeUnitRepresentation or ()]
+        if _unitDependsOnItself(compMdl, unitObj):
+            compMdl.error("oimte:circularUnitDefinition",
+                      _("The unit %(name)s depends on itself through compositeUnitRepresentation."),
+                      xbrlObject=unitObj, name=unitObj.name)
         for uMeas in unitObj._unitsMeasures:
-            if any(m == name for md in uMeas for m in md):
-                compMdl.error("oimte:unitDataTypeUsedInDefinition",
-                          _("The unit %(name)s must not contain itself as a measure."),
-                          xbrlObject=unitObj, name=unitObj.name)
             for md in uMeas:
                 for m in md:
                     if m not in compMdl.namedObjects:
-                        # a measure in a compositeUnitRepresentation string that resolves to no defined
-                        # unit is an invalid unit string representation (not a bare QName reference)
-                        compMdl.error("oimce:invalidUnitStringRepresentation",
-                                  _("The unit %(name)s measure %(measure)s must exist in the taxonomy model."),
+                        compMdl.error("oimte:unresolvedObjectReference",
+                                  _("The unit %(name)s compositeUnitRepresentation component %(measure)s does not resolve to an object in the taxonomy model."),
                                   xbrlObject=unitObj, name=unitObj.name, measure=m)
                     elif not isinstance(compMdl.namedObjects[m], XbrlUnit):
                         compMdl.error("oimte:invalidObjectType",
                                   _("The unit %(name)s compositeUnitRepresentation component %(measure)s MUST be a unit object."),
                                   xbrlObject=unitObj, name=unitObj.name, measure=m)
             # canonicalisation of a reported unit value requires the unit object of a composite unit
-            # equivalence to be unique; tavi-01 forbids two units in the same namespace declaring the
-            # same one (where the namespaces differ, the first unit declaring it is used)
+            # equivalence to be unique; tavi-01 forbids two units declaring the same one, whatever
+            # their namespaces
             if not hasattr(compMdl, "_compositeRepresentationUnit"):
                 compMdl._compositeRepresentationUnit = {}
-            uMeasKey = (name.namespaceURI,) + tuple(tuple(sorted(str(m) for m in md)) for md in uMeas)
+            uMeasKey = tuple(tuple(sorted(str(m) for m in md)) for md in uMeas)
             otherUnitQn = compMdl._compositeRepresentationUnit.setdefault(uMeasKey, name)
             if otherUnitQn != name:
                 compMdl.error("oimte:duplicateUnitDefinition",

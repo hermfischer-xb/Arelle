@@ -422,7 +422,7 @@ def validateAndResolveValueSources(
 
     for source in valueSources:
         propNames = {
-            getattr(p, "property", None) for p in (getattr(source, "properties", None) or ())
+            getattr(p, "propertyType", None) for p in (getattr(source, "properties", None) or ())
         }
         propNames.discard(None)
 
@@ -511,7 +511,7 @@ def _propertyValues(source) -> Dict[Any, Any]:
     factValueSource. ``value`` may be a list (per the spec) or a scalar."""
     out: Dict[Any, Any] = {}
     for p in getattr(source, "properties", None) or ():
-        qn = getattr(p, "property", None)
+        qn = getattr(p, "propertyType", None)
         if qn is None:
             continue
         v = getattr(p, "value", None)

@@ -125,8 +125,7 @@
                                 "items": {
                                     "$ref": "#/definitions/selectorObject"
                                 },
-                                "uniqueItems": true,
-                                "minItems": 1
+                                "uniqueItems": true
                             },
                             "importObjects": {
                                 "type": "array",
@@ -134,8 +133,7 @@
                                 "items": {
                                     "$ref": "#/definitions/QName"
                                 },
-                                "uniqueItems": true,
-                                "minItems": 1
+                                "uniqueItems": true
                             },
                             "importObjectTypes": {
                                 "type": "array",
@@ -143,8 +141,7 @@
                                     "$ref": "#/definitions/QName"
                                 },
                                 "description": "A set of object type QNames that are imported from the xbrlModelName location property. Examples include xbrl:conceptObject and xbrl:memberObject. All objects of the specified object types from the xbrlModelName and any referenced objects will be imported. This property can only reference object types that are a child of xbrl:XBRLModelObject. The importObjectTypes cannot include xbrl:importTaxonomyObject, xbrl:finalTaxonomyObject, xbrl:groupTreeObject, and xbrl:XBRLModelObject. If the label object is imported the object QName defined in the forObject property is not imported as a dependent object. If the group content object is imported the object QName defined in the forObject property is not imported as a dependent object. If the reference object is imported the object QNames defined in the forObjects property are not imported as a dependent objects.",
-                                "uniqueItems": true,
-                                "minItems": 1
+                                "uniqueItems": true
                             },
                             "excludeLabels": {
                                 "type": "boolean",
@@ -211,7 +208,6 @@
                                 "$ref": "#/definitions/QName"
                             },
                             "uniqueItems": true,
-                            "minItems": 1,
                             "description": "Set of objects types that are considered final within the xbrlModel. An importing xbrlModel cannot include object types that are defined in this set."
                         },
                         "finalObjects": {
@@ -220,7 +216,6 @@
                                 "$ref": "#/definitions/QName"
                             },
                             "uniqueItems": true,
-                            "minItems": 1,
                             "description": "Set of objects  that are considered final within the xbrlModel. Can only include extendable objects that can be extended using the extend property such as domain network objects, network objects and reference objects."
                         },
                         "selections": {
@@ -228,8 +223,7 @@
                             "items": {
                                 "$ref": "#/definitions/selectorObject"
                             },
-                            "uniqueItems": true,
-                            "minItems": 1
+                            "uniqueItems": true
                         }
                     },
                     "additionalProperties": false
@@ -256,7 +250,6 @@
                                     "$ref": "#/definitions/QName"
                                 },
                                 "uniqueItems": true,
-                                "minItems": 1,
                                 "description": "Set of object type QNames references and/or domain class object QName references that the property can be used with. For example the balance property can only be used with xbrl:conceptObject."
                             },
                             "allowedAsLinkProperty": {
@@ -281,8 +274,7 @@
                         ],
                         "additionalProperties": false
                     },
-                    "uniqueItems": true,
-                    "minItems": 1
+                    "uniqueItems": true
                 },
                 "headings": {
                     "type": "array",
@@ -298,7 +290,6 @@
                                 "items": {
                                     "$ref": "#/definitions/propertyObject"
                                 },
-                                "minItems": 1,
                                 "description": "Additional properties associated with the heading.",
                                 "uniqueItems": true
                             }
@@ -308,8 +299,7 @@
                         ],
                         "additionalProperties": false
                     },
-                    "uniqueItems": true,
-                    "minItems": 1
+                    "uniqueItems": true
                 },
                 "members": {
                     "type": "array",
@@ -336,15 +326,13 @@
                                     "$ref": "#/definitions/domainClassQName"
                                 },
                                 "uniqueItems": true,
-                                "description": "A set of QNames that reference domain class objects that define the member. This allows the member to be used in multiple dimensions that reference different domain classes. If the member is defined in a domain network whose domainClass is not included in the domainClasses property of the member, an error is raised",
-                                "minItems": 1
+                                "description": "A set of QNames that reference domain class objects that define the member. This allows the member to be used in multiple dimensions that reference different domain classes. If the member is defined in a domain network whose domainClass is not included in the domainClasses property of the member, an error is raised"
                             },
                             "properties": {
                                 "type": "array",
                                 "items": {
                                     "$ref": "#/definitions/propertyObject"
                                 },
-                                "minItems": 1,
                                 "description": "Additional properties associated with the member.",
                                 "uniqueItems": true
                             }
@@ -369,8 +357,7 @@
                         },
                         "additionalProperties": false
                     },
-                    "uniqueItems": true,
-                    "minItems": 1
+                    "uniqueItems": true
                 },
                 "concepts": {
                     "type": "array",
@@ -413,7 +400,6 @@
                                 "items": {
                                     "$ref": "#/definitions/propertyObject"
                                 },
-                                "minItems": 1,
                                 "description": "Additional model-defined properties associated with the concept, such as balance direction (debit/credit).",
                                 "uniqueItems": true
                             }
@@ -425,8 +411,7 @@
                         ],
                         "additionalProperties": false
                     },
-                    "uniqueItems": true,
-                    "minItems": 1
+                    "uniqueItems": true
                 },
                 "cubes": {
                     "type": "array",
@@ -523,7 +508,6 @@
                                     },
                                     "additionalProperties": false
                                 },
-                                "minItems": 1,
                                 "uniqueItems": true
                             },
                             "cubeNetworks": {
@@ -532,8 +516,7 @@
                                 "items": {
                                     "$ref": "#/definitions/networkQName"
                                 },
-                                "uniqueItems": true,
-                                "minItems": 1
+                                "uniqueItems": true
                             },
                             "excludeCubes": {
                                 "type": "array",
@@ -541,8 +524,7 @@
                                 "items": {
                                     "$ref": "#/definitions/cubeQName"
                                 },
-                                "uniqueItems": true,
-                                "minItems": 1
+                                "uniqueItems": true
                             },
                             "requiredCubes": {
                                 "type": "array",
@@ -550,8 +532,7 @@
                                 "items": {
                                     "$ref": "#/definitions/cubeQName"
                                 },
-                                "uniqueItems": true,
-                                "minItems": 1
+                                "uniqueItems": true
                             },
                             "duplicateFactsInCube": {
                                 "type": "string",
@@ -568,7 +549,6 @@
                                 "items": {
                                     "$ref": "#/definitions/propertyObject"
                                 },
-                                "minItems": 1,
                                 "description": "Additional properties associated with the cube.",
                                 "uniqueItems": true
                             },
@@ -617,8 +597,7 @@
                         },
                         "additionalProperties": false
                     },
-                    "uniqueItems": true,
-                    "minItems": 1
+                    "uniqueItems": true
                 },
                 "dimensions": {
                     "type": "array",
@@ -640,15 +619,13 @@
                                     "$ref": "#/definitions/cubeTypeQName"
                                 },
                                 "description": "A non-empty set of references to a cube type object that the dimension can only apply to. Can reference core cube types or taxonomy defined cube types. For example xbrla:eventCube, xbrla:referenceCube. If not defined the dimension can be applied to any cube type.",
-                                "uniqueItems": true,
-                                "minItems": 1
+                                "uniqueItems": true
                             },
                             "properties": {
                                 "type": "array",
                                 "items": {
                                     "$ref": "#/definitions/propertyObject"
                                 },
-                                "minItems": 1,
                                 "description": "A set of property objects that specifies model-defined properties associated with the dimension object.",
                                 "uniqueItems": true
                             }
@@ -659,12 +636,11 @@
                         ],
                         "additionalProperties": false
                     },
-                    "uniqueItems": true,
-                    "minItems": 1
+                    "uniqueItems": true
                 },
                 "domainNetworks": {
                     "type": "array",
-                    "description": "Set of domain network objects that define hierarchical networks of members for explicit dimensions.",
+                    "description": "Set of domain network objects that define hierarchical networks of members for explicit dimensions. A domain network object is a specialisation of the network object whose relationship type is always xbrl:domain-member; the relationship type is not represented in JSON.",
                     "items": {
                         "type": "object",
                         "properties": {
@@ -697,7 +673,6 @@
                                             "items": {
                                                 "$ref": "#/definitions/propertyObject"
                                             },
-                                            "minItems": 1,
                                             "description": "Additional properties associated with the relationship."
                                         }
                                     },
@@ -721,7 +696,6 @@
                                 "items": {
                                     "$ref": "#/definitions/propertyObject"
                                 },
-                                "minItems": 1,
                                 "description": "A set of property objects that specifies model-defined properties associated with the domain network object.",
                                 "uniqueItems": true
                             }
@@ -757,8 +731,7 @@
                         },
                         "additionalProperties": false
                     },
-                    "uniqueItems": true,
-                    "minItems": 1
+                    "uniqueItems": true
                 },
                 "domainClasses": {
                     "type": "array",
@@ -783,7 +756,6 @@
                                 "items": {
                                     "$ref": "#/definitions/propertyObject"
                                 },
-                                "minItems": 1,
                                 "description": "A set of property objects that specifies model-defined properties associated with the domain class object.",
                                 "uniqueItems": true
                             }
@@ -794,8 +766,7 @@
                         ],
                         "additionalProperties": false
                     },
-                    "uniqueItems": true,
-                    "minItems": 1
+                    "uniqueItems": true
                 },
                 "networks": {
                     "type": "array",
@@ -807,7 +778,7 @@
                                 "$ref": "#/definitions/QName",
                                 "description": "QName that uniquely identifies the network within the XBRL model."
                             },
-                            "relationshipTypeName": {
+                            "relationshipType": {
                                 "$ref": "#/definitions/relationshipTypeQName",
                                 "description": "QName referencing a relationship type object that defines the type of relationships in this network (e.g., xbrl:parent-child, xbrl:summation-item)."
                             },
@@ -833,7 +804,6 @@
                                             "items": {
                                                 "$ref": "#/definitions/propertyObject"
                                             },
-                                            "minItems": 1,
                                             "description": "Additional properties associated with the relationship.",
                                             "uniqueItems": true
                                         }
@@ -845,12 +815,11 @@
                                     "additionalProperties": false
                                 },
                                 "description": "The relationship object is a property of either a network or a domain. The relationship object links two objects together with a meaningful relationship. The relationship infers what the relationship between the two objects represents. These relationshipTypes can be defined in the taxonomy or use standard relationship types defined in the XBRL specification.",
-                                "uniqueItems": true,
-                                "minItems": 1
+                                "uniqueItems": true
                             },
                             "extends": {
                                 "$ref": "#/definitions/QName",
-                                "description": "Names the network object that the defined network relationships are appended to. The items in the network with this property are appended to the end of the relationships or roots defined in the target network object. This property cannot be used in conjunction with the relationshipTypeName and name property. The ability to extend a network can be used to add relationship objects, roots and properties to an existing network. The QName MUST resolve to an existing network object."
+                                "description": "Names the network object that the defined network relationships are appended to. The items in the network with this property are appended to the end of the relationships or roots defined in the target network object. This property cannot be used in conjunction with the relationshipType and name property. The ability to extend a network can be used to add relationship objects, roots and properties to an existing network. The QName MUST resolve to an existing network object."
                             },
                             "isExtensible": {
                                 "type": "boolean",
@@ -861,7 +830,6 @@
                                 "items": {
                                     "$ref": "#/definitions/propertyObject"
                                 },
-                                "minItems": 1,
                                 "description": "A set of property objects that specifies model-defined properties associated with the network object."
                             }
                         },
@@ -869,7 +837,7 @@
                             {
                                 "required": [
                                     "name",
-                                    "relationshipTypeName"
+                                    "relationshipType"
                                 ]
                             },
                             {
@@ -883,7 +851,7 @@
                                 {
                                     "required": [
                                         "extends",
-                                        "relationshipTypeName"
+                                        "relationshipType"
                                     ]
                                 },
                                 {
@@ -896,8 +864,7 @@
                         },
                         "additionalProperties": false
                     },
-                    "uniqueItems": true,
-                    "minItems": 1
+                    "uniqueItems": true
                 },
                 "entities": {
                     "type": "array",
@@ -914,8 +881,7 @@
                                     "$ref": "#/definitions/propertyObject"
                                 },
                                 "description": "Additional properties associated with the entity.",
-                                "uniqueItems": true,
-                                "minItems": 1
+                                "uniqueItems": true
                             }
                         },
                         "required": [
@@ -923,15 +889,13 @@
                         ],
                         "additionalProperties": false
                     },
-                    "uniqueItems": true,
-                    "minItems": 1
+                    "uniqueItems": true
                 },
                 "properties": {
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/propertyObject"
                     },
-                    "minItems": 1,
                     "description": "Model-defined properties associated with the XBRL model.",
                     "uniqueItems": true
                 },
@@ -993,8 +957,7 @@
                         ],
                         "additionalProperties": false
                     },
-                    "uniqueItems": true,
-                    "minItems": 1
+                    "uniqueItems": true
                 },
                 "units": {
                     "type": "array",
@@ -1012,11 +975,27 @@
                             "compositeUnitRepresentation": {
                                 "type": "array",
                                 "items": {
-                                    "$ref": "#/definitions/unitStringRepresentation"
+                                    "type": "object",
+                                    "properties": {
+                                        "numeratorComponents": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/QName"
+                                            },
+                                            "description": "Multiset of unit objects whose units are multiplied together. A unit may be named more than once."
+                                        },
+                                        "denominatorComponents": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/QName"
+                                            },
+                                            "description": "Multiset of unit objects whose units divide the units of the numeratorComponents. Absent is the empty multiset."
+                                        }
+                                    },
+                                    "additionalProperties": false
                                 },
-                                "description": "A set of unit string representations that are equivalent to the defined unit. Multiple unit string representations can be defined for a defined unit. For example cubic feet could be represented as two composite unit representations of utr:ft*utr:ft*utr:ft and utr:ft*utr:sqft.",
-                                "uniqueItems": true,
-                                "minItems": 1
+                                "description": "A set of allowed units entries, each declaring a composite unit that is equivalent to the defined unit. Each component names a unit object. For example cubic feet could be represented by one entry with numeratorComponents utr:ft, utr:ft, utr:ft and another with numeratorComponents utr:ft, utr:sqft.",
+                                "uniqueItems": true
                             }
                         },
                         "required": [
@@ -1025,8 +1004,7 @@
                         ],
                         "additionalProperties": false
                     },
-                    "uniqueItems": true,
-                    "minItems": 1
+                    "uniqueItems": true
                 },
                 "periods": {
                     "type": "array",
@@ -1081,7 +1059,6 @@
                                 "items": {
                                     "$ref": "#/definitions/propertyObject"
                                 },
-                                "minItems": 1,
                                 "description": "Additional properties associated with the group."
                             }
                         },
@@ -1090,8 +1067,7 @@
                         ],
                         "additionalProperties": false
                     },
-                    "uniqueItems": true,
-                    "minItems": 1
+                    "uniqueItems": true
                 },
                 "relationshipTypes": {
                     "type": "array",
@@ -1109,6 +1085,7 @@
                             },
                             "cycles": {
                                 "type": "string",
+                                "default": "none",
                                 "enum": [
                                     "any",
                                     "none",
@@ -1116,13 +1093,17 @@
                                 ],
                                 "description": "The cycles attribute indicates if the relationship when used in a hierarchy can include cycles. Possible values are any, none, and undirected. Any means cycles are allowed in the relationships, undirected means cycles are allowed, but they must be undirected, and none means cycles are not allowed in the relationships. The default value is none if not provided."
                             },
+                            "requiresRootSource": {
+                                "type": "boolean",
+                                "default": false,
+                                "description": "If true, the relationships of a network of this type form a hierarchy anchored by xbrl:rootSource, and each relationship must be reachable from the root source. If false, xbrl:rootSource must not be the source of a relationship of this type. Defaults to false."
+                            },
                             "requiredLinkProperties": {
                                 "type": "array",
                                 "items": {
                                     "$ref": "#/definitions/QName"
                                 },
                                 "uniqueItems": true,
-                                "minItems": 1,
                                 "description": "Set of property type QNames that MUST be properties of each relationship object of this type."
                             },
                             "optionalLinkProperties": {
@@ -1131,7 +1112,6 @@
                                     "$ref": "#/definitions/QName"
                                 },
                                 "uniqueItems": true,
-                                "minItems": 1,
                                 "description": "Set of property type QNames that MAY be properties of a relationship object of this type, in addition to the required link properties."
                             },
                             "additionalLinkPropertiesAllowed": {
@@ -1144,7 +1124,6 @@
                                     "$ref": "#/definitions/QName"
                                 },
                                 "uniqueItems": true,
-                                "minItems": 1,
                                 "description": "Set of object type QNames representing the referenceable object types that can be the source of the relationship. The only permitted values are referenceable object types."
                             },
                             "targetObjects": {
@@ -1153,7 +1132,6 @@
                                     "$ref": "#/definitions/QName"
                                 },
                                 "uniqueItems": true,
-                                "minItems": 1,
                                 "description": "Set of object type QNames representing the referenceable object types that can be the target of the relationship. The only permitted values are referenceable object types."
                             }
                         },
@@ -1162,8 +1140,7 @@
                         ],
                         "additionalProperties": false
                     },
-                    "uniqueItems": true,
-                    "minItems": 1
+                    "uniqueItems": true
                 },
                 "labels": {
                     "type": "array",
@@ -1205,8 +1182,7 @@
                         ],
                         "additionalProperties": false
                     },
-                    "uniqueItems": true,
-                    "minItems": 1
+                    "uniqueItems": true
                 },
                 "references": {
                     "type": "array",
@@ -1230,8 +1206,7 @@
                                     "$ref": "#/definitions/QName"
                                 },
                                 "description": "Ordered QNames the reference is associated with.",
-                                "uniqueItems": true,
-                                "minItems": 1
+                                "uniqueItems": true
                             },
                             "referenceType": {
                                 "$ref": "#/definitions/referenceTypeQName"
@@ -1246,7 +1221,6 @@
                                 "items": {
                                     "$ref": "#/definitions/propertyObject"
                                 },
-                                "minItems": 1,
                                 "description": "Additional properties associated with the reference.",
                                 "uniqueItems": true
                             }
@@ -1300,8 +1274,7 @@
                         },
                         "additionalProperties": false
                     },
-                    "uniqueItems": true,
-                    "minItems": 1
+                    "uniqueItems": true
                 },
                 "facts": {
                     "type": "array",
@@ -1458,7 +1431,6 @@
                                 "items": {
                                     "$ref": "#/definitions/propertyObject"
                                 },
-                                "minItems": 1,
                                 "description": "Additional properties associated with the fact.",
                                 "uniqueItems": true
                             },
@@ -1501,8 +1473,7 @@
                         },
                         "additionalProperties": false
                     },
-                    "uniqueItems": true,
-                    "minItems": 1
+                    "uniqueItems": true
                 },
                 "factSources": {
                     "type": "array",
@@ -1545,15 +1516,13 @@
                                     ],
                                     "additionalProperties": false
                                 },
-                                "uniqueItems": true,
-                                "minItems": 1
+                                "uniqueItems": true
                             },
                             "properties": {
                                 "type": "array",
                                 "items": {
                                     "$ref": "#/definitions/propertyObject"
                                 },
-                                "minItems": 1,
                                 "description": "Additional properties associated with the factSource.",
                                 "uniqueItems": true
                             },
@@ -1569,8 +1538,7 @@
                         ],
                         "additionalProperties": false
                     },
-                    "uniqueItems": true,
-                    "minItems": 1
+                    "uniqueItems": true
                 },
                 "factMaps": {
                     "type": "array",
@@ -1597,8 +1565,7 @@
                         ],
                         "additionalProperties": false
                     },
-                    "uniqueItems": true,
-                    "minItems": 1
+                    "uniqueItems": true
                 },
                 "tableTemplates": {
                     "type": "array",
@@ -1814,8 +1781,7 @@
                         ],
                         "additionalProperties": false
                     },
-                    "uniqueItems": true,
-                    "minItems": 1
+                    "uniqueItems": true
                 },
                 "JSONTemplateMaps": {
                     "type": "array",
@@ -1894,8 +1860,7 @@
                         ],
                         "additionalProperties": false
                     },
-                    "uniqueItems": true,
-                    "minItems": 1
+                    "uniqueItems": true
                 },
                 "XMLTemplateMaps": {
                     "type": "array",
@@ -1987,8 +1952,7 @@
                         ],
                         "additionalProperties": false
                     },
-                    "uniqueItems": true,
-                    "minItems": 1
+                    "uniqueItems": true
                 },
                 "footnotes": {
                     "type": "array",
@@ -2029,8 +1993,7 @@
                         ],
                         "additionalProperties": false
                     },
-                    "uniqueItems": true,
-                    "minItems": 1
+                    "uniqueItems": true
                 },
                 "labelTypes": {
                     "type": "array",
@@ -2084,11 +2047,17 @@
                             "allowedObjects": {
                                 "type": "array",
                                 "items": {
-                                    "$ref": "#/definitions/referenceableObjectTypeQName"
+                                    "anyOf": [
+                                        {
+                                            "$ref": "#/definitions/referenceableObjectTypeQName"
+                                        },
+                                        {
+                                            "const": "xbrl:objectClass"
+                                        }
+                                    ]
                                 },
-                                "description": "A set of object type QNames defining the object type that labels of this type can be applied to. If omitted, the label object may be used with any referenceable object types.",
-                                "uniqueItems": true,
-                                "minItems": 1
+                                "description": "A set of object type QNames defining the object type that labels of this type can be applied to. The set may also contain xbrl:objectClass, for labels on object class names. If omitted, the label object may be used with any referenceable object types.",
+                                "uniqueItems": true
                             }
                         },
                         "required": [
@@ -2096,8 +2065,7 @@
                         ],
                         "additionalProperties": false
                     },
-                    "uniqueItems": true,
-                    "minItems": 1
+                    "uniqueItems": true
                 },
                 "referenceTypes": {
                     "type": "array",
@@ -2119,8 +2087,7 @@
                                     "$ref": "#/definitions/referenceableObjectTypeQName"
                                 },
                                 "description": "Defines a set of object type QNames representing the referenceable object types that may use the referenceType.",
-                                "uniqueItems": true,
-                                "minItems": 1
+                                "uniqueItems": true
                             },
                             "orderedProperties": {
                                 "type": "array",
@@ -2134,8 +2101,7 @@
                                 "items": {
                                     "$ref": "#/definitions/QName"
                                 },
-                                "description": "Defines a set of property type object QNames that must be included within a defined reference type.",
-                                "minItems": 1
+                                "description": "Defines a set of property type object QNames that must be included within a defined reference type."
                             }
                         },
                         "required": [
@@ -2143,8 +2109,7 @@
                         ],
                         "additionalProperties": false
                     },
-                    "uniqueItems": true,
-                    "minItems": 1
+                    "uniqueItems": true
                 },
                 "factLocatorTypes": {
                     "type": "array",
@@ -2152,8 +2117,7 @@
                     "items": {
                         "$ref": "#/definitions/factLocatorTypeObject"
                     },
-                    "uniqueItems": true,
-                    "minItems": 1
+                    "uniqueItems": true
                 },
                 "moduleTypes": {
                     "type": "array",
@@ -2198,8 +2162,7 @@
                         ],
                         "additionalProperties": false
                     },
-                    "uniqueItems": true,
-                    "minItems": 1
+                    "uniqueItems": true
                 },
                 "cubeTypes": {
                     "type": "array",
@@ -2219,8 +2182,7 @@
                                     "$ref": "#/definitions/dimensionQName"
                                 },
                                 "uniqueItems": true,
-                                "description": "Array of core dimension QNames that are allowed in cubes of this type. Only xbrl:concept, xbrl:period, xbrl:entity, xbrl:unit, and xbrl:language are valid. Concept is always assumed.",
-                                "minItems": 1
+                                "description": "Array of core dimension QNames that are allowed in cubes of this type. Only xbrl:concept, xbrl:period, xbrl:entity, xbrl:unit, and xbrl:language are valid. Concept is always assumed."
                             },
                             "coreDomainClasses": {
                                 "type": "array",
@@ -2228,8 +2190,7 @@
                                     "$ref": "#/definitions/domainClassQName"
                                 },
                                 "uniqueItems": true,
-                                "description": "Array of QNames referencing core domain class objects that indicate whether the domain property is required in the cubeDimension object. Valid values are xbrl:conceptDomain, xbrl:entityDomain, and xbrl:unitDomain. If specified, the domain property in cubeDimension becomes required for the referenced domain classes.",
-                                "minItems": 1
+                                "description": "Array of QNames referencing core domain class objects that indicate whether the domain property is required in the cubeDimension object. Valid values are xbrl:conceptDomain, xbrl:entityDomain, and xbrl:unitDomain. If specified, the domain property in cubeDimension becomes required for the referenced domain classes."
                             },
                             "cubeDimensionConstraints": {
                                 "type": "object",
@@ -2341,7 +2302,8 @@
                                 "properties": {
                                     "closed": {
                                         "type": "boolean",
-                                        "description": "If true, only networks listed in 'cubeNetworks' may be associated with cubes of this type. If false, other networks may be added. Defaults to true."
+                                        "description": "If true, only networks that match a cube network constraint in 'cubeNetworks' may be associated with cubes of this type; if 'cubeNetworks' is also empty, no networks may be associated. If false, other networks may be added. If absent, the value of the base cube type is used, or false where there is none.",
+                                        "default": false
                                     },
                                     "cubeNetworks": {
                                         "type": "array",
@@ -2367,15 +2329,13 @@
                                                     "type": "integer",
                                                     "minimum": 0,
                                                     "description": "Maximum number of networks matching this criterion that may appear in cubes of this type. If absent, no upper limit applies."
-                                                },
-                                                "additionalProperties": false
+                                                }
                                             },
                                             "required": [
                                                 "relationshipType"
                                             ],
                                             "additionalProperties": false
-                                        },
-                                        "minItems": 1
+                                        }
                                     }
                                 },
                                 "additionalProperties": false
@@ -2389,8 +2349,7 @@
                         ],
                         "additionalProperties": false
                     },
-                    "uniqueItems": true,
-                    "minItems": 1
+                    "uniqueItems": true
                 },
                 "dataTypes": {
                     "type": "array",
@@ -2464,7 +2423,7 @@
                             },
                             "allowedObjects": {
                                 "type": "array",
-                                "description": "Set of object type QNames where the datatype can be used as the value of the dataType property. If this property is omitted, the datatype can be used with any object that has a dataType property. The allowed objects are limited to xbrl:conceptObject, xbrl:domainClassObject, xbrl:cubeDimension, xbrl:transformObject, xbrl:collectionTypeObject, xbrl:propertyTypeObject, xbrl:dimensionConstraintObject, xbrl:impliedObjectObject, or xbrl:cubeNetworkConstraintObject.",
+                                "description": "Set of object type QNames where the datatype can be used as the value of the dataType property. If this property is omitted, the datatype can be used with any object that has a dataType property. The allowed objects are limited to xbrl:conceptObject, xbrl:domainClassObject, xbrl:cubeDimension, xbrl:transformObject, xbrl:collectionTypeObject, xbrl:propertyTypeObject, xbrl:dimensionConstraintObject, xbrl:domainItemNamespaceObject, or xbrl:cubeNetworkConstraintObject.",
                                 "items": {
                                     "type": "string",
                                     "xbrlType": "objectTypeQName",
@@ -2476,12 +2435,11 @@
                                         "xbrl:collectionTypeObject",
                                         "xbrl:propertyTypeObject",
                                         "xbrl:dimensionConstraintObject",
-                                        "xbrl:impliedObjectObject",
+                                        "xbrl:domainItemNamespaceObject",
                                         "xbrl:cubeNetworkConstraintObject"
                                     ]
                                 },
-                                "uniqueItems": true,
-                                "minItems": 1
+                                "uniqueItems": true
                             }
                         },
                         "required": [
@@ -2490,8 +2448,7 @@
                         ],
                         "additionalProperties": false
                     },
-                    "uniqueItems": true,
-                    "minItems": 1
+                    "uniqueItems": true
                 },
                 "collectionTypes": {
                     "type": "array",
@@ -2503,9 +2460,9 @@
                                 "$ref": "#/definitions/QName",
                                 "description": "QName that uniquely identifies the collectionType object."
                             },
-                            "dataType": {
+                            "valueType": {
                                 "$ref": "#/definitions/dataTypeQName",
-                                "description": "QNamee specifying the datatype allowed as members of the collection."
+                                "description": "QName of the scalar datatype of the values in the collection."
                             },
                             "uniqueValues": {
                                 "type": "boolean",
@@ -2518,22 +2475,22 @@
                             "maxItems": {
                                 "type": "integer",
                                 "minimum": 0,
-                                "description": "Maximum number of items allowed in the collection."
+                                "description": "Maximum number of items allowed in the collection. If absent, there is no upper limit."
                             },
                             "minItems": {
                                 "type": "integer",
                                 "minimum": 0,
-                                "description": "Minimum number of items required in the collection."
+                                "default": 0,
+                                "description": "Minimum number of items required in the collection. Defaults to 0."
                             }
                         },
                         "required": [
                             "name",
-                            "dataType"
+                            "valueType"
                         ],
                         "additionalProperties": false
                     },
-                    "uniqueItems": true,
-                    "minItems": 1
+                    "uniqueItems": true
                 },
                 "namespacePrefixes": {
                     "type": "array",
@@ -2554,7 +2511,6 @@
                                     "description": "A valid xs:NCName prefix string."
                                 },
                                 "uniqueItems": true,
-                                "minItems": 1,
                                 "description": "An ordered set of preferred prefix xs:NCName for the namespace. The first item is the preferred prefix."
                             }
                         },
@@ -2564,35 +2520,34 @@
                         ],
                         "additionalProperties": false
                     },
-                    "uniqueItems": true,
-                    "minItems": 1
+                    "uniqueItems": true
                 },
-                "impliedObjects": {
+                "domainItemNamespaces": {
                     "type": "array",
-                    "description": "Array of impliedObject entries defining objects that are implicitly available in the model by virtue of their namespace.",
+                    "description": "Array of domain item namespace objects, each defining a namespace whose names resolve to implied domain items: objects that are implicitly available in the model by virtue of their namespace.",
                     "items": {
                         "type": "object",
                         "properties": {
                             "name": {
                                 "$ref": "#/definitions/QName",
-                                "description": "The name of the implied object definition. The local name is not used for resolution; only the namespace URI is relevant."
+                                "description": "The name of the domain item namespace object. The local name is not used for resolution; only the namespace URI is relevant."
                             },
                             "namespace": {
                                 "type": "string",
                                 "format": "uri",
-                                "description": "The namespace URI that defines the implied object namespace. Any QName with this namespace is considered to resolve to an implied object of the type defined by this entry."
+                                "description": "The namespace URI whose names resolve to implied domain items. Any QName with this namespace resolves to an implied domain item of the type defined by this entry."
                             },
                             "domainClass": {
                                 "$ref": "#/definitions/QName",
-                                "description": "The domain class that the implied object belongs to."
+                                "description": "The domain class that the implied domain items belong to."
                             },
                             "objectType": {
                                 "$ref": "#/definitions/QName",
-                                "description": "The object type that the implied object represents."
+                                "description": "The object type of the implied domain items."
                             },
                             "localNameConstraint": {
                                 "$ref": "#/definitions/dataTypeQName",
-                                "description": "Optional QName referencing a dataType or collectionType object that constrains the data type of the implied object's local name."
+                                "description": "Optional QName referencing a dataType or collectionType object that constrains the data type of each implied domain item's local name."
                             }
                         },
                         "required": [
@@ -2603,8 +2558,7 @@
                         ],
                         "additionalProperties": false
                     },
-                    "uniqueItems": true,
-                    "minItems": 1
+                    "uniqueItems": true
                 },
                 "transforms": {
                     "type": "array",
@@ -2629,8 +2583,7 @@
                         ],
                         "additionalProperties": false
                     },
-                    "uniqueItems": true,
-                    "minItems": 1
+                    "uniqueItems": true
                 },
                 "layouts": {
                     "type": "array",
@@ -2698,7 +2651,6 @@
                                     "additionalProperties": false
                                 },
                                 "uniqueItems": true,
-                                "minItems": 1,
                                 "description": "The dataTable object defines a table structure based on the data contained in a cube object. The data table object defines how a multidimensional structure is laid out into a two-dimensional structure based on the dimensions in a taxonomy defined cube or based on a fixed grid structure."
                             }
                         },
@@ -2719,7 +2671,7 @@
             "description": "The property object instantiates a model-defined property. The property value is constrained by the datatype of the property type object, which may be a scalar type or a collection type object. The property type object may also restrict the object types that a property can be used with.",
             "type": "object",
             "properties": {
-                "property": {
+                "propertyType": {
                     "$ref": "#/definitions/propertyTypeQName"
                 },
                 "value": {
@@ -2727,7 +2679,7 @@
                 }
             },
             "required": [
-                "property",
+                "propertyType",
                 "value"
             ],
             "additionalProperties": false,
@@ -2735,7 +2687,7 @@
                 {
                     "if": {
                         "properties": {
-                            "property": {
+                            "propertyType": {
                                 "const": "xbrla:balance"
                             }
                         }
@@ -2755,7 +2707,7 @@
                 {
                     "if": {
                         "properties": {
-                            "property": {
+                            "propertyType": {
                                 "const": "xbrla:intervalOfMeasurement"
                             }
                         }
@@ -2773,7 +2725,7 @@
                 {
                     "if": {
                         "properties": {
-                            "property": {
+                            "propertyType": {
                                 "const": "xbrla:timeSeriesType"
                             }
                         }
@@ -2793,7 +2745,7 @@
                 {
                     "if": {
                         "properties": {
-                            "property": {
+                            "propertyType": {
                                 "const": "xbrla:intervalConvention"
                             }
                         }
@@ -2813,7 +2765,7 @@
                 {
                     "if": {
                         "properties": {
-                            "property": {
+                            "propertyType": {
                                 "const": "xbrla:completeTimeSeries"
                             }
                         }
@@ -2829,7 +2781,7 @@
                 {
                     "if": {
                         "properties": {
-                            "property": {
+                            "propertyType": {
                                 "const": "xbrla:excludedIntervals"
                             }
                         }
@@ -2865,8 +2817,7 @@
                     "description": "Array of axis header objects that define the dimensions and labels for the axis.",
                     "items": {
                         "$ref": "#/definitions/axisHeaderObject"
-                    },
-                    "minItems": 1
+                    }
                 },
                 "axisLabelsGroup": {
                     "type": "object",
@@ -2943,8 +2894,7 @@
                     "description": "Array of grid header objects that define additional header rows or columns for grid layouts, providing labels and structure beyond axisIds.",
                     "items": {
                         "$ref": "#/definitions/gridHeaderObject"
-                    },
-                    "minItems": 1
+                    }
                 }
             },
             "anyOf": [
@@ -3277,16 +3227,14 @@
                     "items": {
                         "$ref": "#/definitions/propertyTypeQName"
                     },
-                    "description": "Property types that must be present on the object type.",
-                    "minItems": 1
+                    "description": "Property types that must be present on the object type."
                 },
                 "optionalProperties": {
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/propertyTypeQName"
                     },
-                    "description": "Property types that may be present on the object type, in addition to the required properties.",
-                    "minItems": 1
+                    "description": "Property types that may be present on the object type, in addition to the required properties."
                 },
                 "additionalPropertiesAllowed": {
                     "type": "boolean",
@@ -3407,11 +3355,6 @@
             "xbrlType": "quantityTypeQName",
             "description": "QName that references a quantity type object defined in the xbrlModel."
         },
-        "unitStringRepresentation": {
-            "type": "string",
-            "pattern": "^([A-Za-z_][A-Za-z0-9_.-]*:[A-Za-z_][A-Za-z0-9_.-]*)(\\*[A-Za-z_][A-Za-z0-9_.-]*:[A-Za-z_][A-Za-z0-9_.-]*)*$|^([A-Za-z_][A-Za-z0-9_.-]*:[A-Za-z_][A-Za-z0-9_.-]*|\\([A-Za-z_][A-Za-z0-9_.-]*:[A-Za-z_][A-Za-z0-9_.-]*(\\*[A-Za-z_][A-Za-z0-9_.-]*:[A-Za-z_][A-Za-z0-9_.-]*)+\\))/([A-Za-z_][A-Za-z0-9_.-]*:[A-Za-z_][A-Za-z0-9_.-]*|\\([A-Za-z_][A-Za-z0-9_.-]*:[A-Za-z_][A-Za-z0-9_.-]*(\\*[A-Za-z_][A-Za-z0-9_.-]*:[A-Za-z_][A-Za-z0-9_.-]*)+\\))$",
-            "description": "A unit string representation as defined in OIM Common §3.4. Must consist only of QNames (prefix:localname), '*' (multiplication), '/' (division), and '()' (grouping parentheses). No whitespace is permitted. Valid forms: a single QName (e.g. 'iso4217:EUR'), QNames joined by '*' (e.g. 'utr:m*utr:m'), or a numerator group '/' denominator group where each group is either a single QName or a parenthesised '*'-separated list of two or more QNames (e.g. 'utr:kg/(utr:m*utr:m)')."
-        },
         "footnoteTypeQName": {
             "$ref": "#/definitions/QName",
             "xbrlType": "footnoteTypeQName",
@@ -3502,7 +3445,7 @@
                 "xbrl:labelObject",
                 "xbrl:importTaxonomyObject",
                 "xbrl:namespacePrefixObject",
-                "xbrl:impliedObjectObject"
+                "xbrl:domainItemNamespaceObject"
             ]
         },
         "SQName": {
@@ -3671,8 +3614,7 @@
                         "$ref": "#/definitions/QName"
                     },
                     "uniqueItems": true,
-                    "description": "Set of property QNames that MUST appear on every fact Locator of this type.",
-                    "minItems": 1
+                    "description": "Set of property QNames that MUST appear on every fact Locator of this type."
                 },
                 "optionalProperties": {
                     "type": "array",
@@ -3680,8 +3622,7 @@
                         "$ref": "#/definitions/QName"
                     },
                     "uniqueItems": true,
-                    "description": "Set of property QNames that MAY appear on a source locator of this type, in addition to the required properties.",
-                    "minItems": 1
+                    "description": "Set of property QNames that MAY appear on a source locator of this type, in addition to the required properties."
                 },
                 "additionalPropertiesAllowed": {
                     "type": "boolean",
