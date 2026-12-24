@@ -211,7 +211,7 @@ def resolveFact(txmyMdl, txmyObj, fact):
             # QName that happens to match a concept or network.
             dimObj = txmyMdl.namedObjects.get(dimName)
             if not isinstance(dimObj, XbrlDimension):
-                txmyMdl.error("oimte:invalidQNameReference",
+                txmyMdl.error("oimte:unresolvedObjectReference" if dimObj is None else "oimte:invalidQNameReference",
                               _("Fact %(name)s uses dimension %(qname)s which is not defined as a dimension object in the taxonomy."),
                               xbrlObject=fact, name=fact.name, qname=dimName)
                 fact._xValid = INVALID

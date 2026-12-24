@@ -302,7 +302,7 @@ def validateAndResolveValueSources(
       * ``oimte:factValueLocatorRequiredForValueSources`` - fact uses
         a ``valueSource`` but no ``factLocatorType`` could be resolved via
         the source → factSource → factMap → factLocatorType chain.
-      * ``oimte:invalidQNameReference`` - ``factLocatorType`` QName does not
+      * ``oimte:unresolvedObjectReference`` - ``factLocatorType`` QName does not
         resolve to a ``XbrlFactLocatorType`` object.
       * ``oimte:invalidObjectType`` - the referenced object is not a
         ``XbrlFactLocatorType``.
@@ -366,7 +366,7 @@ def validateAndResolveValueSources(
         )
         if not validTransform:
             compMdl.error(
-                "oimte:invalidQNameReference",
+                "oimte:unresolvedObjectReference",
                 _("Fact %(fact)s transformation %(t)s does not "
                   "resolve to a known transformation."),
                 xbrlObject=fact,
@@ -400,7 +400,7 @@ def validateAndResolveValueSources(
             )
         else:
             compMdl.error(
-                "oimte:invalidQNameReference",
+                "oimte:unresolvedObjectReference",
                 _("Fact %(fact)s factLocatorType %(name)s does not "
                   "resolve to any factLocatorType object."),
                 xbrlObject=fact,

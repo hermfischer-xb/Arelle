@@ -96,7 +96,8 @@ def validateCubeTypeFamily(compMdl, module, oimFile, *, assertObjectType, valida
                             if endPtCnstrObj.objectType:
                                 if endPtCnstrObj.objectType not in referencableObjectTypes:
                                     if compMdl.namedObjects.get(endPtCnstrObj.objectType) is None:
-                                        emit_error(compMdl, "oimte:invalidQNameReference",
+                                        # an object class name, not an object reference (tavi-01 §Model types)
+                                        emit_error(compMdl, "oimte:unknownObjectTypeQName",
                                                    _("The cube type %(name)s, cubeNetworkConstraints/cubeNetworks/relationshipType %(relType)s endpoint objectType %(objType)s is not defined."),
                                                    xbrlObject=cubeType, name=name,
                                                    relType=cubeNtwkCnstrObj.relationshipType, objType=endPtCnstrObj.objectType)
@@ -120,7 +121,7 @@ def validateCubeTypeFamily(compMdl, module, oimFile, *, assertObjectType, valida
                 for i, propTpQn in enumerate(getattr(propConstr, ra) or ()):
                     propTypeObj = compMdl.namedObjects.get(propTpQn)
                     if propTypeObj is None:
-                        emit_error(compMdl, "oimte:invalidQNameReference",
+                        emit_error(compMdl, "oimte:unresolvedObjectReference",
                                    _("The cube type %(name)s, %(path)s/%(ra)s[%(i)s], references undefined propertyType %(qname)s."),
                                    xbrlObject=cubeType, name=name, path=path, ra=ra, i=i, qname=propTpQn)
                     elif not isinstance(propTypeObj, XbrlPropertyType):
@@ -129,7 +130,7 @@ def validateCubeTypeFamily(compMdl, module, oimFile, *, assertObjectType, valida
                                    xbrlObject=cubeType, name=name, path=path, ra=ra, i=i, qname=propTpQn)
         if cubeType.baseCubeType is not None:
             if cubeType.baseCubeType not in compMdl.namedObjects:
-                emit_error(compMdl, "oimte:invalidQNameReference",
+                emit_error(compMdl, "oimte:unresolvedObjectReference",
                            _("The cube type %(name)s, specifies base cube type %(base)s which is not defined."),
                            xbrlObject=cubeType, name=name, base=cubeType.baseCubeType)
             else:

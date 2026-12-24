@@ -317,7 +317,7 @@ def _isConsistentValuePair(v1, d1, v2, d2):
 
 
 def validateCubeDuplicates(compMdl, cubeObj):
-    """Emit oime:disallowedDuplicateFacts when facts collapsing to the same
+    """Emit oimte:disallowedDuplicateFacts when facts collapsing to the same
     cube cell violate the effective duplicate policy.
     """
     cellFacts = getattr(cubeObj, "_cellFacts", None)
@@ -360,7 +360,7 @@ def validateCubeDuplicates(compMdl, cubeObj):
         if violates:
             factNames = sorted({getattr(f, "name", None) for f in entries})
             compMdl.error(
-                "oime:disallowedDuplicateFacts",
+                "oimte:disallowedDuplicateFacts",
                 _("Cube %(cube)s with duplicateFacts policy '%(policy)s' has prohibited "
                   "duplicate facts %(facts)s at cell %(cell)s."),
                 xbrlObject=cubeObj,

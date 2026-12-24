@@ -125,7 +125,7 @@
                     },
                     {
                         "source": "oimte:OIMErrorClassDomain",
-                        "target": "oimte:domainNetworkUsedOnPeriodDimension",
+                        "target": "oimte:domainUsedOnPeriodDimension",
                         "order": 14.5
                     },
                     {
@@ -609,7 +609,7 @@
                 ]
             },
             {
-                "name": "oimte:domainNetworkUsedOnPeriodDimension",
+                "name": "oimte:domainUsedOnPeriodDimension",
                 "domainClasses": [
                     "oimte:OIMErrorClassDomain"
                 ],
@@ -1009,7 +1009,43 @@
                 ]
             },
             {
-                "name": "oimte:illegalConstraint",
+                "name": "oimte:invalidDatatypeRestriction",
+                "domainClasses": [
+                    "oimte:OIMErrorClassDomain"
+                ],
+                "properties": [
+                    {
+                        "property": "xbrl:severity",
+                        "value": "error"
+                    }
+                ]
+            },
+            {
+                "name": "oimte:unresolvedObjectReference",
+                "domainClasses": [
+                    "oimte:OIMErrorClassDomain"
+                ],
+                "properties": [
+                    {
+                        "property": "xbrl:severity",
+                        "value": "error"
+                    }
+                ]
+            },
+            {
+                "name": "oimte:unknownObjectTypeQName",
+                "domainClasses": [
+                    "oimte:OIMErrorClassDomain"
+                ],
+                "properties": [
+                    {
+                        "property": "xbrl:severity",
+                        "value": "error"
+                    }
+                ]
+            },
+            {
+                "name": "oimte:disallowedDuplicateFacts",
                 "domainClasses": [
                     "oimte:OIMErrorClassDomain"
                 ],
@@ -2799,7 +2835,7 @@
                     },
                     {
                         "source": "oimte:CubeDimensionErrors",
-                        "target": "oimte:domainNetworkUsedOnPeriodDimension",
+                        "target": "oimte:domainUsedOnPeriodDimension",
                         "order": 4
                     },
                     {
@@ -3385,7 +3421,7 @@
                     },
                     {
                         "source": "xbrl:cubeDimensionObject",
-                        "target": "oimte:domainNetworkUsedOnPeriodDimension",
+                        "target": "oimte:domainUsedOnPeriodDimension",
                         "order": 4
                     },
                     {
@@ -3960,7 +3996,7 @@
                 "labelType": "xbrl:iconLabel"
             },
             {
-                "forObject": "oimte:domainNetworkUsedOnPeriodDimension",
+                "forObject": "oimte:domainUsedOnPeriodDimension",
                 "language": "en",
                 "value": "Domain Network Used on Period Dimension",
                 "labelType": "xbrl:label"
@@ -4056,7 +4092,7 @@
                 "labelType": "xbrl:errorMessage"
             },
             {
-                "forObject": "oimte:domainNetworkUsedOnPeriodDimension",
+                "forObject": "oimte:domainUsedOnPeriodDimension",
                 "language": "en",
                 "value": "The cube dimension property domainNetwork or domainDataType is not valid when used on the period dimension in cube '{cubeName}'.",
                 "labelType": "xbrl:errorMessage"
@@ -5298,7 +5334,7 @@
                 "labelType": "xbrl:documentation"
             },
             {
-                "forObject": "oimte:domainNetworkUsedOnPeriodDimension",
+                "forObject": "oimte:domainUsedOnPeriodDimension",
                 "language": "en",
                 "value": "This error is generated when a cube uses a domain property or domainDataType on the period dimension. The period dimension is a built in typed dimension and does not support domain assignments, so including a domain property results in an error.",
                 "labelType": "xbrl:documentation"
@@ -8088,9 +8124,9 @@
                 ]
             },
             {
-                "name": "oimte:domainNetworkUsedOnPeriodDimensionReference",
+                "name": "oimte:domainUsedOnPeriodDimensionReference",
                 "forObjects": [
-                    "oimte:domainNetworkUsedOnPeriodDimension",
+                    "oimte:domainUsedOnPeriodDimension",
                     "oimte:invalidCubeDimensionDomainName"
                 ],
                 "referenceType": "xbrl:conformanceTestReference",
@@ -8117,7 +8153,7 @@
             {
                 "name": "oimte:domainDataTypeUsedOnPeriodDimensionReference",
                 "forObjects": [
-                    "oimte:domainNetworkUsedOnPeriodDimension"
+                    "oimte:domainUsedOnPeriodDimension"
                 ],
                 "referenceType": "xbrl:conformanceTestReference",
                 "language": "en",
@@ -18543,9 +18579,9 @@
                 ]
             },
             {
-                "name": "oimte:domainNetworkUsedOnPeriodDimensionSpecReference",
+                "name": "oimte:domainUsedOnPeriodDimensionSpecReference",
                 "forObjects": [
-                    "oimte:domainNetworkUsedOnPeriodDimension"
+                    "oimte:domainUsedOnPeriodDimension"
                 ],
                 "referenceType": "xbrl:specificationErrorReference",
                 "language": "en",
@@ -18557,9 +18593,9 @@
                 ]
             },
             {
-                "name": "oimte:domainNetworkUsedOnPeriodDimensionSpecReference2",
+                "name": "oimte:domainUsedOnPeriodDimensionSpecReference2",
                 "forObjects": [
-                    "oimte:domainNetworkUsedOnPeriodDimension"
+                    "oimte:domainUsedOnPeriodDimension"
                 ],
                 "referenceType": "xbrl:specificationErrorReference",
                 "language": "en",
@@ -21903,9 +21939,9 @@
                 ]
             },
             {
-                "name": "oimte:illegalConstraintLengthConflictReference",
+                "name": "oimte:invalidDatatypeRestrictionLengthConflictReference",
                 "forObjects": [
-                    "oimte:illegalConstraint"
+                    "oimte:invalidDatatypeRestriction"
                 ],
                 "referenceType": "xbrl:conformanceTestReference",
                 "language": "en",
@@ -21929,9 +21965,9 @@
                 ]
             },
             {
-                "name": "oimte:illegalConstraintMinLengthConflictReference",
+                "name": "oimte:invalidDatatypeRestrictionMinLengthConflictReference",
                 "forObjects": [
-                    "oimte:illegalConstraint"
+                    "oimte:invalidDatatypeRestriction"
                 ],
                 "referenceType": "xbrl:conformanceTestReference",
                 "language": "en",
@@ -21955,9 +21991,9 @@
                 ]
             },
             {
-                "name": "oimte:illegalConstraintMinLengthNarrowedReference",
+                "name": "oimte:invalidDatatypeRestrictionMinLengthNarrowedReference",
                 "forObjects": [
-                    "oimte:illegalConstraint"
+                    "oimte:invalidDatatypeRestriction"
                 ],
                 "referenceType": "xbrl:conformanceTestReference",
                 "language": "en",
@@ -21981,9 +22017,9 @@
                 ]
             },
             {
-                "name": "oimte:illegalConstraintMaxLengthConflictReference",
+                "name": "oimte:invalidDatatypeRestrictionMaxLengthConflictReference",
                 "forObjects": [
-                    "oimte:illegalConstraint"
+                    "oimte:invalidDatatypeRestriction"
                 ],
                 "referenceType": "xbrl:conformanceTestReference",
                 "language": "en",
@@ -22007,9 +22043,9 @@
                 ]
             },
             {
-                "name": "oimte:illegalConstraintMinInclusiveConflictReference",
+                "name": "oimte:invalidDatatypeRestrictionMinInclusiveConflictReference",
                 "forObjects": [
-                    "oimte:illegalConstraint"
+                    "oimte:invalidDatatypeRestriction"
                 ],
                 "referenceType": "xbrl:conformanceTestReference",
                 "language": "en",
@@ -22033,9 +22069,9 @@
                 ]
             },
             {
-                "name": "oimte:illegalConstraintMaxInclusiveConflictReference",
+                "name": "oimte:invalidDatatypeRestrictionMaxInclusiveConflictReference",
                 "forObjects": [
-                    "oimte:illegalConstraint"
+                    "oimte:invalidDatatypeRestriction"
                 ],
                 "referenceType": "xbrl:conformanceTestReference",
                 "language": "en",
@@ -22059,9 +22095,9 @@
                 ]
             },
             {
-                "name": "oimte:illegalConstraintMinExclusiveConflictReference",
+                "name": "oimte:invalidDatatypeRestrictionMinExclusiveConflictReference",
                 "forObjects": [
-                    "oimte:illegalConstraint"
+                    "oimte:invalidDatatypeRestriction"
                 ],
                 "referenceType": "xbrl:conformanceTestReference",
                 "language": "en",
@@ -22085,9 +22121,9 @@
                 ]
             },
             {
-                "name": "oimte:illegalConstraintMaxExclusiveConflictReference",
+                "name": "oimte:invalidDatatypeRestrictionMaxExclusiveConflictReference",
                 "forObjects": [
-                    "oimte:illegalConstraint"
+                    "oimte:invalidDatatypeRestriction"
                 ],
                 "referenceType": "xbrl:conformanceTestReference",
                 "language": "en",
@@ -22111,9 +22147,9 @@
                 ]
             },
             {
-                "name": "oimte:illegalConstraintTotalDigitsConflictReference",
+                "name": "oimte:invalidDatatypeRestrictionTotalDigitsConflictReference",
                 "forObjects": [
-                    "oimte:illegalConstraint"
+                    "oimte:invalidDatatypeRestriction"
                 ],
                 "referenceType": "xbrl:conformanceTestReference",
                 "language": "en",
@@ -22137,9 +22173,9 @@
                 ]
             },
             {
-                "name": "oimte:illegalConstraintFractionDigitsConflictReference",
+                "name": "oimte:invalidDatatypeRestrictionFractionDigitsConflictReference",
                 "forObjects": [
-                    "oimte:illegalConstraint"
+                    "oimte:invalidDatatypeRestriction"
                 ],
                 "referenceType": "xbrl:conformanceTestReference",
                 "language": "en",
@@ -22163,9 +22199,9 @@
                 ]
             },
             {
-                "name": "oimte:illegalConstraintWhiteSpaceConflictReference",
+                "name": "oimte:invalidDatatypeRestrictionWhiteSpaceConflictReference",
                 "forObjects": [
-                    "oimte:illegalConstraint"
+                    "oimte:invalidDatatypeRestriction"
                 ],
                 "referenceType": "xbrl:conformanceTestReference",
                 "language": "en",
@@ -22189,9 +22225,9 @@
                 ]
             },
             {
-                "name": "oimte:illegalConstraintEnumerationConflictReference",
+                "name": "oimte:invalidDatatypeRestrictionEnumerationConflictReference",
                 "forObjects": [
-                    "oimte:illegalConstraint"
+                    "oimte:invalidDatatypeRestriction"
                 ],
                 "referenceType": "xbrl:conformanceTestReference",
                 "language": "en",
@@ -22215,9 +22251,9 @@
                 ]
             },
             {
-                "name": "oimte:illegalConstraintLengthValidReference",
+                "name": "oimte:invalidDatatypeRestrictionLengthValidReference",
                 "forObjects": [
-                    "oimte:illegalConstraint"
+                    "oimte:invalidDatatypeRestriction"
                 ],
                 "referenceType": "xbrl:conformanceTestReference",
                 "language": "en",
@@ -22241,9 +22277,9 @@
                 ]
             },
             {
-                "name": "oimte:illegalConstraintMinLengthValidReference",
+                "name": "oimte:invalidDatatypeRestrictionMinLengthValidReference",
                 "forObjects": [
-                    "oimte:illegalConstraint"
+                    "oimte:invalidDatatypeRestriction"
                 ],
                 "referenceType": "xbrl:conformanceTestReference",
                 "language": "en",
@@ -22267,9 +22303,9 @@
                 ]
             },
             {
-                "name": "oimte:illegalConstraintMinLengthNarrowedValidReference",
+                "name": "oimte:invalidDatatypeRestrictionMinLengthNarrowedValidReference",
                 "forObjects": [
-                    "oimte:illegalConstraint"
+                    "oimte:invalidDatatypeRestriction"
                 ],
                 "referenceType": "xbrl:conformanceTestReference",
                 "language": "en",
@@ -22293,9 +22329,9 @@
                 ]
             },
             {
-                "name": "oimte:illegalConstraintMaxLengthValidReference",
+                "name": "oimte:invalidDatatypeRestrictionMaxLengthValidReference",
                 "forObjects": [
-                    "oimte:illegalConstraint"
+                    "oimte:invalidDatatypeRestriction"
                 ],
                 "referenceType": "xbrl:conformanceTestReference",
                 "language": "en",
@@ -22319,9 +22355,9 @@
                 ]
             },
             {
-                "name": "oimte:illegalConstraintMinInclusiveValidReference",
+                "name": "oimte:invalidDatatypeRestrictionMinInclusiveValidReference",
                 "forObjects": [
-                    "oimte:illegalConstraint"
+                    "oimte:invalidDatatypeRestriction"
                 ],
                 "referenceType": "xbrl:conformanceTestReference",
                 "language": "en",
@@ -22345,9 +22381,9 @@
                 ]
             },
             {
-                "name": "oimte:illegalConstraintMaxInclusiveValidReference",
+                "name": "oimte:invalidDatatypeRestrictionMaxInclusiveValidReference",
                 "forObjects": [
-                    "oimte:illegalConstraint"
+                    "oimte:invalidDatatypeRestriction"
                 ],
                 "referenceType": "xbrl:conformanceTestReference",
                 "language": "en",
@@ -22371,9 +22407,9 @@
                 ]
             },
             {
-                "name": "oimte:illegalConstraintMinExclusiveValidReference",
+                "name": "oimte:invalidDatatypeRestrictionMinExclusiveValidReference",
                 "forObjects": [
-                    "oimte:illegalConstraint"
+                    "oimte:invalidDatatypeRestriction"
                 ],
                 "referenceType": "xbrl:conformanceTestReference",
                 "language": "en",
@@ -22397,9 +22433,9 @@
                 ]
             },
             {
-                "name": "oimte:illegalConstraintMaxExclusiveValidReference",
+                "name": "oimte:invalidDatatypeRestrictionMaxExclusiveValidReference",
                 "forObjects": [
-                    "oimte:illegalConstraint"
+                    "oimte:invalidDatatypeRestriction"
                 ],
                 "referenceType": "xbrl:conformanceTestReference",
                 "language": "en",
@@ -22423,9 +22459,9 @@
                 ]
             },
             {
-                "name": "oimte:illegalConstraintTotalDigitsValidReference",
+                "name": "oimte:invalidDatatypeRestrictionTotalDigitsValidReference",
                 "forObjects": [
-                    "oimte:illegalConstraint"
+                    "oimte:invalidDatatypeRestriction"
                 ],
                 "referenceType": "xbrl:conformanceTestReference",
                 "language": "en",
@@ -22449,9 +22485,9 @@
                 ]
             },
             {
-                "name": "oimte:illegalConstraintFractionDigitsValidReference",
+                "name": "oimte:invalidDatatypeRestrictionFractionDigitsValidReference",
                 "forObjects": [
-                    "oimte:illegalConstraint"
+                    "oimte:invalidDatatypeRestriction"
                 ],
                 "referenceType": "xbrl:conformanceTestReference",
                 "language": "en",
@@ -22475,9 +22511,9 @@
                 ]
             },
             {
-                "name": "oimte:illegalConstraintWhiteSpaceValidReference",
+                "name": "oimte:invalidDatatypeRestrictionWhiteSpaceValidReference",
                 "forObjects": [
-                    "oimte:illegalConstraint"
+                    "oimte:invalidDatatypeRestriction"
                 ],
                 "referenceType": "xbrl:conformanceTestReference",
                 "language": "en",
@@ -22501,9 +22537,9 @@
                 ]
             },
             {
-                "name": "oimte:illegalConstraintEnumerationValidReference",
+                "name": "oimte:invalidDatatypeRestrictionEnumerationValidReference",
                 "forObjects": [
-                    "oimte:illegalConstraint"
+                    "oimte:invalidDatatypeRestriction"
                 ],
                 "referenceType": "xbrl:conformanceTestReference",
                 "language": "en",
@@ -22527,9 +22563,9 @@
                 ]
             },
             {
-                "name": "oimte:illegalConstraintSpecReference",
+                "name": "oimte:invalidDatatypeRestrictionSpecReference",
                 "forObjects": [
-                    "oimte:illegalConstraint"
+                    "oimte:invalidDatatypeRestriction"
                 ],
                 "referenceType": "xbrl:specificationErrorReference",
                 "language": "en",

@@ -557,7 +557,7 @@ def validateQNameReference(compMdl, contextObj, propName, objType=None, msgCode=
         if compMdl.isImpliedObject(qnRef):
             _validateImpliedObjectLocalName(compMdl, contextObj, qnRef)
             return None  # implied objects are valid but not in namedObjects
-        emit_error(compMdl, undefinedMsgCode or msgCode or "oimte:invalidQNameReference",
+        emit_error(compMdl, undefinedMsgCode or msgCode or "oimte:unresolvedObjectReference",
                    undefinedMessage or _("%(parentType)s %(parentName)s property %(propName)s references undefined QName '%(qnRef)s'"),
                    **messageArgs)
         return None
@@ -602,7 +602,7 @@ def validateValue(compMdl, module, obj, value, dataTypeQn, pathElt, msgCode):
             itemCount = len(value)
             if ((minItems is not None and itemCount < minItems) or
                 (maxItems is not None and itemCount > maxItems)):
-                emit_error(compMdl, "oimte:invalidNumberOfItemsInCollection",
+                emit_error(compMdl, msgCode, # tavi-01: a collection error is reported where the value is used
                            _("Value has %(itemCount)s item(s) but collectionType %(collectionType)s allows minItems %(minItems)s and maxItems %(maxItems)s."),
                            xbrlObject=obj, collectionType=dataTypeObj.name,
                            itemCount=itemCount, minItems=minItems, maxItems=maxItems)
@@ -618,7 +618,7 @@ def validateValue(compMdl, module, obj, value, dataTypeQn, pathElt, msgCode):
                         break
                     uniqueValues.add(key)
                 if hasDuplicate:
-                    emit_error(compMdl, "oimte:duplicateItemsInCollection",
+                    emit_error(compMdl, msgCode,
                                _("CollectionType %(collectionType)s requires unique values but duplicate items were found."),
                                xbrlObject=obj, collectionType=dataTypeObj.name)
                     return (INVALID, None)
@@ -723,7 +723,7 @@ def validateProperties(compMdl, oimFile, module, obj):
         propTypeObj = compMdl.namedObjects.get(propTypeQn)
         if not isinstance(propTypeObj, XbrlPropertyType):
             if propTypeObj is None:
-                compMdl.error("oimte:invalidQNameReference",
+                compMdl.error("oimte:unresolvedObjectReference",
                           _("%(parentObjName)s %(parentName)s property %(name)s has undefined propertyType %(propertyType)s"),
                           file=oimFile, parentObjName=objType(obj), parentName=parentName,
                           name=propTypeQn, propertyType=propTypeQn)
@@ -826,7 +826,7 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
         for ntwrkQn in compMdl.effectiveCubeNetworks(cubeObj):
             ntwk = compMdl.namedObjects.get(ntwrkQn)
             if ntwk is None:
-                compMdl.error("oimte:invalidQNameReference",
+                compMdl.error("oimte:unresolvedObjectReference",
                           _("The cubeNetworks property on cube %(name)s MUST resolve %(qname)s an object in the model."),
                           xbrlObject=cubeObj, name=name, qname=ntwrkQn)
             elif not isinstance(ntwk, XbrlNetwork):
@@ -1142,7 +1142,6 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
                           _("The cube %(name)s must not be defined in the excludeCubes property of itself."),
                           xbrlObject=cubeObj, name=name)
             exclCubeObj = validateQNameReference(compMdl, cubeObj, "excludeCubes", XbrlCube,
-                                   undefinedMsgCode="oimte:invalidQNameReference",
                                    invalidTypeMsgCode="oimte:invalidObjectType",
                                    qnRef=exclCubeQn)
             if isinstance(exclCubeObj, XbrlCube):
@@ -1248,7 +1247,7 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
                                           _("Cube %(name)s dimension %(dimensionName)s domainDataType %(dataType)s MUST be the same as or derived from the allowedDomainItem defined on the domain class: %(allowedDomainItem)s."),
                                           xbrlObject=cubeObj, name=name, dimensionName=dimName, dataType=cubeDimDT, allowedDomainItem=domClass.allowedDomainItem)
                     if dimName == periodCoreDim:
-                        compMdl.error("oimte:domainNetworkUsedOnPeriodDimension",
+                        compMdl.error("oimte:domainUsedOnPeriodDimension",
                                       _("Cube %(name)s dimension %(dimensionName)s domainDataType %(dataType)s MUST not be used on a period dimension."),
                                       xbrlObject=cubeObj, name=name, dimensionName=dimName, dataType=cubeDimDT)
                     elif dimName == conceptCoreDim:
@@ -1259,7 +1258,7 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
             if cubeDimObj.domainNetwork:
                 if isTyped:
                     if dimName == periodCoreDim:
-                        compMdl.error("oimte:domainNetworkUsedOnPeriodDimension",
+                        compMdl.error("oimte:domainUsedOnPeriodDimension",
                                   _("Cube %(name)s dimension %(dimensionName)s domain objects MUST NOT be defined with a domainName property."),
                                   xbrlObject=cubeObj, name=name, dimensionName=dimName)
                     else:
@@ -1274,7 +1273,7 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
                               _("Cube %(name)s domainNetwork property %(domainNetwork)s MUST reference a domain network object, not %(actualType)s."),
                               xbrlObject=cubeObj, name=name, domainNetwork=cubeDimObj.domainNetwork, actualType=type(cubeDomNwkObj).__name__)
                 else:
-                    compMdl.error("oimte:invalidQNameReference",
+                    compMdl.error("oimte:unresolvedObjectReference",
                               _("Cube %(name)s domainNetwork property %(domainNetwork)s does not resolve to an object in the taxonomy model."),
                               xbrlObject=cubeObj, name=name, domainNetwork=cubeDimObj.domainNetwork)
             if cubeDimObj.periodConstraints and dimName != periodCoreDim:
@@ -1364,7 +1363,7 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
                             if dtResObj.conceptName:
                                 cncpt = compMdl.namedObjects.get(dtResObj.conceptName)
                                 if cncpt is None:
-                                    compMdl.error("oimte:invalidQNameReference",
+                                    compMdl.error("oimte:unresolvedObjectReference",
                                               _("Cube %(name)s period constraint concept %(qname)s MUST resolve to an object in the model."),
                                               xbrlObject=(cubeObj,cubeDimObj), name=name, qname=dtResObj.conceptName)
                                 elif not isinstance(cncpt, XbrlConcept):
@@ -1803,7 +1802,7 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
             else:
                 extRefObjs = compMdl._referenceObjectsByName().get(extName) or ()
                 if not extRefObjs or not all(isinstance(extRefObj, XbrlReference) for extRefObj in extRefObjs):
-                    compMdl.error("oimte:invalidQNameReference",
+                    compMdl.error("oimte:unresolvedObjectReference",
                               _("Reference extends must be a reference object %(name)s"),
                               xbrlObject=refObj, name=extName)
                 elif any(not getattr(extRefObj, "isExtensible", True) for extRefObj in extRefObjs):
@@ -1823,7 +1822,10 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
         validateProperties(compMdl, oimFile, module, refObj)
         refsDup[name].append(refObj)
     if refsWithInvalidRelName:
-        compMdl.error("oimte:invalidQNameReference",
+        # tavi-10: a bundle's reference targets keep oimte:invalidQNameReference; elsewhere
+        # forObjects is an ordinary object reference (tavi-01 §Model types)
+        compMdl.error("oimte:invalidQNameReference" if getattr(module, "_isBundle", False)
+                      else "oimte:unresolvedObjectReference",
                   _("References have invalid related object names %(relNames)s"),
                   xbrlObject=refsWithInvalidRelName, name=name, relNames=", ".join(str(qn) for qn in refInvalidNames))
     for name, refsDups in refsDup.items():
@@ -1865,7 +1867,7 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
             for propTpQn in getattr(refObj, prop) or ():
                 propTpObj = compMdl.namedObjects.get(propTpQn)
                 if not isinstance(propTpObj, XbrlPropertyType):
-                    compMdl.error("oimte:invalidQNameReference",
+                    compMdl.error("oimte:unresolvedObjectReference",
                               _("The referenceType %(name)s %(property)s has an unresolvable propertyType reference %(propType)s"),
                               xbrlObject=refObj, name=refObj.name, property=prop, propType=propTpQn)
                 elif propTpObj.allowedObjects and qnXbrlReferenceObj not in propTpObj.allowedObjects:
@@ -2147,7 +2149,7 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
             _checkFactSourcePrefix(nsMap, getattr(nsMap, "toNamespacePrefix", None), "toNamespacePrefix", srcName)
 
     # a fact map names its fact locator type (tavi-03 fact map object); like any object
-    # reference it must resolve (tavi-01 oimte:invalidQNameReference)
+    # reference it must resolve (tavi-01 oimte:unresolvedObjectReference)
     for factMapObj in module.factMaps or ():
         validateQNameReference(compMdl, factMapObj, "factLocatorType", XbrlFactLocatorType,
                                invalidTypeMsgCode="oimte:invalidObjectType", isOptional=True)

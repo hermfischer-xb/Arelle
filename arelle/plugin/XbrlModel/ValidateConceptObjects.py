@@ -118,81 +118,81 @@ def _validateFacetRestrictions(compMdl, dtObj):
         if derivedEnum and baseEnum:
             extra = set(derivedEnum) - set(baseEnum)
             if extra:
-                emit_error(compMdl, "oimte:illegalConstraint",
+                emit_error(compMdl, "oimte:invalidDatatypeRestriction",
                            _("Derived dataType %(name)s enumeration includes values %(extra)s not in base dataType %(baseName)s enumeration."),
                            xbrlObject=dtObj, name=name, baseName=baseName,
                            extra=", ".join(repr(v) for v in sorted(extra, key=str)))
         # fractionDigits: derived <= base
         if dtObj.fractionDigits is not None and baseObj.fractionDigits is not None:
             if dtObj.fractionDigits > baseObj.fractionDigits:
-                emit_error(compMdl, "oimte:illegalConstraint",
+                emit_error(compMdl, "oimte:invalidDatatypeRestriction",
                            _("Derived dataType %(name)s fractionDigits %(d)s exceeds base dataType %(baseName)s fractionDigits %(b)s."),
                            xbrlObject=dtObj, name=name, baseName=baseName,
                            d=dtObj.fractionDigits, b=baseObj.fractionDigits)
         # totalDigits: derived <= base
         if dtObj.totalDigits is not None and baseObj.totalDigits is not None:
             if dtObj.totalDigits > baseObj.totalDigits:
-                emit_error(compMdl, "oimte:illegalConstraint",
+                emit_error(compMdl, "oimte:invalidDatatypeRestriction",
                            _("Derived dataType %(name)s totalDigits %(d)s exceeds base dataType %(baseName)s totalDigits %(b)s."),
                            xbrlObject=dtObj, name=name, baseName=baseName,
                            d=dtObj.totalDigits, b=baseObj.totalDigits)
         # length: derived must equal base.length when base specifies length
         if baseObj.length is not None and dtObj.length is not None:
             if dtObj.length != baseObj.length:
-                emit_error(compMdl, "oimte:illegalConstraint",
+                emit_error(compMdl, "oimte:invalidDatatypeRestriction",
                            _("Derived dataType %(name)s length %(d)s differs from base dataType %(baseName)s length %(b)s."),
                            xbrlObject=dtObj, name=name, baseName=baseName,
                            d=dtObj.length, b=baseObj.length)
         # length must also not violate base.minLength / base.maxLength
         if baseObj.minLength is not None and dtObj.length is not None and dtObj.length < baseObj.minLength:
-            emit_error(compMdl, "oimte:illegalConstraint",
+            emit_error(compMdl, "oimte:invalidDatatypeRestriction",
                        _("Derived dataType %(name)s length %(d)s is less than base dataType %(baseName)s minLength %(b)s."),
                        xbrlObject=dtObj, name=name, baseName=baseName,
                        d=dtObj.length, b=baseObj.minLength)
         if baseObj.maxLength is not None and dtObj.length is not None and dtObj.length > baseObj.maxLength:
-            emit_error(compMdl, "oimte:illegalConstraint",
+            emit_error(compMdl, "oimte:invalidDatatypeRestriction",
                        _("Derived dataType %(name)s length %(d)s exceeds base dataType %(baseName)s maxLength %(b)s."),
                        xbrlObject=dtObj, name=name, baseName=baseName,
                        d=dtObj.length, b=baseObj.maxLength)
         # minLength: derived >= base
         if dtObj.minLength is not None and baseObj.minLength is not None:
             if dtObj.minLength < baseObj.minLength:
-                emit_error(compMdl, "oimte:illegalConstraint",
+                emit_error(compMdl, "oimte:invalidDatatypeRestriction",
                            _("Derived dataType %(name)s minLength %(d)s is less than base dataType %(baseName)s minLength %(b)s."),
                            xbrlObject=dtObj, name=name, baseName=baseName,
                            d=dtObj.minLength, b=baseObj.minLength)
         # maxLength: derived <= base
         if dtObj.maxLength is not None and baseObj.maxLength is not None:
             if dtObj.maxLength > baseObj.maxLength:
-                emit_error(compMdl, "oimte:illegalConstraint",
+                emit_error(compMdl, "oimte:invalidDatatypeRestriction",
                            _("Derived dataType %(name)s maxLength %(d)s exceeds base dataType %(baseName)s maxLength %(b)s."),
                            xbrlObject=dtObj, name=name, baseName=baseName,
                            d=dtObj.maxLength, b=baseObj.maxLength)
         # minInclusive: derived >= base
         if dtObj.minInclusive is not None and baseObj.minInclusive is not None:
             if dtObj.minInclusive < baseObj.minInclusive:
-                emit_error(compMdl, "oimte:illegalConstraint",
+                emit_error(compMdl, "oimte:invalidDatatypeRestriction",
                            _("Derived dataType %(name)s minInclusive %(d)s is less than base dataType %(baseName)s minInclusive %(b)s."),
                            xbrlObject=dtObj, name=name, baseName=baseName,
                            d=dtObj.minInclusive, b=baseObj.minInclusive)
         # maxInclusive: derived <= base
         if dtObj.maxInclusive is not None and baseObj.maxInclusive is not None:
             if dtObj.maxInclusive > baseObj.maxInclusive:
-                emit_error(compMdl, "oimte:illegalConstraint",
+                emit_error(compMdl, "oimte:invalidDatatypeRestriction",
                            _("Derived dataType %(name)s maxInclusive %(d)s exceeds base dataType %(baseName)s maxInclusive %(b)s."),
                            xbrlObject=dtObj, name=name, baseName=baseName,
                            d=dtObj.maxInclusive, b=baseObj.maxInclusive)
         # minExclusive: derived >= base
         if dtObj.minExclusive is not None and baseObj.minExclusive is not None:
             if dtObj.minExclusive < baseObj.minExclusive:
-                emit_error(compMdl, "oimte:illegalConstraint",
+                emit_error(compMdl, "oimte:invalidDatatypeRestriction",
                            _("Derived dataType %(name)s minExclusive %(d)s is less than base dataType %(baseName)s minExclusive %(b)s."),
                            xbrlObject=dtObj, name=name, baseName=baseName,
                            d=dtObj.minExclusive, b=baseObj.minExclusive)
         # maxExclusive: derived <= base
         if dtObj.maxExclusive is not None and baseObj.maxExclusive is not None:
             if dtObj.maxExclusive > baseObj.maxExclusive:
-                emit_error(compMdl, "oimte:illegalConstraint",
+                emit_error(compMdl, "oimte:invalidDatatypeRestriction",
                            _("Derived dataType %(name)s maxExclusive %(d)s exceeds base dataType %(baseName)s maxExclusive %(b)s."),
                            xbrlObject=dtObj, name=name, baseName=baseName,
                            d=dtObj.maxExclusive, b=baseObj.maxExclusive)
