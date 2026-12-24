@@ -823,7 +823,7 @@ def loadXbrlModule(cntlr, error, warning, modelXbrl, moduleFile, mappedUri, **kw
                     importMapping[qnImpName] = url
                     resolvedImportMapping[qnImpName] = url
         xbrlModelName = qname(moduleObj.get("name"), prefixNamespaces)
-        if not xbrlModelName:
+        if not xbrlModelName and not moduleObj.get("name"): # a name with an unbound prefix is reported as oimce:unboundPrefix
             xbrlCompMdl.error("oimte:invalidJSONStructureMissingRequiredProperty",
                           _("Taxonomy must have a name (QName) property"),
                           sourceFileLine=href)
@@ -1262,7 +1262,9 @@ def loadXbrlModule(cntlr, error, warning, modelXbrl, moduleFile, mappedUri, **kw
                     else:
                         impTxModuleObj = xbrlCompMdl.xbrlModels[impModuleName]
                         impTxmyNameModuleObjs[impModuleName] = impTxModuleObj
-                else:
+                elif not (isinstance(impTxModelName, str) and ":" in impTxModelName and
+                          impTxModelName.partition(":")[0] not in prefixNamespaces):
+                    # (an xbrlModelName with an unbound prefix is reported as oimce:unboundPrefix)
                     xbrlCompMdl.error("oimte:taxonomyNotFound",
                                     _("Imported taxonomy for %(qname)s not found because the URL mapping namespace is incorrect."),
                                     xbrlObject=impTxJsonObj, qname=impTxModelName)

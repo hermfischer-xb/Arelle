@@ -724,6 +724,8 @@ def validateProperties(compMdl, oimFile, module, obj):
         parentName = "(n/a)"
     for i, propObj in enumerate(getattr(obj, "properties", None) or ()):
         propTypeQn = propObj.property
+        if not propTypeQn:
+            continue # its QName did not parse, already reported (oimce:unboundPrefix)
         propTypeObj = compMdl.namedObjects.get(propTypeQn)
         if not isinstance(propTypeObj, XbrlPropertyType):
             if propTypeObj is None:
@@ -1510,7 +1512,11 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
         if domNwkObj.extends:
             extendTargetObj = validateQNameReference(compMdl, domNwkObj, "extends", XbrlDomainNetwork,
                                                      invalidTypeMsgCode="oimte:invalidObjectType")
-            if extendTargetObj is not None:
+            if extendTargetObj is None:
+                # the extends reference is already reported; with no base there is no domainClass
+                # to check against (an extending object is prohibited from naming its own)
+                continue
+            else:
                 if getattr(domNwkObj, "_extendResolved", False):
                     extendTargetObj = None # don't extend, already been extended
                 elif not getattr(extendTargetObj, "isExtensible", True):
