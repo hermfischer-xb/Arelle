@@ -1340,14 +1340,12 @@ def loadXbrlModule(cntlr, error, warning, modelXbrl, moduleFile, mappedUri, **kw
         _referenceModelLoaded = _bundleRefModelQn is not None and _bundleRefModelQn in impTxmyNameModuleObjs
         _bundleValidate = (isBundleDocType and not importingTxmyObj
                            and (not _refModelDeclared or _referenceModelLoaded))
-        # Any other entry-point module also validates its own labels and references: tavi-01 §Label
-        # object constraints (forObject MUST reference an object, oimte:invalidQNameReference) and the
-        # forObjects object references (oimte:unresolvedObjectReference). Labels and references of
-        # imported modules are still orphan-cleaned (tavi-05: unresolved forObject(s) in imported
-        # modules do not raise an error).
-        _entryValidate = _bundleValidate if isBundleDocType else not importingTxmyObj
-        newModule._bundleValidateLabels = _entryValidate
-        newModule._bundleValidateReferences = _entryValidate
+        # Other modules, the entry module included, are orphan-cleaned: tavi-05 §ForObject and
+        # ForObjects removal ("processors MUST automatically remove orphaned QName references for
+        # labels and references"). Parts 01 and 05 also have sentences that make an unresolved
+        # forObject an error (spec-feedback 45); the plugin follows §ForObject and ForObjects removal.
+        newModule._bundleValidateLabels = _bundleValidate
+        newModule._bundleValidateReferences = _bundleValidate
         schemaDoc._txmyModule = newModule
         if xbrlModelName is not None:
             xbrlCompMdl.xbrlModels[xbrlModelName] = newModule
