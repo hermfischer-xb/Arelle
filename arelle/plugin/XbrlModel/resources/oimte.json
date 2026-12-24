@@ -1033,6 +1033,18 @@
                 ]
             },
             {
+                "name": "oimte:invalidImpliedObjectLocalName",
+                "domainClasses": [
+                    "oimte:OIMErrorClassDomain"
+                ],
+                "properties": [
+                    {
+                        "property": "xbrl:severity",
+                        "value": "error"
+                    }
+                ]
+            },
+            {
                 "name": "oimte:unknownObjectTypeQName",
                 "domainClasses": [
                     "oimte:OIMErrorClassDomain"

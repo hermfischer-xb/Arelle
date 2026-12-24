@@ -473,8 +473,6 @@ def _expectedTypeName(objType):
         return " or ".join(getattr(tp, "__name__", str(tp)) for tp in objType)
     return getattr(objType, "__name__", str(objType))
 
-_LEI_NAMESPACE = "http://standards.iso.org/iso/17442"
-
 # tavi-01 §Label format types: a label's formatType, and a content constraints object's
 # allowedFormatTypes (absent: both).
 _LABEL_FORMAT_TYPES = frozenset(("text", "markdown"))
@@ -495,15 +493,21 @@ def markdownHasRawHtml(value: str) -> bool:
     text = _MD_CODE_SPAN.sub("", text)
     return _MD_RAW_HTML.search(text) is not None
 
+_NO_PREFIXES_MODULE = attrdict(_prefixNamespaces={})
+
 def _validateImpliedObjectLocalName(compMdl, contextObj, qnRef):
-    """Validate the local name of an implied object QName (e.g. LEI checksum)."""
-    if qnRef.namespaceURI == _LEI_NAMESPACE:
-        from arelle.LeiUtil import checkLei, LEI_VALID
-        result = checkLei(qnRef.localName)
-        if result is not LEI_VALID:
-            compMdl.error("oimte:invalidLEILocalName",
-                          _("LEI local name %(lei)s is not a valid LEI identifier (%(reason)s)."),
-                          xbrlObject=contextObj, lei=qnRef.localName, reason=result.description())
+    """Validate the local name of an implied object QName against the localNameConstraint
+    datatype of its implied object definition (tavi-01 §Implied object constraints).
+    LEI check digits are not checked here: Part 03 leaves them to a formula rule."""
+    impliedObj = compMdl.impliedObjectDefinition(qnRef)
+    constraintQn = getattr(impliedObj, "localNameConstraint", None)
+    if constraintQn is None:
+        return
+    # validateValue reports an invalid local name under the code passed to it. It reads only the
+    # module's prefix map, which a local name (an NCName) never needs, and a nested object such
+    # as a relationship has no link back to its module.
+    validateValue(compMdl, _NO_PREFIXES_MODULE, contextObj, qnRef.localName, constraintQn,
+                  "/localName", "oimte:invalidImpliedObjectLocalName")
 
 
 def validateQNameReference(compMdl, contextObj, propName, objType=None, msgCode=None,
@@ -1250,8 +1254,8 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
                         compMdl.error("oimte:domainUsedOnPeriodDimension",
                                       _("Cube %(name)s dimension %(dimensionName)s domainDataType %(dataType)s MUST not be used on a period dimension."),
                                       xbrlObject=cubeObj, name=name, dimensionName=dimName, dataType=cubeDimDT)
-                    elif dimName == conceptCoreDim:
-                        compMdl.error("oimte:invalidConceptDomain",
+                    elif dimName == conceptCoreDim: # tavi-02 §Cube dimension object
+                        compMdl.error("oimte:invalidDataTypeForDomainClass",
                                       _("Cube %(name)s dimension %(dimensionName)s domainDataType %(dataType)s MUST not be used on a concept dimension."),
                                       xbrlObject=cubeObj, name=name, dimensionName=dimName, dataType=cubeDimDT)
             hasValidDomainName = False
@@ -1268,6 +1272,12 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
                 cubeDomNwkObj = compMdl.namedObjects.get(cubeDimObj.domainNetwork)
                 if isinstance(cubeDomNwkObj, XbrlDomainNetwork):
                     hasValidDomainName = True
+                    # tavi-02 §Cube dimension object constraints: the domain network's domainClass
+                    # MUST match the dimension's, for core dimensions as for taxonomy-defined ones
+                    if dimObj.domainClass and cubeDomNwkObj.domainClass and dimObj.domainClass != cubeDomNwkObj.domainClass:
+                        compMdl.error("oimte:invalidCubeDimensionDomainName",
+                                  _("Cube %(name)s dimension %(qname)s domain network domainClass %(domClass)s does not match dimension domainClass %(dimRoot)s."),
+                                  xbrlObject=(cubeObj,cubeDimObj,dimObj), name=name, qname=dimName, domClass=cubeDomNwkObj.domainClass, dimRoot=dimObj.domainClass)
                 elif cubeDomNwkObj is not None:
                     compMdl.error("oimte:invalidObjectType",
                               _("Cube %(name)s domainNetwork property %(domainNetwork)s MUST reference a domain network object, not %(actualType)s."),
@@ -1306,24 +1316,10 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
                         compMdl.error("oimte:invalidRelationshipSourceObject",
                                   _("Cube %(name)s unitConstraints domain relationships must be from units, source: %(source)s."),
                                   xbrlObject=(cubeObj,cubeDimObj,relObj), name=name, qname=dimName, source=relObj.source)
-            if dimName in (periodCoreDim, languageCoreDim) and hasValidDomainName:
-                compMdl.error("oimte:invalidCubeDimensionProperty",
-                          _("Cube %(name)s dimension %(qname)s must not specify domain network %(domainNetwork)s."),
-                          xbrlObject=(cubeObj,cubeDimObj,dimObj), name=name, qname=dimName, domainNetwork=cubeDimObj.domainNetwork)
             if dimName not in coreDimensions and isinstance(compMdl.namedObjects.get(dimName), XbrlDimension):
                 timeSeriesTaxonomyDims.append((cubeDimObj, dimObj, isTyped, cubeDimDT, domClass))
-                if not isTyped: # explicit
-                    domNwkObj = compMdl.namedObjects.get(cubeDimObj.domainNetwork)
-                    if isinstance(domNwkObj, XbrlDomainNetwork):
-                        for relObj in domNwkObj.relationships or ():
-                            if not isinstance(compMdl.namedObjects.get(getattr(relObj, "target", None),None), (XbrlConcept, XbrlHeading, XbrlUnit, XbrlMember)):
-                                compMdl.error("oimte:invalidDomainRelationshipTarget",
-                                          _("Cube %(name)s explicit dimension domain network relationships must be to members."),
-                                          xbrlObject=(cubeObj,dimObj,relObj), name=name, qname=dimName)
-                        if dimObj.domainClass and domNwkObj.domainClass and dimObj.domainClass != domNwkObj.domainClass:
-                            compMdl.error("oimte:invalidCubeDimensionDomainName",
-                                      _("Cube %(name)s explicit dimension domain network domainClass %(domClass)s does not match dimension domainClass %(dimRoot)s."),
-                                      xbrlObject=(cubeObj,dimObj), name=name, qname=dimName, domClass=domNwkObj.domainClass, dimRoot=dimObj.domainClass)
+                # explicit dimension domain network targets are checked by the domain network's
+                # own rule (oimte:invalidDomainNetworkObject); its domainClass match is checked above
             if not isTyped: # explicit dimension
                 if cubeDimObj.typedSort is not None:
                     compMdl.error("oimte:invalidTypedSortOnExplicitDomain",

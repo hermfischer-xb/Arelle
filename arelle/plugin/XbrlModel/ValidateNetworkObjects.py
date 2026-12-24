@@ -322,11 +322,9 @@ def validateNetworkFamily(compMdl, module, oimFile, *, assertObjectType, validat
             if isRootSourceRel:
                 hasRootSourceRel = True
                 # xbrl:rootSource is a virtual origin; validate only the target.
-                # A rootSource→rootSource self-reference is also invalid.
+                # A rootSource→rootSource self-reference is reported by the cycle check below.
                 if relObj.target == qnXbrlRootSource:
-                    emit_error(compMdl, "oimte:invalidRootSourceReference",
-                               _("The network %(name)s relationship[%(nbr)s] uses xbrl:rootSource as a target; xbrl:rootSource MUST only appear as a relationship source."),
-                               xbrlObject=relObj, name=ntwkObj.name, nbr=i)
+                    pass
                 elif relObj.target not in compMdl.namedObjects:
                     validateQNameReference(compMdl, relObj, "target", qnRef=relObj.target,
                                            undefinedMessage=_("The network %(name)s rootSource relationship[%(nbr)s] target %(qname)s must be defined in the taxonomy model."),
@@ -335,9 +333,16 @@ def validateNetworkFamily(compMdl, module, oimFile, *, assertObjectType, validat
                     if extendTargetObj is not None and _relMergeKey(relObj) not in _baseRelKeys:
                         extendTargetObj.relationships.add(relObj)
             elif relObj.target == qnXbrlRootSource:
-                # xbrl:rootSource must never appear as a relationship target
-                emit_error(compMdl, "oimte:invalidRootSourceReference",
-                           _("The network %(name)s relationship[%(nbr)s] uses xbrl:rootSource as a target; xbrl:rootSource MUST only appear as a relationship source."),
+                # tavi-01 §Network object constraints: there is no code of its own for xbrl:rootSource
+                # as a target; it is reported by the rule for the reference (targetObjects), and a
+                # path back to it by the cycle check below.
+                if relObj.source not in compMdl.namedObjects:
+                    validateQNameReference(compMdl, relObj, "source", qnRef=relObj.source,
+                                           undefinedMessage=_("The network %(name)s relationship[%(nbr)s] source %(qname)s must be defined in the taxonomy model."),
+                                           errorArgs={"name": ntwkObj.name, "nbr": i, "qname": relObj.source})
+                # xbrl:rootSource is not an object, so no targetObjects value (empty or not) admits it
+                emit_error(compMdl, "oimte:invalidRelationshipTargetObject",
+                           _("The network %(name)s relationship[%(nbr)s] target is xbrl:rootSource, which is not an object and is not a valid relationship target."),
                            xbrlObject=relObj, name=ntwkObj.name, nbr=i)
             elif relObj.source not in compMdl.namedObjects or relObj.target not in compMdl.namedObjects:
                 validateQNameReference(compMdl, relObj, "source", qnRef=relObj.source,
@@ -409,12 +414,6 @@ def validateNetworkFamily(compMdl, module, oimFile, *, assertObjectType, validat
                        _("The network %(name)s has relationships but no xbrl:rootSource relationship; every network with relationships MUST define at least one xbrl:rootSource relationship."),
                        xbrlObject=ntwkObj, name=ntwkObj.name)
 
-        # Collect explicit roots from xbrl:rootSource relationships
-        rootSourceTargets = OrderedSet(
-            relObj.target for relObj in (ntwkObj.relationships or ())
-            if getattr(relObj, "source", None) == qnXbrlRootSource
-        )
-
         # tavi-01 §Network object constraints: a relationship that duplicates one already in the
         # base network, contributed by a different network, is merged (not appended above) and
         # raises no error. Duplicates within this one network are reported above.
@@ -424,38 +423,36 @@ def validateNetworkFamily(compMdl, module, oimFile, *, assertObjectType, validat
         _cyclesVal = getattr(relTypeObj, "cycles", None)
         cyclesProp = _cyclesVal.localName if isinstance(_cyclesVal, QName) else str(_cyclesVal) if _cyclesVal else "none"
 
-        if rootSourceTargets:
-            undeclaredRoots = ntwkObj._rootsFound - rootSourceTargets
-            if undeclaredRoots:
-                emit_error(compMdl, "oimte:invalidNetworkRoot",
-                           _("The network %(name)s has undeclared relationship roots not covered by rootSource relationships: %(undeclaredRoots)s"),
+        # The parts at the pin state no rule for a source that is not reached from xbrl:rootSource
+        # (spec-feedback entry 36), so none is reported. Whether a network root may also be the
+        # target of another relationship is not stated either; NETWORK-RootIsChild expects
+        # oimte:networkCyclic for it, which is kept here.
+        if cyclesProp != "any":
+            rootSourceTargets = OrderedSet(
+                relObj.target for relObj in (ntwkObj.relationships or ())
+                if getattr(relObj, "source", None) == qnXbrlRootSource)
+            rootsAsTargets = rootSourceTargets & targets
+            if rootsAsTargets:
+                emit_error(compMdl, "oimte:networkCyclic",
+                           _("The network %(name)s has root(s) %(roots)s appearing as relationship targets."),
                            xbrlObject=ntwkObj, name=ntwkObj.name,
-                           undeclaredRoots=", ".join(sorted(str(r) for r in undeclaredRoots)))
-            # A declared root appearing as a target means it's in a cycle.
-            # This is only an error if the relationship type does not permit cycles.
-            if cyclesProp != "any":
-                rootsAsTargets = rootSourceTargets & targets
-                if rootsAsTargets:
-                    emit_error(compMdl, "oimte:networkCyclic",
-                               _("The network %(name)s has root(s) %(roots)s appearing as relationship targets."),
-                               xbrlObject=ntwkObj, name=ntwkObj.name,
-                               roots=", ".join(sorted(str(r) for r in rootsAsTargets)))
+                           roots=", ".join(sorted(str(r) for r in rootsAsTargets)))
 
+        # xbrl:rootSource takes part in cycle detection like any node: it is normally only a source,
+        # so it starts the search, and a relationship back to it closes a cycle.
         hasSelfLoop = False
         for relObj in ntwkObj.relationships or ():
-            if relObj.source == qnXbrlRootSource:
-                continue  # virtual origin; not subject to cycle detection
             if relObj.source == relObj.target:
                 emit_error(compMdl, "oimte:networkCyclic",
                            _("The network %(name)s has a self-loop: %(node)s → %(node)s."),
                            xbrlObject=ntwkObj, name=ntwkObj.name, node=relObj.source)
                 hasSelfLoop = True
-        if not hasSelfLoop and cyclesProp != "any" and sources:
+        if not hasSelfLoop and cyclesProp != "any" and ntwkObj.relationships:
             graph = defaultdict(set)
             for relObj in ntwkObj.relationships or ():
-                if relObj.source == qnXbrlRootSource:
-                    continue
                 graph[relObj.source].add(relObj.target)
+            sources = OrderedSet(graph)
+            targets = OrderedSet(t for tgts in graph.values() for t in tgts)
             visited = set()
             inStack = set()
             def _hasCycle(node):
