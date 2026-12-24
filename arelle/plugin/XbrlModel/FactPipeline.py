@@ -507,8 +507,9 @@ def materializeFactSourceFacts(compMdl: "XbrlCompiledModel", module: "XbrlModule
         # POC-LEGACY-DTS: discover the report's own DTS (schemaRef/linkbaseRef) and
         # compile it into the model as if imported, so facts from a legacy XBRL 2.1
         # report resolve against their taxonomy even when it is not otherwise present.
-        # Compiled duplicate-tolerance means this is a no-op when the taxonomy is already
-        # loaded. Remove this block with the POC.
+        # Only the portion not already present from prior imports is added (onlyMissing):
+        # when the taxonomy was imported as a compiled model, this adds nothing.
+        # Remove this block with the POC.
         # POC-INLINE: the inline map does its OWN single-pass load (facts + DTS) inside
         # parseInlineFacts, so skip this pre-step for it to avoid loading the report twice.
         factMapName = getattr(factSource, "factMapName", None)
@@ -521,7 +522,8 @@ def materializeFactSourceFacts(compMdl: "XbrlCompiledModel", module: "XbrlModule
                 try:
                     from .LoadLegacyTaxonomy import pocCompileLegacyDts
                     pocCompileLegacyDts(compMdl.modelManager.cntlr, compMdl,
-                                        compMdl.error, compMdl.warning, dtsUrl)
+                                        compMdl.error, compMdl.warning, dtsUrl,
+                                        onlyMissing=True)
                 except Exception:
                     pass  # POC: never let discovery break fact materialization
         facts, footnotes = parse(compMdl, module, factSource, url)

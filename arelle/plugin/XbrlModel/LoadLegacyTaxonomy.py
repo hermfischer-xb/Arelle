@@ -1443,13 +1443,69 @@ def pocIsLegacyDtsRef(url) -> bool:
     return stem.rsplit(".", 1)[-1].lower() in _POC_LEGACY_EXTS
 
 
+def _legacyDtsAlreadyPresent(legacyMx, targetModelXbrl) -> bool:
+    """True when every item and tuple concept the legacy DTS defines (outside the XBRL
+    2.1 / XDT namespaces) already resolves in the target model, as it does when the
+    report's taxonomy was imported as a compiled model. Nothing is then missing."""
+    present = getattr(targetModelXbrl, "namedObjects", None) or {}
+    ownConcepts = [qn for qn, concept in legacyMx.qnameConcepts.items()
+                   if not XbrlConst.isStandardNamespace(qn.namespaceURI)
+                   and (concept.isItem or concept.isTuple)]
+    return bool(ownConcepts) and all(qn in present for qn in ownConcepts)
+
+
+def _dropPresentObjects(targetModelXbrl, moduleDict) -> int:
+    """Remove from a compiled ``moduleDict`` every named object whose name already
+    resolves in the target model, and every label whose (forObject, labelType,
+    language) the target model already has. Unnamed objects other than labels, such
+    as extending objects, are kept. Returns the number of objects left."""
+    from arelle.ModelValue import qname
+    nsMap = moduleDict.get("documentInfo", {}).get("namespaces", {})
+    def toQn(prefixed):
+        if not isinstance(prefixed, str) or ":" not in prefixed:
+            return None
+        ns = nsMap.get(prefixed.partition(":")[0])
+        return qname(ns, prefixed) if ns else None
+    present = getattr(targetModelXbrl, "namedObjects", None) or {}
+    labelKeys = {(lbl.forObject, lbl.labelType, lbl.language)
+                 for module in (getattr(targetModelXbrl, "xbrlModels", None) or {}).values()
+                 for lbl in (getattr(module, "labels", None) or ())}
+    left = 0
+    xbrlModel = moduleDict.get("xbrlModel", {})
+    for prop, objs in list(xbrlModel.items()):
+        if not isinstance(objs, list):
+            continue
+        kept = []
+        for obj in objs:
+            if isinstance(obj, dict):
+                if "name" in obj:
+                    if toQn(obj["name"]) in present:
+                        continue
+                elif prop == "labels":
+                    if (toQn(obj.get("forObject")), toQn(obj.get("labelType")),
+                            obj.get("language")) in labelKeys:
+                        continue
+            kept.append(obj)
+        if kept:
+            xbrlModel[prop] = kept
+            left += len(kept)
+        else:
+            del xbrlModel[prop]
+    return left
+
+
 def pocCompileLegacyDts(cntlr, targetModelXbrl, error, warning, url,
-                        moduleName=None):
+                        moduleName=None, onlyMissing=False):
     """POC: discover the legacy XBRL 2.1 DTS reachable from ``url`` (a schema,
     linkbase, or instance entry point), compile it to a compiled model via
     ``legacyTaxonomyToOimModule``, and load that compiled model into
     ``targetModelXbrl`` as though it had been imported. Returns the ModelDocument
-    (or None on failure). The transient DTS ModelXbrl is discarded afterwards."""
+    (or None on failure). The transient DTS ModelXbrl is discarded afterwards.
+
+    ``onlyMissing`` (a fact source's own DTS, tavi-03 HF note on legacy DTS discovery):
+    only the portion of the DTS not already present in the model from prior imports is
+    added. When every concept of the DTS already resolves, nothing is compiled; otherwise
+    objects already present are dropped from the compiled module before it is loaded."""
     from arelle import ModelXbrl as _ModelXbrl
     global _pocInLegacyDiscovery
     legacyMx = None
@@ -1464,10 +1520,14 @@ def pocCompileLegacyDts(cntlr, targetModelXbrl, error, warning, url,
             error("arelle:pocLegacyDtsNotDiscovered",
                   _("POC: no XBRL 2.1 DTS could be discovered at %(url)s"), url=url)
             return None
+        if onlyMissing and _legacyDtsAlreadyPresent(legacyMx, targetModelXbrl):
+            return None  # the report's taxonomy is already in the model: nothing to add
         # inlineBase=False: the host importing model already provides the base spec
         # objects (xbrl:base and the other core modules), so inlining them here would
         # duplicate the base labels.
         moduleDict = legacyTaxonomyToOimModule(legacyMx, inlineBase=False, calcError=error)
+        if onlyMissing and not _dropPresentObjects(targetModelXbrl, moduleDict):
+            return None  # every object compiled from the DTS is already present
         if moduleName is not None:
             # the importer named this taxonomy (importMapping key): the compiled
             # module MUST carry that exact name, and its prefix MUST be bound so the
