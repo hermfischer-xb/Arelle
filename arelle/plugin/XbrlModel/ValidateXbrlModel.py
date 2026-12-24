@@ -211,7 +211,8 @@ def cleanOrphanedForObjects(compMdl):
        whose `forObjects` becomes empty after cleanup is dropped. A forObject that resolves to an object of the
        wrong type is NOT orphaned and is left for the type-specific validations to report."""
     def resolves(qn):
-        return qn is not None and (qn in compMdl.namedObjects or qn in xbrlObjectTypes or compMdl.isImpliedObject(qn))
+        return qn is not None and (qn in compMdl.namedObjects or qn in xbrlObjectTypes or compMdl.isImpliedObject(qn)
+                                   or qn in compMdl.xbrlModels) # an XBRL model object (module) can be labelled
     def dropTag(qn, tagObj):
         lst = compMdl.tagObjects.get(qn)
         if lst and tagObj in lst:
@@ -707,8 +708,28 @@ def validateValue(compMdl, module, obj, value, dataTypeQn, pathElt, msgCode):
         return (VALID, value)
     if not isinstance(value, str):
         value = str(value) # xml validation is only applicable to string source
+    # XML Schema lexical spaces that arelle.XmlValidate does not check (all three are built-in
+    # datatypes of tavi-01): hexBinary and base64Binary lexical forms, and the timezone that
+    # xs:dateTimeStamp requires (it is otherwise validated as xs:dateTime)
+    if dataTypeLn in _xsLexicalPatterns:
+        if _xsLexicalPatterns[dataTypeLn].match(value.strip()) is None:
+            emit_error(compMdl, msgCode,
+                       _("The value %(value)s is not in the lexical space of xs:%(dataType)s."),
+                       xbrlObject=obj, value=value, dataType=dataTypeLn)
+            return (INVALID, None)
+        if dataTypeLn == "dateTimeStamp":
+            dataTypeLn = "dateTime"
     validateXmlValue(compMdl, prototypeElt, None, dataTypeLn, value, False, False, facets, msgCode)
     return (prototypeElt.xValid, prototypeElt.xValue)
+
+# XML Schema 1.1 Part 2 §3.3.15 hexBinary, §3.3.16 base64Binary (the Base64Binary production) and
+# §3.4.28 dateTimeStamp (explicitTimezone required); whitespace is collapsed before matching
+_xsLexicalPatterns = {
+    "hexBinary": re.compile(r"([0-9a-fA-F]{2})*$"),
+    "base64Binary": re.compile(r"((([A-Za-z0-9+/] ?){4})*(([A-Za-z0-9+/] ?){3}[A-Za-z0-9+/]|"
+                               r"([A-Za-z0-9+/] ?){2}[AEIMQUYcgkosw048] ?=|[A-Za-z0-9+/] ?[AQgw] ?= ?=))?$"),
+    "dateTimeStamp": re.compile(r".*T.*(Z|[+-][0-9]{2}:[0-9]{2})$"),
+}
 
 def reqRelMatch(relQn, reqQn, compMdl):
     """Check if a relationship QName matches a required relationship QName, either by direct match or by matching the required relationship's data type.
@@ -844,8 +865,13 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
         cubeType = validateQNameReference(compMdl, cubeObj, "cubeType", XbrlCubeType,
                                          invalidTypeMsgCode="oimte:invalidObjectType",
                                          qnRef=(cubeObj.cubeType or reportCubeType))
-        if cubeType is None:
-            continue # can't do further checks without cube type
+        cubeTypeUnresolved = cubeType is None
+        if cubeTypeUnresolved:
+            # cubeType unresolved (already reported): check the cube's dimensions as a report cube, so
+            # errors independent of the cube type (e.g. oimte:invalidDataTypeForDomainClass) still appear
+            cubeType = compMdl.namedObjects.get(reportCubeType)
+            if not isinstance(cubeType, XbrlCubeType):
+                continue # can't do further checks without cube type
         # A cube with no cubeType is an OPEN cube (oim-taxonomy §Cube types). It resolves to reportCube
         # above only so the checks below have a cubeType object for messages, but per the cube-type table
         # an open cube differs from a report cube in exactly one way: "Concept Domain Required" is NO. So
@@ -864,6 +890,7 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
                 compMdl.error("oimte:illegalExtensionOfNonExtensibleObject",
                               _("The cube %(name)s cannot be extended because it is non-extensible."),
                               xbrlObject=cubeObj, name=extendCubeObj.name)
+                cubeObj._illegalExtension = True # the rejected extension adds nothing (e.g. no requiredCubes)
 
         ntwks = set()
         for ntwrkQn in compMdl.effectiveCubeNetworks(cubeObj):
@@ -1210,10 +1237,57 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
                                   _("The cube %(name)s has cubeType xbrl:negativeCube and MUST NOT specify excludeCubes."),
                                   xbrlObject=cubeObj, name=name)
 
+        # dimensions of this cube, with those of the cube it extends (an extending cube adds to the
+        # extended cube's dimensional space)
+        baseCubeDims = {}
+        baseCubeDimsKnown = True # False when an extends reference does not resolve to a cube
+        _cube, _seen = cubeObj, set()
+        while isinstance(_cube, XbrlCube) and id(_cube) not in _seen:
+            _seen.add(id(_cube))
+            for cd in _cube.cubeDimensions or ():
+                baseCubeDims.setdefault(cd.dimension, cd)
+            _cube = compMdl.namedObjects.get(_cube.extends) if _cube.extends else None
+            if _cube is not None and not isinstance(_cube, XbrlCube):
+                baseCubeDimsKnown = False # already reported (oimte:invalidObjectType)
         for reqCubeQn in compMdl.effectiveRequiredCubes(cubeObj):
-            validateQNameReference(compMdl, cubeObj, "requiredCubes", XbrlCube,
+            reqCubeObj = validateQNameReference(compMdl, cubeObj, "requiredCubes", XbrlCube,
                                    invalidTypeMsgCode="oimte:invalidObjectType",
                                    qnRef=reqCubeQn)
+            # tavi-02 §Cube object constraints: a cube MUST NOT be both excluded and required
+            if reqCubeQn in compMdl.effectiveExcludeCubes(cubeObj):
+                compMdl.error("oimte:excludeCubeCannotBeRequiredCube",
+                              _("The cube %(name)s has %(requiredCube)s in both excludeCubes and requiredCubes."),
+                              xbrlObject=cubeObj, name=name, requiredCube=reqCubeQn)
+            # tavi-02: each dimensional space of the required cube MUST be a dimensional space of
+            # this (base) cube: every dimension of the required cube is a dimension of this cube, and
+            # for a dimension with a domain network, each allowed member of the required cube is an
+            # allowed member of this cube.
+            if isinstance(reqCubeObj, XbrlCube) and baseCubeDimsKnown:
+                missing = []
+                for reqCubeDim in reqCubeObj.cubeDimensions or ():
+                    baseCubeDim = baseCubeDims.get(reqCubeDim.dimension)
+                    if baseCubeDim is None:
+                        missing.append(str(reqCubeDim.dimension))
+                    elif reqCubeDim.domainNetwork and baseCubeDim.domainNetwork:
+                        baseMems = baseCubeDim.allowedMembers(compMdl)
+                        missing.extend(str(m) for m in reqCubeDim.allowedMembers(compMdl) if m not in baseMems)
+                if missing:
+                    compMdl.error("oimte:requiredCubeDimensionalSpaceMissingFromCube",
+                                  _("The cube %(name)s requiredCube %(requiredCube)s has dimensional space not in the cube: %(missing)s."),
+                                  xbrlObject=cubeObj, name=name, requiredCube=reqCubeQn, missing=", ".join(missing))
+
+        # tavi-02 §concept-refDimension: the source concept of each relationship in a cube network of
+        # this type MUST be in the concept domain of the cube (oimte:missingSourceForForeignKey)
+        conceptCubeDim = baseCubeDims.get(conceptCoreDim)
+        if conceptCubeDim is not None and conceptCubeDim.domainNetwork:
+            cubeConcepts = conceptCubeDim.allowedMembers(compMdl)
+            for ntwk in ntwks:
+                if isinstance(ntwk, XbrlNetwork) and ntwk.relationshipType == qnConceptRefDimension:
+                    for relObj in compMdl.effectiveRelationships(ntwk):
+                        if relObj.source not in cubeConcepts:
+                            compMdl.error("oimte:missingSourceForForeignKey",
+                                          _("The concept-refDimension relationship source %(source)s in network %(network)s is not in the concept domain of cube %(name)s."),
+                                          xbrlObject=(cubeObj, ntwk), name=name, network=ntwk.name, source=relObj.source)
 
         # Check exclude/required cube dimensional space overlap
         exclCubeQns = compMdl.effectiveExcludeCubes(cubeObj)
@@ -1247,7 +1321,7 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
                                             invalidTypeMsgCode="oimte:invalidObjectType")
             if dimObj is None:
                 continue # not worth going further with this cube dimension
-            if dimObj.cubeTypes and cubeType.name not in dimObj.cubeTypes:
+            if dimObj.cubeTypes and not cubeTypeUnresolved and cubeType.name not in dimObj.cubeTypes:
                 compMdl.error("oimte:dimensionCubeTypeMismatch",
                               _("Cube %(name)s type %(cubeType)s MUST match one of dimension %(dimension)s cubeTypes %(cubeTypes)s."),
                               xbrlObject=(cubeObj, cubeDimObj, dimObj), name=name, cubeType=cubeType.name,
@@ -1319,15 +1393,15 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
                                       xbrlObject=cubeObj, name=name, dimensionName=dimName, dataType=cubeDimDT)
             hasValidDomainName = False
             if cubeDimObj.domainNetwork:
-                if isTyped:
-                    if dimName == periodCoreDim:
-                        compMdl.error("oimte:domainUsedOnPeriodDimension",
-                                  _("Cube %(name)s dimension %(dimensionName)s domain objects MUST NOT be defined with a domainName property."),
-                                  xbrlObject=cubeObj, name=name, dimensionName=dimName)
-                    else:
-                        compMdl.error("oimte:invalidCubeDimensionDomainName",
-                                  _("Cube %(name)s dimension %(dimensionName)s domainNetwork MUST NOT be used with a typed dimension."),
-                                  xbrlObject=cubeObj, name=name, dimensionName=dimName)
+                # tavi-02 §Cube dimension object: "domainNetwork can only be used to define an explicit
+                # domain" carries no error code; a typed dimension's domain network is caught by the
+                # domainClass match below (oimte:invalidCubeDimensionDomainName) or, when the classes
+                # match, by the domain network's own rules (oimte:domainClassMismatchWithDomain and
+                # oimte:invalidDomainNetworkObject)
+                if isTyped and dimName == periodCoreDim:
+                    compMdl.error("oimte:domainUsedOnPeriodDimension",
+                              _("Cube %(name)s dimension %(dimensionName)s domain objects MUST NOT be defined with a domainName property."),
+                              xbrlObject=cubeObj, name=name, dimensionName=dimName)
                 cubeDomNwkObj = compMdl.namedObjects.get(cubeDimObj.domainNetwork)
                 if isinstance(cubeDomNwkObj, XbrlDomainNetwork):
                     hasValidDomainName = True
@@ -1394,7 +1468,8 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
                         perConstObj._timeSpanValid, perConstObj._timeSpanValue = validateValue(compMdl, module, cubeObj, perConstObj.timeSpan, "duration" ,f"/cubeDimensions[{iCubeDim}]/periodConstraints[{iPerConst}]/timeSpan", "oimte:invalidPeriodRepresentation")
                     if perConstObj.periodPattern:
                         perStr, _sep, perAttr = perConstObj.periodPattern.partition("@")
-                        isInstPerPat = perAttr in ("start", "end")
+                        # tavi-02: a duration pattern separates its start and end with "/"; one without is an instant
+                        isInstPerPat = perAttr in ("start", "end") or "/" not in perStr
                         perConstObj._periodPatternDict = None
                         if not isInstPerPat and (perConstObj.timeSpan or perConstObj.endDate or perConstObj.startDate):
                             compMdl.error("oimte:redundantPeriodPatternProperty",
@@ -1540,7 +1615,9 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
         for cubeTypeQn in dimObj.cubeTypes or ():
             validateQNameReference(compMdl, dimObj, "cubeTypes", XbrlCubeType, qnRef=cubeTypeQn,
                                    invalidTypeMsgCode="oimte:invalidObjectType")
-        domRtObj = validateQNameReference(compMdl, dimObj, "domainClass", XbrlDomainClass, msgCode="oimte:invalidDomainClass")
+        # tavi-01 §Object definitions: an unresolved reference is oimte:unresolvedObjectReference;
+        # a reference to an object that is not a domain class is oimte:invalidDomainClass
+        domRtObj = validateQNameReference(compMdl, dimObj, "domainClass", XbrlDomainClass, invalidTypeMsgCode="oimte:invalidDomainClass")
         # Only xbrl:conceptDomain and xbrl:languageDomain are restricted to their matching core
         # dimension (oim-taxonomy §1266/§1334/§1338). xbrl:entityDomain and xbrl:unitDomain MAY be
         # used on taxonomy-defined dimensions (§1184, e.g. a legal-entity dimension).
@@ -1604,16 +1681,16 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
                       xbrlObject=domNwkObj, extends=domNwkObj.extends)
         domClsObj = validateQNameReference(compMdl, domNwkObj, "domainClass", XbrlDomainClass,
                                            qnDefault=domNwkObj.domainClass or extendedDomClassQn, msgCode="oimte:invalidDomainClass")
-        if not domClsObj:
-            continue
-        domClsQn = domClsObj.name
-        allowedItem = domClsObj.allowedDomainItem
+        # with no domain class (already reported) the class-dependent rules 2 and 3 are skipped, but
+        # the structural rules (reachability from xbrl:rootSource, duplicates) still apply
+        domClsQn = domClsObj.name if domClsObj else None
+        allowedItem = domClsObj.allowedDomainItem if domClsObj else None
         if isinstance(compMdl.namedObjects.get(allowedItem), XbrlDataType) or (
                 allowedItem is not None and allowedItem.namespaceURI == XSD_NAMESPACE):
             compMdl.error("oimte:domainClassMismatchWithDomain",
                       _("The domain network %(name)s domainClass %(domainClass)s is a typed domain (allowedDomainItem %(allowedDomainItem)s)."),
                       xbrlObject=domNwkObj, name=domNwkObj.name, domainClass=domClsQn, allowedDomainItem=allowedItem)
-            continue
+            # rule 1 below still applies: no target can be an object of a datatype allowedDomainItem
         allowedTypes = {allowedItem}
         # plugin leniency: a heading may organise a concept domain network (the legacy loader carries
         # abstract line items as headings); tavi-01 rule 2 admits only the allowedDomainItem class
@@ -1648,7 +1725,7 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
                               _("The domain network %(name)s relationship[%(nbr)s] target, %(target)s, MUST be an object matching the allowedDomainItem %(allowedDomainItem)s."),
                               xbrlObject=relObj, name=domNwkObj.name or domNwkObj.extends, nbr=i, target=tgt, allowedDomainItem=allowedItem)
                 # rule 3: a member target's domainClasses include the domain network's domainClass
-                elif isinstance(obj, XbrlMember) and domClsQn not in (getattr(obj, "domainClasses", None) or ()) \
+                elif isinstance(obj, XbrlMember) and domClsQn is not None and domClsQn not in (getattr(obj, "domainClasses", None) or ()) \
                         and not memberInDomainClass(compMdl, obj, domClsQn):
                     compMdl.error("oimte:invalidDomainClassReference",
                               _("The domain network %(name)s relationship[%(nbr)s] member %(target)s has domainClasses %(domainClasses)s which do not include the domainClass %(domainClass)s."),
@@ -1766,6 +1843,8 @@ def validateXbrlModule(compMdl, module, mdlLvlChecks):
             relatedObj = compMdl.namedObjects.get(forObject)
         elif forObject in xbrlObjectTypes:
             relatedObj = forObject
+        elif forObject in compMdl.xbrlModels: # the XBRL model object of a module in the resolved model
+            relatedObj = compMdl.xbrlModels[forObject]
         elif compMdl.isImpliedObject(forObject):
             _validateImpliedObjectLocalName(compMdl, lblObj, forObject)
             relatedObj = forObject

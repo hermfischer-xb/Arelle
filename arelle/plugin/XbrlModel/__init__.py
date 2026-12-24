@@ -146,7 +146,8 @@ from .XbrlModel import XbrlCompiledModel, castToXbrlCompiledModel
 from .XbrlModule import XbrlModule, xbrlObjectTypes
 from .XbrlObject import XbrlModelClass, XbrlObject, XbrlReferencableModelObject, XbrlTaxonomyTagObject, XbrlObjectType
 from .XbrlTypes import (XbrlTaxonomyModelAlias, XbrlModuleAlias, XbrlLayoutAlias,
-                        QNameKeyType, SQNameKeyType, DefaultTrue, DefaultFalse, DefaultZero, DefaultOne, OptionalList, OptionalDict, NonemptySet)
+                        QNameKeyType, SQNameKeyType, DefaultTrue, DefaultFalse, DefaultZero, DefaultOne, OptionalList, OptionalDict, NonemptySet,
+                        nonEmptyCollectionProperties)
 from .ValidateXbrlModel import validateCompiledModel
 from .ValidateFacts import validateDateResolutionConceptFacts, validateCompleteReportCubes
 from .SelectImportedObjects import validateImportSelections, applyDeferredImportPruning
@@ -935,9 +936,9 @@ def loadXbrlModule(cntlr, error, warning, modelXbrl, moduleFile, mappedUri, **kw
                                             print("exception adding collection property")
                                     else:
                                         collectionProp.append(listObj)
-                            if propClass == NonemptySet and not collectionProp:
+                            if not collectionProp and (type(newObj).__name__, propName) in nonEmptyCollectionProperties:
                                 error("oimte:invalidEmptySet",
-                                      _("Property %(propName)s is a NonemptySet but is empty: %(path)s"),
+                                      _("Property %(propName)s is a non-empty collection but is empty: %(path)s"),
                                       sourceFileLine=href, propName=propName, path="/".join(pathParts + [propName]))
                                 # non-optional NonemptySet branch (GenericAlias): the correct empty value is
                                 # an empty collection, not None (the property is never absent) — keeps
@@ -968,9 +969,10 @@ def loadXbrlModule(cntlr, error, warning, modelXbrl, moduleFile, mappedUri, **kw
                                 setattr(newObj, propName, collectionProp) # fresh new dict or OrderedSet (even if no contents for it)
                             createModelObjects(propName, listObj, newObj, pathParts + [f'{propName}[{iObj}]'])
                         if not jsonValue and propClass == NonemptySet:
-                            error("oimte:invalidEmptySet",
-                                  _("Property %(property)s is a NonemptySet but is empty: %(path)s"),
-                                  sourceFileLine=href, property=propName, path=f"{'/'.join(pathParts)}")
+                            if (type(newObj).__name__, propName) in nonEmptyCollectionProperties:
+                                error("oimte:invalidEmptySet",
+                                      _("Property %(property)s is a non-empty collection but is empty: %(path)s"),
+                                      sourceFileLine=href, property=propName, path=f"{'/'.join(pathParts)}")
                             setattr(newObj, propName, None) # Optional[NonemptySet] branch: absent-semantics is None
                     elif isinstance(propType, _UnionGenericAlias) and propType.__args__[-1] == type(None) and isinstance(jsonValue,dict): # optional embdded object
                         createModelObjects(propName, jsonValue, newObj, pathParts + [propName]) # object property
@@ -1290,12 +1292,8 @@ def loadXbrlModule(cntlr, error, warning, modelXbrl, moduleFile, mappedUri, **kw
         # Parse documentInfo.sourceMappings into a lightweight list of mapping
         # objects accessible via module._sourceMappings for FactValueResolver
         # (step 6 -- HTML / PDF locator-property registry).
-        # sourceMappings is a non-empty set when present; parsed manually here (not via the type-driven
-        # NonemptySet loader), so the present-but-empty check must be explicit.
-        if "sourceMappings" in documentInfo and not documentInfo["sourceMappings"]:
-            error("oimte:invalidEmptySet",
-                  _("The documentInfo sourceMappings MUST NOT be empty."),
-                  sourceFileLine=href)
+        # sourceMappings is a plain set (tavi-10, 6964073): it may be empty, which tavi-03 §value source
+        # resolution treats as "use the report file encapsulating the module".
         sourceMappingsRaw = documentInfo.get("sourceMappings") or ()
         parsedSourceMappings = []
         seenSourceNames = set()
@@ -1342,8 +1340,14 @@ def loadXbrlModule(cntlr, error, warning, modelXbrl, moduleFile, mappedUri, **kw
         _referenceModelLoaded = _bundleRefModelQn is not None and _bundleRefModelQn in impTxmyNameModuleObjs
         _bundleValidate = (isBundleDocType and not importingTxmyObj
                            and (not _refModelDeclared or _referenceModelLoaded))
-        newModule._bundleValidateLabels = _bundleValidate
-        newModule._bundleValidateReferences = _bundleValidate
+        # Any other entry-point module also validates its own labels and references: tavi-01 §Label
+        # object constraints (forObject MUST reference an object, oimte:invalidQNameReference) and the
+        # forObjects object references (oimte:unresolvedObjectReference). Labels and references of
+        # imported modules are still orphan-cleaned (tavi-05: unresolved forObject(s) in imported
+        # modules do not raise an error).
+        _entryValidate = _bundleValidate if isBundleDocType else not importingTxmyObj
+        newModule._bundleValidateLabels = _entryValidate
+        newModule._bundleValidateReferences = _entryValidate
         schemaDoc._txmyModule = newModule
         if xbrlModelName is not None:
             xbrlCompMdl.xbrlModels[xbrlModelName] = newModule
@@ -1380,7 +1384,9 @@ def loadXbrlModule(cntlr, error, warning, modelXbrl, moduleFile, mappedUri, **kw
         except Exception:
             pass
         if isinstance(ex, OIMException):
-            if ex.code and ex.message:
+            # tavi-05: an imported module whose file is missing is reported by the importer as
+            # oimte:taxonomyNotFound, so the loader's own noFile is reported only for an entry document
+            if ex.code and ex.message and not (importingTxmyObj is not None and str(ex.code).endswith(":noFile")):
                 error(ex.code, ex.message, modelObject=modelXbrl, **ex.msgArgs)
         else:
             error("arelleOIMloader:error",

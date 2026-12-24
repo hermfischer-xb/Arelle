@@ -353,6 +353,7 @@ def validateAndResolveValueSources(
     #     which is registered in arelle.FunctionIxt.ixtNamespaceFunctions and
     #     reusable here without re-implementing the transform tables.
     transformQn = valueSource.transformation
+    transformUnresolved = False
     if transformQn is not None:
         ns = getattr(transformQn, "namespaceURI", None)
         ln = getattr(transformQn, "localName", None)
@@ -373,7 +374,9 @@ def validateAndResolveValueSources(
                 fact=getattr(fact, "name", None),
                 t=transformQn,
             )
-            # Don't early-return; structural locator checks still apply.
+            # Don't early-return; structural locator checks still apply. With no transformation to
+            # apply, the value cannot be obtained, so it is deferred rather than checked untransformed.
+            transformUnresolved = True
 
     locatorTypeQn, _sourceQn = _resolveFactLocatorType(fact, compMdl)
     if locatorTypeQn is None:
@@ -472,7 +475,7 @@ def validateAndResolveValueSources(
         else:
             allResolved = False
 
-    if not allResolved or not texts:
+    if not allResolved or not texts or transformUnresolved:
         return True, None
     # Apply the transformation (reusing the ixt registry from arelle.FunctionIxt -- the same
     # functions legacy iXBRL uses), then scale (power of 10) and sign. Per spec these apply only

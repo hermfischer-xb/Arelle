@@ -288,7 +288,18 @@ def validateFactPosition(txmyMdl, fact):
         return
     cQn = fact.dimensions.get(conceptCoreDim)
     cObj = txmyMdl.namedObjects.get(cQn)
-    if cObj is None or not isinstance(cObj, XbrlConcept):
+    if cObj is not None and not isinstance(cObj, XbrlConcept):
+        return # oimte:invalidObjectType already raised for the concept dimension
+    # tavi-03 §Fact object constraints does not exempt an invalid fact from the fact-space rule. A fact
+    # without a concept, or with a dimension that is not a dimension object, matches the dimensions of
+    # no cube (each positive cube has a concept dimension and only dimension objects), so it has no
+    # fact space; the error that made it invalid has already been raised.
+    if (cObj is None or
+        any(dimQn not in coreDimensions and not isinstance(txmyMdl.namedObjects.get(dimQn), XbrlDimension)
+            for dimQn in fact.dimensions)):
+        error("oimte:noFactSpaceForFact",
+              _("The fact %(name)s with concept %(conceptName)s does not fit within any defined cube fact space."),
+              conceptName=cQn)
         return
 
     # cubes which fact complies with -- intentionally NOT retained on the fact.
@@ -456,7 +467,8 @@ def validateCompleteReportCubes(txmyMdl):
       no error is raised even if none land in the required cube's domain.
 
     Taxonomy-only models (every module with a ``moduleType`` set to ``xbrl:taxonomy``,
-    with no co-loaded report module) are wholly exempt from completeness checks.
+    with no co-loaded report module) are wholly exempt from completeness checks. Any other
+    model is checked, with or without facts (tavi-02: the module type allows fact objects).
     """
     from .ValidateCalculations import validateCubeCalculations
     from .ValidateCubes import validateCompleteCube, validateCubeDuplicates
@@ -474,16 +486,12 @@ def validateCompleteReportCubes(txmyMdl):
     if isTaxonomyModel:
         return  # taxonomy-only models are exempt from cube completeness checks
     # Collect all cubes including anonymous extension cubes (not in namedObjects).
-    allCubes = [cubeObj for mod in txmyMdl.xbrlModels.values() for cubeObj in (mod.cubes or ())]
-    # Only anonymous extension cubes (no name) with requiredCubes bypass the hasFacts guard;
-    # named cubes in taxonomy modules may declare requiredCubes for future report imports.
-    hasAnonymousRequiredCubes = any(
-        bool(txmyMdl.effectiveRequiredCubes(c))
-        for c in allCubes
-        if not getattr(c, 'name', None)
-    )
-    if not hasFacts and not isReportModel and not hasAnonymousRequiredCubes:
-        return
+    allCubes = [cubeObj for mod in txmyMdl.xbrlModels.values() for cubeObj in (mod.cubes or ())
+                if not getattr(cubeObj, "_illegalExtension", False)] # a rejected extension requires nothing
+    # tavi-02 §Cube object constraints: the rule applies "if the module type object includes fact
+    # objects". Read as the module type allowing fact objects (spec-feedback 44): xbrl:module, which
+    # an omitted moduleType means, allows them, so a module with no facts still gets the error;
+    # xbrl:taxonomy models returned above.
 
     validated = set()
     for cubeObj in allCubes:

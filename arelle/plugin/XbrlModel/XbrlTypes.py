@@ -32,8 +32,24 @@ class OptionalList(List): # list of objects like OrderedSet which is absent (Non
     pass
 class OptionalDict(dict): # dict of objects which is absent (None) when no contents
     pass
-class NonemptySet(OrderedSet): # set of objects like OrderedSet which is present and nonempty
+class NonemptySet(OrderedSet): # set of objects like OrderedSet; Optional[NonemptySet] is absent (None) when not given
     pass
+
+# tavi-01 §Property value types (6964073): only a collection described as "non-empty" MUST contain a
+# member (oimte:invalidEmptySet); any other collection MAY be empty, and in JSON MAY be omitted. The
+# NonemptySet annotation predates that rule and is kept for its absent-is-None loading semantics, so
+# the type-driven loader raises invalidEmptySet only for the (object class name, property name) pairs
+# listed here, which are the non-empty collections of tavi-01 to tavi-10. Non-empty collections parsed
+# outside the type-driven loader (labelType allowedFormatTypes, bundleTypes, tableTemplate columns)
+# are covered by the schema's minItems.
+nonEmptyCollectionProperties = frozenset({
+    ("XbrlDataType", "enumeration"),
+    ("XbrlDataType", "patterns"),
+    ("XbrlValueSource", "sources"),
+    ("XbrlSourceLocator", "properties"),
+    ("XbrlFootnote", "forObjects"),
+    ("XbrlNamespacePrefix", "preferredPrefixes"),
+})
 
 
 # ── Type Annotation Introspection Helpers ─────────────────────────────

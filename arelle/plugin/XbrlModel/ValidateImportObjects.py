@@ -9,7 +9,7 @@ from .XbrlNetwork import XbrlNetwork
 from .XbrlModule import XbrlModule, xbrlObjectTypes, xbrlObjectQNames, referencableObjectTypes, isOfObjectClass
 from .XbrlObject import XbrlReferencableModelObject
 from .XbrlFact import XbrlFact, XbrlFootnote
-from .XbrlConst import coreModuleFiles
+from .XbrlConst import coreModuleFiles, qnXbrlImportTaxonomyObj
 
 qnXbrlLabelObject = None
 
@@ -44,6 +44,8 @@ def validateImportFamily(compMdl, module, oimFile, *, assertObjectType, validate
                 # (xbrl:referenceObject is already referencable, so it passes the check below.)
                 if clsForObjType == XbrlLabel:
                     pass
+                elif qnObjType == qnXbrlImportTaxonomyObj:
+                    pass # tavi-05: raises invalidReferenceToImportTaxonomyObject instead (SelectImportedObjects)
                 elif clsForObjType == XbrlModule:
                     emit_error(compMdl, "oimte:invalidImportObjectType",
                                _("The importObjectTypes property MUST not include the xbrl:XBRLModelObject (model root): %(qname)s."),

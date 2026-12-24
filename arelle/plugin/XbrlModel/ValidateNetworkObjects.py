@@ -508,11 +508,9 @@ def validateNetworkFamily(compMdl, module, oimFile, *, assertObjectType, validat
         dataTypeObj = validateQNameReference(compMdl, propTpObj, "dataType", (XbrlDataType, XbrlCollectionType))
         if not dataTypeObj:
             continue
-        if dataTypeObj and propTpObj.enumerationDomain:
-            if dataTypeObj.xsBaseType(compMdl) != "QName":
-                emit_error(compMdl, "oimte:invalidQNameReference",
-                           _("The propertyType %(name)s dataType %(qname)s MUST be a valid dataType object in the taxonomy model"),
-                           xbrlObject=propTpObj, name=propTpObj.name, qname=propTpObj.dataType)
+        if propTpObj.enumerationDomain:
+            # tavi-01 (6964073) places no datatype constraint on a property type with an
+            # enumerationDomain; its values are checked by oimte:invalidEnumerationValue
             validateQNameReference(compMdl, propTpObj, "enumerationDomain", XbrlDomainNetwork)
         for allowedObjQn in (propTpObj.allowedObjects or ()):
             if not _is_allowed_property_object_qname(allowedObjQn):
